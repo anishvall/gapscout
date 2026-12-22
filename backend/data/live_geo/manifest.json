@@ -1,0 +1,107 @@
+{
+  "snapshot_id": "live-geo-2026-12-22T23:14:39+00:00",
+  "data_origin": "real_public",
+  "retrieved_at": "2026-12-22T23:14:39+00:00",
+  "coverage": "8-city SF Bay Area / Santa Cruz test market; schema is nationwide-ready",
+  "cities": [
+    "San Jose",
+    "Campbell",
+    "Los Gatos",
+    "Cupertino",
+    "Santa Clara",
+    "Saratoga",
+    "Sunnyvale",
+    "Santa Cruz"
+  ],
+  "record_counts": {
+    "markets": 8,
+    "industry_stats": 80,
+    "competitors": 20256,
+    "city_boundaries": 8,
+    "zip_boundaries": 25,
+    "overture_scanned_in_bbox": 120740
+  },
+  "sources": [
+    {
+      "source_id": "census_acs",
+      "source_name": "U.S. Census Bureau American Community Survey 5-year estimates",
+      "dataset_vintage": "2019-2023 ACS 5-year and 2020-2024 ACS 5-year",
+      "license": "U.S. Government work / public domain (17 U.S.C. \u00a7105); Census Bureau citation and non-endorsement rules apply",
+      "license_url": "https://www.census.gov/data/developers/about/terms-of-service.html",
+      "attribution_text": "This product uses U.S. Census Bureau data and is not endorsed or certified by the Census Bureau. Conclusions drawn from analysis of Census Bureau data are the sole responsibility of GapScout.",
+      "commercial_use": "allowed_with_attribution",
+      "retrieved_at": "2026-12-22T23:14:39+00:00",
+      "data_origin": "real_public"
+    },
+    {
+      "source_id": "census_cbp",
+      "source_name": "U.S. Census Bureau County Business Patterns",
+      "dataset_vintage": "CBP 2023",
+      "license": "U.S. Government work / public domain (17 U.S.C. \u00a7105); Census Bureau citation and non-endorsement rules apply",
+      "license_url": "https://www.census.gov/programs-surveys/cbp/data.html",
+      "attribution_text": "This product uses U.S. Census Bureau data and is not endorsed or certified by the Census Bureau. Conclusions drawn from analysis of Census Bureau data are the sole responsibility of GapScout.",
+      "commercial_use": "allowed_with_attribution",
+      "retrieved_at": "2026-12-22T23:14:39+00:00",
+      "data_origin": "real_public"
+    },
+    {
+      "source_id": "census_zbp",
+      "source_name": "U.S. Census Bureau ZIP Code Business Patterns",
+      "dataset_vintage": "ZBP 2023",
+      "license": "U.S. Government work / public domain (17 U.S.C. \u00a7105); Census Bureau citation and non-endorsement rules apply",
+      "license_url": "https://www.census.gov/programs-surveys/cbp/data.html",
+      "attribution_text": "This product uses U.S. Census Bureau data and is not endorsed or certified by the Census Bureau. Conclusions drawn from analysis of Census Bureau data are the sole responsibility of GapScout.",
+      "commercial_use": "allowed_with_attribution",
+      "retrieved_at": "2026-12-22T23:14:39+00:00",
+      "data_origin": "real_public"
+    },
+    {
+      "source_id": "census_tiger",
+      "source_name": "U.S. Census Bureau TIGERweb / Gazetteer place and ZCTA boundaries",
+      "dataset_vintage": "TIGERweb current incorporated places; Gazetteer 2025",
+      "license": "CC0 1.0 / U.S. Government work; acknowledgement requested; TIGER/Line is a registered trademark",
+      "license_url": "https://www.census.gov/geographies/mapping-files/time-series/geo/tiger-line-file.html",
+      "attribution_text": "Boundary data from U.S. Census Bureau TIGER/Line and TIGERweb. TIGER/Line is a registered trademark of the U.S. Census Bureau. Boundaries are for statistical tabulation and are not legal land descriptions.",
+      "commercial_use": "allowed_with_attribution",
+      "retrieved_at": "2026-12-22T23:14:39+00:00",
+      "data_origin": "real_public"
+    },
+    {
+      "source_id": "overture_places",
+      "source_name": "Overture Maps Places",
+      "dataset_vintage": "Overture release 2026-12-16.0",
+      "license": "CDLA-Permissive-2.0 and Apache-2.0 (no OSM share-alike)",
+      "license_url": "https://docs.overturemaps.org/attribution/",
+      "attribution_text": "Place locations from Overture Maps Foundation, overturemaps.org, Places theme. Sources include Meta, Microsoft, and other providers under CDLA-Permissive-2.0, and Foursquare under Apache-2.0. Places contains no OpenStreetMap data. Data from Foursquare. Copyright 2024 Foursquare Labs, Inc. All rights reserved. Available under Apache 2.0. Foursquare data was transformed to the Overture schema.",
+      "commercial_use": "allowed_with_attribution",
+      "retrieved_at": "2026-12-22T23:14:39+00:00",
+      "data_origin": "real_public"
+    }
+  ],
+  "attribution_footer": [
+    "This product uses U.S. Census Bureau data and is not endorsed or certified by the Census Bureau.",
+    "Census figures in the cached snapshot were retrieved from Census Bureau bulk summary files and TIGERweb, not from a paid API.",
+    "Boundary data from U.S. Census Bureau TIGER/Line and TIGERweb. TIGER/Line is a registered trademark of the U.S. Census Bureau. Boundaries are for statistical tabulation and are not legal land descriptions.",
+    "Place locations from Overture Maps Foundation, overturemaps.org, Places theme. Sources include Meta, Microsoft, and other providers under CDLA-Permissive-2.0, and Foursquare under Apache-2.0. Places contains no OpenStreetMap data.",
+    "Data from Foursquare. Copyright 2024 Foursquare Labs, Inc. All rights reserved. Available under Apache 2.0. Foursquare data was transformed to the Overture schema.",
+    "Geographic metrics are real public statistics and locations. They are not consumer reviews."
+  ],
+  "fetch_commands": [
+    "cd backend && PYTHONPATH=. python scripts/fetch_live_geo.py",
+    "ACS bulk: https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF/data/5YRData/acsdt5y2024-b01003.dat, https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF/data/5YRData/acsdt5y2024-b19013.dat, https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF/data/5YRData/acsdt5y2024-b01002.dat, https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF/data/5YRData/acsdt5y2024-b01001.dat, https://www2.census.gov/programs-surveys/acs/summary_file/2023/table-based-SF/data/5YRData/acsdt5y2023-b01003.dat",
+    "Gazetteer: https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2025_Gazetteer/2025_Gaz_place_national.zip",
+    "CBP/ZBP: https://www2.census.gov/programs-surveys/cbp/datasets/2023/cbp23co.zip, https://www2.census.gov/programs-surveys/cbp/datasets/2023/zbp23detail.zip",
+    "Overture: s3://overturemaps-us-west-2/release/2026-12-16.0/theme=places/type=place/"
+  ],
+  "limitations": [
+    "ACS 5-year estimates are survey estimates with margins of error, not exact counts.",
+    "Population growth compares overlapping ACS 5-year vintages and is not a single-year growth rate.",
+    "CBP/ZBP exclude nonemployer businesses and lag the current calendar year.",
+    "Catalog ZIP lists do not cover every ZIP in each city; city Overture counts use TIGER place polygons.",
+    "Overture Places can contain duplicates and miscategorized records; confidence >= 0.5 and open/unknown status were required.",
+    "NAICS 722515 combines coffee and snack/dessert establishments.",
+    "ACS median household income is top-coded at $250,001; Saratoga is at that ceiling in the 2020-2024 vintage.",
+    "These records are real public geographic and supply data. They are not consumer reviews."
+  ],
+  "separation_rule": "real_public geographic intelligence is stored and served separately from synthetic_demo reviews. GapScout never treats Overture places as reviewed businesses."
+}

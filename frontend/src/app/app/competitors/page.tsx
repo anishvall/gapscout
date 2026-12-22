@@ -5,6 +5,7 @@ import { api } from "@/lib/api";
 import { CITIES, INDUSTRIES } from "@/lib/catalog";
 import { preferredDatasetId } from "@/lib/datasets";
 import { SyntheticBanner } from "@/components/SyntheticBanner";
+import { RealPublicBanner } from "@/components/RealPublicBanner";
 
 export default function CompetitorsPage() {
   const [datasets, setDatasets] = useState<any[]>([]);
@@ -15,6 +16,8 @@ export default function CompetitorsPage() {
   const [selected, setSelected] = useState<string[]>([]);
   const [comparison, setComparison] = useState<any>(null);
   const [error, setError] = useState("");
+  const [realCompetitors, setRealCompetitors] = useState<any[]>([]);
+  const [realTotal, setRealTotal] = useState(0);
 
   useEffect(() => {
     api<any[]>("/api/datasets").then((rows) => {
@@ -30,6 +33,15 @@ export default function CompetitorsPage() {
       .then(setBusinesses)
       .catch((e) => setError(e.message));
   }, [datasetId, city, industry]);
+
+  useEffect(() => {
+    api<any>(`/api/geo/competitors?city=${encodeURIComponent(city)}&industry=${industry}&limit=12`)
+      .then((res) => {
+        setRealCompetitors(res.competitors || []);
+        setRealTotal(res.total || 0);
+      })
+      .catch(() => undefined);
+  }, [city, industry]);
 
   function toggle(id: string) {
     setSelected((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id].slice(0, 4)));
@@ -52,6 +64,16 @@ export default function CompetitorsPage() {
     <div className="space-y-6">
       <h1 className="text-2xl font-semibold">Competitor weakness analyzer</h1>
       <SyntheticBanner show={datasets.find((d) => d.id === datasetId)?.is_synthetic} />
+      <RealPublicBanner />
+      <div className="card p-5">
+        <h2 className="font-medium">Real public competitor locations</h2>
+        <p className="mt-1 text-sm text-[var(--muted)]">{realTotal} Overture places in {city}. These locations have no review text attached and are not the synthetic comparison set below.</p>
+        <ul className="mt-3 space-y-1 text-sm">
+          {realCompetitors.map((b) => (
+            <li key={b.overture_id}>{b.name} · {b.city} · {b.taxonomy_primary || b.basic_category}</li>
+          ))}
+        </ul>
+      </div>
       <div className="flex flex-wrap gap-3">
         <select className="rounded-lg border border-[var(--border)] bg-transparent px-3 py-2" value={datasetId} onChange={(e) => setDatasetId(e.target.value)}>
           {datasets.map((d) => <option key={d.id} value={d.id}>{d.name} ({d.record_count})</option>)}

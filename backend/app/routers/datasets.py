@@ -10,14 +10,37 @@ from app.services.ingestion import import_records, load_synthetic_seed, parse_cs
 router = APIRouter(prefix="/api/datasets", tags=["datasets"])
 
 
+def _dataset_origin(ds: Dataset) -> str:
+    if ds.is_synthetic or ds.source_type == "synthetic_seed":
+        return "synthetic_demo"
+    return "authorized_import"
+
+
+def _dataset_out(ds: Dataset) -> dict:
+    return {
+        "id": ds.id,
+        "name": ds.name,
+        "source_type": ds.source_type,
+        "is_synthetic": ds.is_synthetic,
+        "record_count": ds.record_count,
+        "duplicate_count": ds.duplicate_count,
+        "provenance_note": ds.provenance_note,
+        "license_note": ds.license_note,
+        "expires_at": ds.expires_at,
+        "created_at": ds.created_at,
+        "data_origin": _dataset_origin(ds),
+    }
+
+
 @router.get("", response_model=list[DatasetOut])
 def list_datasets(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
-    return (
+    rows = (
         db.query(Dataset)
         .filter(Dataset.org_id == user.org_id)
         .order_by(Dataset.created_at.desc())
         .all()
     )
+    return [_dataset_out(ds) for ds in rows]
 
 
 @router.post("/import", response_model=DatasetOut)
@@ -58,7 +81,7 @@ async def import_dataset(
         is_synthetic=False,
         provenance_note="User-authorized CSV/JSON import. Records are isolated to the importing organization.",
     )
-    return dataset
+    return _dataset_out(dataset)
 
 
 @router.post("/load-demo", response_model=DatasetOut)
@@ -69,9 +92,9 @@ def load_demo(user: User = Depends(get_current_user), db: Session = Depends(get_
         .first()
     )
     if existing:
-        return existing
+        return _dataset_out(existing)
     try:
-        return load_synthetic_seed(db, user.org_id)
+        return _dataset_out(load_synthetic_seed(db, user.org_id))
     except FileNotFoundError as exc:
         raise HTTPException(status_code=500, detail=str(exc)) from exc
 
@@ -95,6 +118,7 @@ def get_dataset(dataset_id: str, user: User = Depends(get_current_user), db: Ses
         "created_at": ds.created_at,
         "business_count": businesses,
         "disclaimer": ds.provenance_note if ds.is_synthetic else None,
+        "data_origin": _dataset_origin(ds),
     }
 
 
@@ -125,6 +149,7 @@ def list_businesses(
             "lat": b.lat,
             "lng": b.lng,
             "is_synthetic": b.is_synthetic,
+            "data_origin": "synthetic_demo" if b.is_synthetic else "authorized_import",
         }
         for b in rows
     ]

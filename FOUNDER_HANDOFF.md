@@ -61,6 +61,7 @@ Status: **Fully implemented and tested** unless noted.
 10. Confidence, sample size, and limitations
 11. HTML / PDF / JSON / Markdown report export
 12. Save and reopen analyses
+13. Live geographic market intelligence from Census and Overture (**Real public data**), kept separate from synthetic reviews
 
 ## Partially implemented features
 
@@ -70,7 +71,16 @@ Status: **Fully implemented and tested** unless noted.
 
 ## Remaining features
 
-**Planned functionality:** live licensed data APIs, billing, alerts, acquisition analyzer, agency white-label, nationwide coverage, drive-time isochrones, real OpenAI/xAI inference.
+**Planned functionality:** licensed live review APIs, billing, alerts, acquisition analyzer, agency white-label, nationwide coverage, drive-time isochrones, real OpenAI/xAI inference, BLS wage context.
+
+Live geographic refresh:
+
+```bash
+cd backend
+PYTHONPATH=. python scripts/fetch_live_geo.py
+```
+
+Cached snapshot: `backend/data/live_geo/` retrieved 2026-12-22T23:14:39+00:00. 8 markets, 80 industry-city stats, 20,256 Overture competitors, 8 city boundaries, 25 ZIP boundaries.
 
 ## Active workstreams
 
@@ -115,8 +125,10 @@ If later authorized, a small VM + managed Postgres is estimated at about **$10â€
 ## External dependencies
 
 - OpenStreetMap tiles for the map (no Mapbox token)
+- Census bulk files, TIGERweb, and Overture public GeoParquet for geographic intelligence
 - No live Yelp/Google/OpenAI/xAI calls
 - Optional future: `OPENAI_API_KEY`, `XAI_API_KEY` (unused stubs)
+- Census Data API key is optional and unused; bulk files were used because the API now requires a key
 
 ## Latest verified test results
 
@@ -124,8 +136,8 @@ If later authorized, a small VM + managed Postgres is estimated at about **$10â€
 
 ```
 cd backend && source .venv/bin/activate && pytest -q
-....................                                                     [100%]
-20 passed in 19.09s
+...........................                                              [100%]
+27 passed in 24.57s
 ```
 
 ### Classifier evaluation
@@ -154,6 +166,7 @@ cd frontend && npx tsc --noEmit
 
 cd frontend && npm run build
 # Next.js 15.5.9 compiled successfully; 17 static/dynamic routes generated
+# npx tsc --noEmit exited 0
 ```
 
 ### API smoke (SQLite)

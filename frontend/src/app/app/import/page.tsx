@@ -13,6 +13,7 @@ type Dataset = {
   record_count: number;
   duplicate_count: number;
   provenance_note: string;
+  data_origin?: string;
 };
 
 export default function ImportPage() {
@@ -86,7 +87,7 @@ export default function ImportPage() {
           {datasets.map((d) => (
             <li key={d.id} className="border-b border-[var(--border)] pb-3">
               <div className="font-medium">{d.name}</div>
-              <div className="text-[var(--muted)]">{d.record_count} records · {d.duplicate_count} duplicates removed · {d.source_type}</div>
+              <div className="text-[var(--muted)]">{d.record_count} records · {d.duplicate_count} duplicates removed · {d.source_type} · {d.data_origin || (d.is_synthetic ? "synthetic_demo" : "authorized_import")}</div>
               <div className="text-[var(--muted)]">{d.provenance_note}</div>
             </li>
           ))}

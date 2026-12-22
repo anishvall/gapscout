@@ -41,6 +41,12 @@ All tenant-owned tables include `org_id`. Queries in the API always filter by th
 ### audit_logs
 - Reserved for action logging
 
+### geo_snapshots / geo_markets / geo_industry_stats / geo_boundaries / geo_competitors
+- Global real-public geographic reference tables, not tenant review stores
+- Every row carries `data_origin = real_public`
+- `geo_competitors` stores Overture place IDs and coordinates and is never joined to synthetic review businesses
+- Alembic revision `002_live_geo` creates these tables; SQLite `create_all` does the same for local/test
+
 ## Local vs Docker
 
 - SQLite: `backend/gapscout.db` (gitignored)

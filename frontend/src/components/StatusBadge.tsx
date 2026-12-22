@@ -4,6 +4,7 @@ const COLORS: Record<string, string> = {
   "Partially implemented": "bg-amber-500/15 text-amber-800 dark:text-amber-300",
   "Simulated functionality": "bg-violet-500/15 text-violet-700 dark:text-violet-300",
   "Synthetic data": "bg-orange-500/15 text-orange-800 dark:text-orange-300",
+  "Real public data": "bg-emerald-500/15 text-emerald-800 dark:text-emerald-300",
   "Planned functionality": "bg-zinc-500/15 text-zinc-700 dark:text-zinc-300",
 };
 

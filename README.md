@@ -10,6 +10,8 @@ GapScout is a local-first market intelligence SaaS that helps users find underse
 
 The default demonstration dataset (`backend/data/synthetic_bay_area_reviews.json`) contains **1,640 unique synthetic reviews** (1,652 rows before deduplication) across 8 Bay Area cities and 10 industries. The UI, API, and reports label this as **Synthetic data**.
 
+Real public geographic intelligence is cached in `backend/data/live_geo/` and labeled **Real public data**. Refresh with `cd backend && PYTHONPATH=. python scripts/fetch_live_geo.py`.
+
 ## Quick start (SQLite, no Docker required)
 
 ```bash

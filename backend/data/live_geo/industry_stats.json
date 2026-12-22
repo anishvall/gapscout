@@ -1,0 +1,1330 @@
+[
+  {
+    "city": "San Jose",
+    "industry": "ice_cream_dessert",
+    "industry_label": "Ice cream & dessert shops",
+    "data_origin": "real_public",
+    "overture_count": 496,
+    "zbp_catalog_zip_count": 131,
+    "cbp_county_count": 764,
+    "naics_codes": [
+      "722515"
+    ],
+    "naics_note": "NAICS 722515 also includes coffee and snack bars; CBP/ZBP cannot split dessert from coffee.",
+    "businesses_per_10k_residents": 5.009,
+    "business_density_per_sq_mi": 2.787
+  },
+  {
+    "city": "San Jose",
+    "industry": "coffee_shops",
+    "industry_label": "Coffee shops",
+    "data_origin": "real_public",
+    "overture_count": 432,
+    "zbp_catalog_zip_count": 131,
+    "cbp_county_count": 764,
+    "naics_codes": [
+      "722515"
+    ],
+    "naics_note": "NAICS 722515 also includes ice cream and snack bars; CBP/ZBP cannot split coffee from dessert.",
+    "businesses_per_10k_residents": 4.363,
+    "business_density_per_sq_mi": 2.428
+  },
+  {
+    "city": "San Jose",
+    "industry": "automotive_repair",
+    "industry_label": "Automotive repair",
+    "data_origin": "real_public",
+    "overture_count": 923,
+    "zbp_catalog_zip_count": 199,
+    "cbp_county_count": 817,
+    "naics_codes": [
+      "811111",
+      "811112",
+      "811113",
+      "811118",
+      "811121",
+      "811122",
+      "811191",
+      "811198"
+    ],
+    "naics_note": null,
+    "businesses_per_10k_residents": 9.322,
+    "business_density_per_sq_mi": 5.187
+  },
+  {
+    "city": "San Jose",
+    "industry": "mobile_detailing",
+    "industry_label": "Mobile detailing",
+    "data_origin": "real_public",
+    "overture_count": 101,
+    "zbp_catalog_zip_count": 11,
+    "cbp_county_count": 74,
+    "naics_codes": [
+      "811192"
+    ],
+    "naics_note": "NAICS 811192 is car washes; mobile detailing is not separately tabulated.",
+    "businesses_per_10k_residents": 1.02,
+    "business_density_per_sq_mi": 0.568
+  },
+  {
+    "city": "San Jose",
+    "industry": "gyms_fitness",
+    "industry_label": "Gyms & fitness centers",
+    "data_origin": "real_public",
+    "overture_count": 379,
+    "zbp_catalog_zip_count": 48,
+    "cbp_county_count": 309,
+    "naics_codes": [
+      "713940"
+    ],
+    "naics_note": null,
+    "businesses_per_10k_residents": 3.828,
+    "business_density_per_sq_mi": 2.13
+  },
+  {
+    "city": "San Jose",
+    "industry": "home_services",
+    "industry_label": "Home services",
+    "data_origin": "real_public",
+    "overture_count": 2801,
+    "zbp_catalog_zip_count": 286,
+    "cbp_county_count": 1253,
+    "naics_codes": [
+      "238210",
+      "238220",
+      "238160",
+      "238170",
+      "238350"
+    ],
+    "naics_note": "NAICS specialty-trade contractors; excludes some handyman sole proprietors without paid employees.",
+    "businesses_per_10k_residents": 28.289,
+    "business_density_per_sq_mi": 15.741
+  },
+  {
+    "city": "San Jose",
+    "industry": "pet_grooming",
+    "industry_label": "Pet grooming",
+    "data_origin": "real_public",
+    "overture_count": 39,
+    "zbp_catalog_zip_count": 12,
+    "cbp_county_count": 92,
+    "naics_codes": [
+      "812910"
+    ],
+    "naics_note": "NAICS 812910 includes pet care services beyond grooming.",
+    "businesses_per_10k_residents": 0.394,
+    "business_density_per_sq_mi": 0.219
+  },
+  {
+    "city": "San Jose",
+    "industry": "restaurants",
+    "industry_label": "Restaurants",
+    "data_origin": "real_public",
+    "overture_count": 4282,
+    "zbp_catalog_zip_count": 689,
+    "cbp_county_count": 3340,
+    "naics_codes": [
+      "722511",
+      "722513",
+      "722514"
+    ],
+    "naics_note": null,
+    "businesses_per_10k_residents": 43.246,
+    "business_density_per_sq_mi": 24.064
+  },
+  {
+    "city": "San Jose",
+    "industry": "beauty_wellness",
+    "industry_label": "Beauty & wellness services",
+    "data_origin": "real_public",
+    "overture_count": 2435,
+    "zbp_catalog_zip_count": 201,
+    "cbp_county_count": 1201,
+    "naics_codes": [
+      "812111",
+      "812112",
+      "812113",
+      "812199"
+    ],
+    "naics_note": null,
+    "businesses_per_10k_residents": 24.593,
+    "business_density_per_sq_mi": 13.684
+  },
+  {
+    "city": "San Jose",
+    "industry": "residential_cleaning",
+    "industry_label": "Residential cleaning",
+    "data_origin": "real_public",
+    "overture_count": 221,
+    "zbp_catalog_zip_count": 101,
+    "cbp_county_count": 418,
+    "naics_codes": [
+      "561720"
+    ],
+    "naics_note": "NAICS 561720 is janitorial services and is broader than residential cleaning.",
+    "businesses_per_10k_residents": 2.232,
+    "business_density_per_sq_mi": 1.242
+  },
+  {
+    "city": "Campbell",
+    "industry": "ice_cream_dessert",
+    "industry_label": "Ice cream & dessert shops",
+    "data_origin": "real_public",
+    "overture_count": 31,
+    "zbp_catalog_zip_count": 21,
+    "cbp_county_count": 764,
+    "naics_codes": [
+      "722515"
+    ],
+    "naics_note": "NAICS 722515 also includes coffee and snack bars; CBP/ZBP cannot split dessert from coffee.",
+    "businesses_per_10k_residents": 7.246,
+    "business_density_per_sq_mi": 5.098
+  },
+  {
+    "city": "Campbell",
+    "industry": "coffee_shops",
+    "industry_label": "Coffee shops",
+    "data_origin": "real_public",
+    "overture_count": 38,
+    "zbp_catalog_zip_count": 21,
+    "cbp_county_count": 764,
+    "naics_codes": [
+      "722515"
+    ],
+    "naics_note": "NAICS 722515 also includes ice cream and snack bars; CBP/ZBP cannot split coffee from dessert.",
+    "businesses_per_10k_residents": 8.882,
+    "business_density_per_sq_mi": 6.249
+  },
+  {
+    "city": "Campbell",
+    "industry": "automotive_repair",
+    "industry_label": "Automotive repair",
+    "data_origin": "real_public",
+    "overture_count": 141,
+    "zbp_catalog_zip_count": 66,
+    "cbp_county_count": 817,
+    "naics_codes": [
+      "811111",
+      "811112",
+      "811113",
+      "811118",
+      "811121",
+      "811122",
+      "811191",
+      "811198"
+    ],
+    "naics_note": null,
+    "businesses_per_10k_residents": 32.959,
+    "business_density_per_sq_mi": 23.187
+  },
+  {
+    "city": "Campbell",
+    "industry": "mobile_detailing",
+    "industry_label": "Mobile detailing",
+    "data_origin": "real_public",
+    "overture_count": 7,
+    "zbp_catalog_zip_count": 7,
+    "cbp_county_count": 74,
+    "naics_codes": [
+      "811192"
+    ],
+    "naics_note": "NAICS 811192 is car washes; mobile detailing is not separately tabulated.",
+    "businesses_per_10k_residents": 1.636,
+    "business_density_per_sq_mi": 1.151
+  },
+  {
+    "city": "Campbell",
+    "industry": "gyms_fitness",
+    "industry_label": "Gyms & fitness centers",
+    "data_origin": "real_public",
+    "overture_count": 69,
+    "zbp_catalog_zip_count": 19,
+    "cbp_county_count": 309,
+    "naics_codes": [
+      "713940"
+    ],
+    "naics_note": null,
+    "businesses_per_10k_residents": 16.129,
+    "business_density_per_sq_mi": 11.347
+  },
+  {
+    "city": "Campbell",
+    "industry": "home_services",
+    "industry_label": "Home services",
+    "data_origin": "real_public",
+    "overture_count": 337,
+    "zbp_catalog_zip_count": 85,
+    "cbp_county_count": 1253,
+    "naics_codes": [
+      "238210",
+      "238220",
+      "238160",
+      "238170",
+      "238350"
+    ],
+    "naics_note": "NAICS specialty-trade contractors; excludes some handyman sole proprietors without paid employees.",
+    "businesses_per_10k_residents": 78.773,
+    "business_density_per_sq_mi": 55.419
+  },
+  {
+    "city": "Campbell",
+    "industry": "pet_grooming",
+    "industry_label": "Pet grooming",
+    "data_origin": "real_public",
+    "overture_count": 5,
+    "zbp_catalog_zip_count": 7,
+    "cbp_county_count": 92,
+    "naics_codes": [
+      "812910"
+    ],
+    "naics_note": "NAICS 812910 includes pet care services beyond grooming.",
+    "businesses_per_10k_residents": 1.169,
+    "business_density_per_sq_mi": 0.822
+  },
+  {
+    "city": "Campbell",
+    "industry": "restaurants",
+    "industry_label": "Restaurants",
+    "data_origin": "real_public",
+    "overture_count": 297,
+    "zbp_catalog_zip_count": 123,
+    "cbp_county_count": 3340,
+    "naics_codes": [
+      "722511",
+      "722513",
+      "722514"
+    ],
+    "naics_note": null,
+    "businesses_per_10k_residents": 69.423,
+    "business_density_per_sq_mi": 48.841
+  },
+  {
+    "city": "Campbell",
+    "industry": "beauty_wellness",
+    "industry_label": "Beauty & wellness services",
+    "data_origin": "real_public",
+    "overture_count": 319,
+    "zbp_catalog_zip_count": 59,
+    "cbp_county_count": 1201,
+    "naics_codes": [
+      "812111",
+      "812112",
+      "812113",
+      "812199"
+    ],
+    "naics_note": null,
+    "businesses_per_10k_residents": 74.566,
+    "business_density_per_sq_mi": 52.458
+  },
+  {
+    "city": "Campbell",
+    "industry": "residential_cleaning",
+    "industry_label": "Residential cleaning",
+    "data_origin": "real_public",
+    "overture_count": 16,
+    "zbp_catalog_zip_count": 10,
+    "cbp_county_count": 418,
+    "naics_codes": [
+      "561720"
+    ],
+    "naics_note": "NAICS 561720 is janitorial services and is broader than residential cleaning.",
+    "businesses_per_10k_residents": 3.74,
+    "business_density_per_sq_mi": 2.631
+  },
+  {
+    "city": "Los Gatos",
+    "industry": "ice_cream_dessert",
+    "industry_label": "Ice cream & dessert shops",
+    "data_origin": "real_public",
+    "overture_count": 38,
+    "zbp_catalog_zip_count": 29,
+    "cbp_county_count": 764,
+    "naics_codes": [
+      "722515"
+    ],
+    "naics_note": "NAICS 722515 also includes coffee and snack bars; CBP/ZBP cannot split dessert from coffee.",
+    "businesses_per_10k_residents": 11.59,
+    "business_density_per_sq_mi": 3.289
+  },
+  {
+    "city": "Los Gatos",
+    "industry": "coffee_shops",
+    "industry_label": "Coffee shops",
+    "data_origin": "real_public",
+    "overture_count": 25,
+    "zbp_catalog_zip_count": 29,
+    "cbp_county_count": 764,
+    "naics_codes": [
+      "722515"
+    ],
+    "naics_note": "NAICS 722515 also includes ice cream and snack bars; CBP/ZBP cannot split coffee from dessert.",
+    "businesses_per_10k_residents": 7.625,
+    "business_density_per_sq_mi": 2.164
+  },
+  {
+    "city": "Los Gatos",
+    "industry": "automotive_repair",
+    "industry_label": "Automotive repair",
+    "data_origin": "real_public",
+    "overture_count": 31,
+    "zbp_catalog_zip_count": 9,
+    "cbp_county_count": 817,
+    "naics_codes": [
+      "811111",
+      "811112",
+      "811113",
+      "811118",
+      "811121",
+      "811122",
+      "811191",
+      "811198"
+    ],
+    "naics_note": null,
+    "businesses_per_10k_residents": 9.455,
+    "business_density_per_sq_mi": 2.683
+  },
+  {
+    "city": "Los Gatos",
+    "industry": "mobile_detailing",
+    "industry_label": "Mobile detailing",
+    "data_origin": "real_public",
+    "overture_count": 6,
+    "zbp_catalog_zip_count": 0,
+    "cbp_county_count": 74,
+    "naics_codes": [
+      "811192"
+    ],
+    "naics_note": "NAICS 811192 is car washes; mobile detailing is not separately tabulated.",
+    "businesses_per_10k_residents": 1.83,
+    "business_density_per_sq_mi": 0.519
+  },
+  {
+    "city": "Los Gatos",
+    "industry": "gyms_fitness",
+    "industry_label": "Gyms & fitness centers",
+    "data_origin": "real_public",
+    "overture_count": 42,
+    "zbp_catalog_zip_count": 16,
+    "cbp_county_count": 309,
+    "naics_codes": [
+      "713940"
+    ],
+    "naics_note": null,
+    "businesses_per_10k_residents": 12.81,
+    "business_density_per_sq_mi": 3.635
+  },
+  {
+    "city": "Los Gatos",
+    "industry": "home_services",
+    "industry_label": "Home services",
+    "data_origin": "real_public",
+    "overture_count": 123,
+    "zbp_catalog_zip_count": 10,
+    "cbp_county_count": 1253,
+    "naics_codes": [
+      "238210",
+      "238220",
+      "238160",
+      "238170",
+      "238350"
+    ],
+    "naics_note": "NAICS specialty-trade contractors; excludes some handyman sole proprietors without paid employees.",
+    "businesses_per_10k_residents": 37.516,
+    "business_density_per_sq_mi": 10.645
+  },
+  {
+    "city": "Los Gatos",
+    "industry": "pet_grooming",
+    "industry_label": "Pet grooming",
+    "data_origin": "real_public",
+    "overture_count": 5,
+    "zbp_catalog_zip_count": 4,
+    "cbp_county_count": 92,
+    "naics_codes": [
+      "812910"
+    ],
+    "naics_note": "NAICS 812910 includes pet care services beyond grooming.",
+    "businesses_per_10k_residents": 1.525,
+    "business_density_per_sq_mi": 0.433
+  },
+  {
+    "city": "Los Gatos",
+    "industry": "restaurants",
+    "industry_label": "Restaurants",
+    "data_origin": "real_public",
+    "overture_count": 214,
+    "zbp_catalog_zip_count": 87,
+    "cbp_county_count": 3340,
+    "naics_codes": [
+      "722511",
+      "722513",
+      "722514"
+    ],
+    "naics_note": null,
+    "businesses_per_10k_residents": 65.272,
+    "business_density_per_sq_mi": 18.52
+  },
+  {
+    "city": "Los Gatos",
+    "industry": "beauty_wellness",
+    "industry_label": "Beauty & wellness services",
+    "data_origin": "real_public",
+    "overture_count": 363,
+    "zbp_catalog_zip_count": 64,
+    "cbp_county_count": 1201,
+    "naics_codes": [
+      "812111",
+      "812112",
+      "812113",
+      "812199"
+    ],
+    "naics_note": null,
+    "businesses_per_10k_residents": 110.718,
+    "business_density_per_sq_mi": 31.415
+  },
+  {
+    "city": "Los Gatos",
+    "industry": "residential_cleaning",
+    "industry_label": "Residential cleaning",
+    "data_origin": "real_public",
+    "overture_count": 8,
+    "zbp_catalog_zip_count": 3,
+    "cbp_county_count": 418,
+    "naics_codes": [
+      "561720"
+    ],
+    "naics_note": "NAICS 561720 is janitorial services and is broader than residential cleaning.",
+    "businesses_per_10k_residents": 2.44,
+    "business_density_per_sq_mi": 0.692
+  },
+  {
+    "city": "Cupertino",
+    "industry": "ice_cream_dessert",
+    "industry_label": "Ice cream & dessert shops",
+    "data_origin": "real_public",
+    "overture_count": 47,
+    "zbp_catalog_zip_count": 32,
+    "cbp_county_count": 764,
+    "naics_codes": [
+      "722515"
+    ],
+    "naics_note": "NAICS 722515 also includes coffee and snack bars; CBP/ZBP cannot split dessert from coffee.",
+    "businesses_per_10k_residents": 8.025,
+    "business_density_per_sq_mi": 4.145
+  },
+  {
+    "city": "Cupertino",
+    "industry": "coffee_shops",
+    "industry_label": "Coffee shops",
+    "data_origin": "real_public",
+    "overture_count": 53,
+    "zbp_catalog_zip_count": 32,
+    "cbp_county_count": 764,
+    "naics_codes": [
+      "722515"
+    ],
+    "naics_note": "NAICS 722515 also includes ice cream and snack bars; CBP/ZBP cannot split coffee from dessert.",
+    "businesses_per_10k_residents": 9.05,
+    "business_density_per_sq_mi": 4.674
+  },
+  {
+    "city": "Cupertino",
+    "industry": "automotive_repair",
+    "industry_label": "Automotive repair",
+    "data_origin": "real_public",
+    "overture_count": 20,
+    "zbp_catalog_zip_count": 8,
+    "cbp_county_count": 817,
+    "naics_codes": [
+      "811111",
+      "811112",
+      "811113",
+      "811118",
+      "811121",
+      "811122",
+      "811191",
+      "811198"
+    ],
+    "naics_note": null,
+    "businesses_per_10k_residents": 3.415,
+    "business_density_per_sq_mi": 1.764
+  },
+  {
+    "city": "Cupertino",
+    "industry": "mobile_detailing",
+    "industry_label": "Mobile detailing",
+    "data_origin": "real_public",
+    "overture_count": 4,
+    "zbp_catalog_zip_count": 0,
+    "cbp_county_count": 74,
+    "naics_codes": [
+      "811192"
+    ],
+    "naics_note": "NAICS 811192 is car washes; mobile detailing is not separately tabulated.",
+    "businesses_per_10k_residents": 0.683,
+    "business_density_per_sq_mi": 0.353
+  },
+  {
+    "city": "Cupertino",
+    "industry": "gyms_fitness",
+    "industry_label": "Gyms & fitness centers",
+    "data_origin": "real_public",
+    "overture_count": 31,
+    "zbp_catalog_zip_count": 5,
+    "cbp_county_count": 309,
+    "naics_codes": [
+      "713940"
+    ],
+    "naics_note": null,
+    "businesses_per_10k_residents": 5.293,
+    "business_density_per_sq_mi": 2.734
+  },
+  {
+    "city": "Cupertino",
+    "industry": "home_services",
+    "industry_label": "Home services",
+    "data_origin": "real_public",
+    "overture_count": 79,
+    "zbp_catalog_zip_count": 10,
+    "cbp_county_count": 1253,
+    "naics_codes": [
+      "238210",
+      "238220",
+      "238160",
+      "238170",
+      "238350"
+    ],
+    "naics_note": "NAICS specialty-trade contractors; excludes some handyman sole proprietors without paid employees.",
+    "businesses_per_10k_residents": 13.489,
+    "business_density_per_sq_mi": 6.966
+  },
+  {
+    "city": "Cupertino",
+    "industry": "pet_grooming",
+    "industry_label": "Pet grooming",
+    "data_origin": "real_public",
+    "overture_count": 0,
+    "zbp_catalog_zip_count": 0,
+    "cbp_county_count": 92,
+    "naics_codes": [
+      "812910"
+    ],
+    "naics_note": "NAICS 812910 includes pet care services beyond grooming.",
+    "businesses_per_10k_residents": 0.0,
+    "business_density_per_sq_mi": 0.0
+  },
+  {
+    "city": "Cupertino",
+    "industry": "restaurants",
+    "industry_label": "Restaurants",
+    "data_origin": "real_public",
+    "overture_count": 375,
+    "zbp_catalog_zip_count": 131,
+    "cbp_county_count": 3340,
+    "naics_codes": [
+      "722511",
+      "722513",
+      "722514"
+    ],
+    "naics_note": null,
+    "businesses_per_10k_residents": 64.03,
+    "business_density_per_sq_mi": 33.069
+  },
+  {
+    "city": "Cupertino",
+    "industry": "beauty_wellness",
+    "industry_label": "Beauty & wellness services",
+    "data_origin": "real_public",
+    "overture_count": 143,
+    "zbp_catalog_zip_count": 43,
+    "cbp_county_count": 1201,
+    "naics_codes": [
+      "812111",
+      "812112",
+      "812113",
+      "812199"
+    ],
+    "naics_note": null,
+    "businesses_per_10k_residents": 24.417,
+    "business_density_per_sq_mi": 12.61
+  },
+  {
+    "city": "Cupertino",
+    "industry": "residential_cleaning",
+    "industry_label": "Residential cleaning",
+    "data_origin": "real_public",
+    "overture_count": 2,
+    "zbp_catalog_zip_count": 0,
+    "cbp_county_count": 418,
+    "naics_codes": [
+      "561720"
+    ],
+    "naics_note": "NAICS 561720 is janitorial services and is broader than residential cleaning.",
+    "businesses_per_10k_residents": 0.341,
+    "business_density_per_sq_mi": 0.176
+  },
+  {
+    "city": "Santa Clara",
+    "industry": "ice_cream_dessert",
+    "industry_label": "Ice cream & dessert shops",
+    "data_origin": "real_public",
+    "overture_count": 84,
+    "zbp_catalog_zip_count": 58,
+    "cbp_county_count": 764,
+    "naics_codes": [
+      "722515"
+    ],
+    "naics_note": "NAICS 722515 also includes coffee and snack bars; CBP/ZBP cannot split dessert from coffee.",
+    "businesses_per_10k_residents": 6.449,
+    "business_density_per_sq_mi": 4.596
+  },
+  {
+    "city": "Santa Clara",
+    "industry": "coffee_shops",
+    "industry_label": "Coffee shops",
+    "data_origin": "real_public",
+    "overture_count": 101,
+    "zbp_catalog_zip_count": 58,
+    "cbp_county_count": 764,
+    "naics_codes": [
+      "722515"
+    ],
+    "naics_note": "NAICS 722515 also includes ice cream and snack bars; CBP/ZBP cannot split coffee from dessert.",
+    "businesses_per_10k_residents": 7.754,
+    "business_density_per_sq_mi": 5.526
+  },
+  {
+    "city": "Santa Clara",
+    "industry": "automotive_repair",
+    "industry_label": "Automotive repair",
+    "data_origin": "real_public",
+    "overture_count": 268,
+    "zbp_catalog_zip_count": 105,
+    "cbp_county_count": 817,
+    "naics_codes": [
+      "811111",
+      "811112",
+      "811113",
+      "811118",
+      "811121",
+      "811122",
+      "811191",
+      "811198"
+    ],
+    "naics_note": null,
+    "businesses_per_10k_residents": 20.575,
+    "business_density_per_sq_mi": 14.663
+  },
+  {
+    "city": "Santa Clara",
+    "industry": "mobile_detailing",
+    "industry_label": "Mobile detailing",
+    "data_origin": "real_public",
+    "overture_count": 41,
+    "zbp_catalog_zip_count": 6,
+    "cbp_county_count": 74,
+    "naics_codes": [
+      "811192"
+    ],
+    "naics_note": "NAICS 811192 is car washes; mobile detailing is not separately tabulated.",
+    "businesses_per_10k_residents": 3.148,
+    "business_density_per_sq_mi": 2.243
+  },
+  {
+    "city": "Santa Clara",
+    "industry": "gyms_fitness",
+    "industry_label": "Gyms & fitness centers",
+    "data_origin": "real_public",
+    "overture_count": 78,
+    "zbp_catalog_zip_count": 26,
+    "cbp_county_count": 309,
+    "naics_codes": [
+      "713940"
+    ],
+    "naics_note": null,
+    "businesses_per_10k_residents": 5.988,
+    "business_density_per_sq_mi": 4.268
+  },
+  {
+    "city": "Santa Clara",
+    "industry": "home_services",
+    "industry_label": "Home services",
+    "data_origin": "real_public",
+    "overture_count": 531,
+    "zbp_catalog_zip_count": 98,
+    "cbp_county_count": 1253,
+    "naics_codes": [
+      "238210",
+      "238220",
+      "238160",
+      "238170",
+      "238350"
+    ],
+    "naics_note": "NAICS specialty-trade contractors; excludes some handyman sole proprietors without paid employees.",
+    "businesses_per_10k_residents": 40.766,
+    "business_density_per_sq_mi": 29.053
+  },
+  {
+    "city": "Santa Clara",
+    "industry": "pet_grooming",
+    "industry_label": "Pet grooming",
+    "data_origin": "real_public",
+    "overture_count": 7,
+    "zbp_catalog_zip_count": 0,
+    "cbp_county_count": 92,
+    "naics_codes": [
+      "812910"
+    ],
+    "naics_note": "NAICS 812910 includes pet care services beyond grooming.",
+    "businesses_per_10k_residents": 0.537,
+    "business_density_per_sq_mi": 0.383
+  },
+  {
+    "city": "Santa Clara",
+    "industry": "restaurants",
+    "industry_label": "Restaurants",
+    "data_origin": "real_public",
+    "overture_count": 786,
+    "zbp_catalog_zip_count": 281,
+    "cbp_county_count": 3340,
+    "naics_codes": [
+      "722511",
+      "722513",
+      "722514"
+    ],
+    "naics_note": null,
+    "businesses_per_10k_residents": 60.343,
+    "business_density_per_sq_mi": 43.005
+  },
+  {
+    "city": "Santa Clara",
+    "industry": "beauty_wellness",
+    "industry_label": "Beauty & wellness services",
+    "data_origin": "real_public",
+    "overture_count": 329,
+    "zbp_catalog_zip_count": 69,
+    "cbp_county_count": 1201,
+    "naics_codes": [
+      "812111",
+      "812112",
+      "812113",
+      "812199"
+    ],
+    "naics_note": null,
+    "businesses_per_10k_residents": 25.258,
+    "business_density_per_sq_mi": 18.001
+  },
+  {
+    "city": "Santa Clara",
+    "industry": "residential_cleaning",
+    "industry_label": "Residential cleaning",
+    "data_origin": "real_public",
+    "overture_count": 47,
+    "zbp_catalog_zip_count": 39,
+    "cbp_county_count": 418,
+    "naics_codes": [
+      "561720"
+    ],
+    "naics_note": "NAICS 561720 is janitorial services and is broader than residential cleaning.",
+    "businesses_per_10k_residents": 3.608,
+    "business_density_per_sq_mi": 2.572
+  },
+  {
+    "city": "Saratoga",
+    "industry": "ice_cream_dessert",
+    "industry_label": "Ice cream & dessert shops",
+    "data_origin": "real_public",
+    "overture_count": 7,
+    "zbp_catalog_zip_count": 11,
+    "cbp_county_count": 764,
+    "naics_codes": [
+      "722515"
+    ],
+    "naics_note": "NAICS 722515 also includes coffee and snack bars; CBP/ZBP cannot split dessert from coffee.",
+    "businesses_per_10k_residents": 2.309,
+    "business_density_per_sq_mi": 0.548
+  },
+  {
+    "city": "Saratoga",
+    "industry": "coffee_shops",
+    "industry_label": "Coffee shops",
+    "data_origin": "real_public",
+    "overture_count": 14,
+    "zbp_catalog_zip_count": 11,
+    "cbp_county_count": 764,
+    "naics_codes": [
+      "722515"
+    ],
+    "naics_note": "NAICS 722515 also includes ice cream and snack bars; CBP/ZBP cannot split coffee from dessert.",
+    "businesses_per_10k_residents": 4.618,
+    "business_density_per_sq_mi": 1.096
+  },
+  {
+    "city": "Saratoga",
+    "industry": "automotive_repair",
+    "industry_label": "Automotive repair",
+    "data_origin": "real_public",
+    "overture_count": 1,
+    "zbp_catalog_zip_count": 0,
+    "cbp_county_count": 817,
+    "naics_codes": [
+      "811111",
+      "811112",
+      "811113",
+      "811118",
+      "811121",
+      "811122",
+      "811191",
+      "811198"
+    ],
+    "naics_note": null,
+    "businesses_per_10k_residents": 0.33,
+    "business_density_per_sq_mi": 0.078
+  },
+  {
+    "city": "Saratoga",
+    "industry": "mobile_detailing",
+    "industry_label": "Mobile detailing",
+    "data_origin": "real_public",
+    "overture_count": 1,
+    "zbp_catalog_zip_count": 0,
+    "cbp_county_count": 74,
+    "naics_codes": [
+      "811192"
+    ],
+    "naics_note": "NAICS 811192 is car washes; mobile detailing is not separately tabulated.",
+    "businesses_per_10k_residents": 0.33,
+    "business_density_per_sq_mi": 0.078
+  },
+  {
+    "city": "Saratoga",
+    "industry": "gyms_fitness",
+    "industry_label": "Gyms & fitness centers",
+    "data_origin": "real_public",
+    "overture_count": 15,
+    "zbp_catalog_zip_count": 5,
+    "cbp_county_count": 309,
+    "naics_codes": [
+      "713940"
+    ],
+    "naics_note": null,
+    "businesses_per_10k_residents": 4.947,
+    "business_density_per_sq_mi": 1.174
+  },
+  {
+    "city": "Saratoga",
+    "industry": "home_services",
+    "industry_label": "Home services",
+    "data_origin": "real_public",
+    "overture_count": 37,
+    "zbp_catalog_zip_count": 3,
+    "cbp_county_count": 1253,
+    "naics_codes": [
+      "238210",
+      "238220",
+      "238160",
+      "238170",
+      "238350"
+    ],
+    "naics_note": "NAICS specialty-trade contractors; excludes some handyman sole proprietors without paid employees.",
+    "businesses_per_10k_residents": 12.204,
+    "business_density_per_sq_mi": 2.895
+  },
+  {
+    "city": "Saratoga",
+    "industry": "pet_grooming",
+    "industry_label": "Pet grooming",
+    "data_origin": "real_public",
+    "overture_count": 0,
+    "zbp_catalog_zip_count": 0,
+    "cbp_county_count": 92,
+    "naics_codes": [
+      "812910"
+    ],
+    "naics_note": "NAICS 812910 includes pet care services beyond grooming.",
+    "businesses_per_10k_residents": 0.0,
+    "business_density_per_sq_mi": 0.0
+  },
+  {
+    "city": "Saratoga",
+    "industry": "restaurants",
+    "industry_label": "Restaurants",
+    "data_origin": "real_public",
+    "overture_count": 85,
+    "zbp_catalog_zip_count": 40,
+    "cbp_county_count": 3340,
+    "naics_codes": [
+      "722511",
+      "722513",
+      "722514"
+    ],
+    "naics_note": null,
+    "businesses_per_10k_residents": 28.035,
+    "business_density_per_sq_mi": 6.652
+  },
+  {
+    "city": "Saratoga",
+    "industry": "beauty_wellness",
+    "industry_label": "Beauty & wellness services",
+    "data_origin": "real_public",
+    "overture_count": 75,
+    "zbp_catalog_zip_count": 20,
+    "cbp_county_count": 1201,
+    "naics_codes": [
+      "812111",
+      "812112",
+      "812113",
+      "812199"
+    ],
+    "naics_note": null,
+    "businesses_per_10k_residents": 24.737,
+    "business_density_per_sq_mi": 5.869
+  },
+  {
+    "city": "Saratoga",
+    "industry": "residential_cleaning",
+    "industry_label": "Residential cleaning",
+    "data_origin": "real_public",
+    "overture_count": 2,
+    "zbp_catalog_zip_count": 0,
+    "cbp_county_count": 418,
+    "naics_codes": [
+      "561720"
+    ],
+    "naics_note": "NAICS 561720 is janitorial services and is broader than residential cleaning.",
+    "businesses_per_10k_residents": 0.66,
+    "business_density_per_sq_mi": 0.157
+  },
+  {
+    "city": "Sunnyvale",
+    "industry": "ice_cream_dessert",
+    "industry_label": "Ice cream & dessert shops",
+    "data_origin": "real_public",
+    "overture_count": 55,
+    "zbp_catalog_zip_count": 42,
+    "cbp_county_count": 764,
+    "naics_codes": [
+      "722515"
+    ],
+    "naics_note": "NAICS 722515 also includes coffee and snack bars; CBP/ZBP cannot split dessert from coffee.",
+    "businesses_per_10k_residents": 3.566,
+    "business_density_per_sq_mi": 2.493
+  },
+  {
+    "city": "Sunnyvale",
+    "industry": "coffee_shops",
+    "industry_label": "Coffee shops",
+    "data_origin": "real_public",
+    "overture_count": 54,
+    "zbp_catalog_zip_count": 42,
+    "cbp_county_count": 764,
+    "naics_codes": [
+      "722515"
+    ],
+    "naics_note": "NAICS 722515 also includes ice cream and snack bars; CBP/ZBP cannot split coffee from dessert.",
+    "businesses_per_10k_residents": 3.501,
+    "business_density_per_sq_mi": 2.448
+  },
+  {
+    "city": "Sunnyvale",
+    "industry": "automotive_repair",
+    "industry_label": "Automotive repair",
+    "data_origin": "real_public",
+    "overture_count": 131,
+    "zbp_catalog_zip_count": 57,
+    "cbp_county_count": 817,
+    "naics_codes": [
+      "811111",
+      "811112",
+      "811113",
+      "811118",
+      "811121",
+      "811122",
+      "811191",
+      "811198"
+    ],
+    "naics_note": null,
+    "businesses_per_10k_residents": 8.493,
+    "business_density_per_sq_mi": 5.938
+  },
+  {
+    "city": "Sunnyvale",
+    "industry": "mobile_detailing",
+    "industry_label": "Mobile detailing",
+    "data_origin": "real_public",
+    "overture_count": 11,
+    "zbp_catalog_zip_count": 6,
+    "cbp_county_count": 74,
+    "naics_codes": [
+      "811192"
+    ],
+    "naics_note": "NAICS 811192 is car washes; mobile detailing is not separately tabulated.",
+    "businesses_per_10k_residents": 0.713,
+    "business_density_per_sq_mi": 0.499
+  },
+  {
+    "city": "Sunnyvale",
+    "industry": "gyms_fitness",
+    "industry_label": "Gyms & fitness centers",
+    "data_origin": "real_public",
+    "overture_count": 80,
+    "zbp_catalog_zip_count": 27,
+    "cbp_county_count": 309,
+    "naics_codes": [
+      "713940"
+    ],
+    "naics_note": null,
+    "businesses_per_10k_residents": 5.187,
+    "business_density_per_sq_mi": 3.626
+  },
+  {
+    "city": "Sunnyvale",
+    "industry": "home_services",
+    "industry_label": "Home services",
+    "data_origin": "real_public",
+    "overture_count": 246,
+    "zbp_catalog_zip_count": 51,
+    "cbp_county_count": 1253,
+    "naics_codes": [
+      "238210",
+      "238220",
+      "238160",
+      "238170",
+      "238350"
+    ],
+    "naics_note": "NAICS specialty-trade contractors; excludes some handyman sole proprietors without paid employees.",
+    "businesses_per_10k_residents": 15.95,
+    "business_density_per_sq_mi": 11.151
+  },
+  {
+    "city": "Sunnyvale",
+    "industry": "pet_grooming",
+    "industry_label": "Pet grooming",
+    "data_origin": "real_public",
+    "overture_count": 2,
+    "zbp_catalog_zip_count": 0,
+    "cbp_county_count": 92,
+    "naics_codes": [
+      "812910"
+    ],
+    "naics_note": "NAICS 812910 includes pet care services beyond grooming.",
+    "businesses_per_10k_residents": 0.13,
+    "business_density_per_sq_mi": 0.091
+  },
+  {
+    "city": "Sunnyvale",
+    "industry": "restaurants",
+    "industry_label": "Restaurants",
+    "data_origin": "real_public",
+    "overture_count": 754,
+    "zbp_catalog_zip_count": 266,
+    "cbp_county_count": 3340,
+    "naics_codes": [
+      "722511",
+      "722513",
+      "722514"
+    ],
+    "naics_note": null,
+    "businesses_per_10k_residents": 48.886,
+    "business_density_per_sq_mi": 34.18
+  },
+  {
+    "city": "Sunnyvale",
+    "industry": "beauty_wellness",
+    "industry_label": "Beauty & wellness services",
+    "data_origin": "real_public",
+    "overture_count": 357,
+    "zbp_catalog_zip_count": 71,
+    "cbp_county_count": 1201,
+    "naics_codes": [
+      "812111",
+      "812112",
+      "812113",
+      "812199"
+    ],
+    "naics_note": null,
+    "businesses_per_10k_residents": 23.146,
+    "business_density_per_sq_mi": 16.183
+  },
+  {
+    "city": "Sunnyvale",
+    "industry": "residential_cleaning",
+    "industry_label": "Residential cleaning",
+    "data_origin": "real_public",
+    "overture_count": 20,
+    "zbp_catalog_zip_count": 20,
+    "cbp_county_count": 418,
+    "naics_codes": [
+      "561720"
+    ],
+    "naics_note": "NAICS 561720 is janitorial services and is broader than residential cleaning.",
+    "businesses_per_10k_residents": 1.297,
+    "business_density_per_sq_mi": 0.907
+  },
+  {
+    "city": "Santa Cruz",
+    "industry": "ice_cream_dessert",
+    "industry_label": "Ice cream & dessert shops",
+    "data_origin": "real_public",
+    "overture_count": 55,
+    "zbp_catalog_zip_count": 49,
+    "cbp_county_count": 110,
+    "naics_codes": [
+      "722515"
+    ],
+    "naics_note": "NAICS 722515 also includes coffee and snack bars; CBP/ZBP cannot split dessert from coffee.",
+    "businesses_per_10k_residents": 8.928,
+    "business_density_per_sq_mi": 4.317
+  },
+  {
+    "city": "Santa Cruz",
+    "industry": "coffee_shops",
+    "industry_label": "Coffee shops",
+    "data_origin": "real_public",
+    "overture_count": 81,
+    "zbp_catalog_zip_count": 49,
+    "cbp_county_count": 110,
+    "naics_codes": [
+      "722515"
+    ],
+    "naics_note": "NAICS 722515 also includes ice cream and snack bars; CBP/ZBP cannot split coffee from dessert.",
+    "businesses_per_10k_residents": 13.148,
+    "business_density_per_sq_mi": 6.357
+  },
+  {
+    "city": "Santa Cruz",
+    "industry": "automotive_repair",
+    "industry_label": "Automotive repair",
+    "data_origin": "real_public",
+    "overture_count": 61,
+    "zbp_catalog_zip_count": 55,
+    "cbp_county_count": 122,
+    "naics_codes": [
+      "811111",
+      "811112",
+      "811113",
+      "811118",
+      "811121",
+      "811122",
+      "811191",
+      "811198"
+    ],
+    "naics_note": null,
+    "businesses_per_10k_residents": 9.901,
+    "business_density_per_sq_mi": 4.788
+  },
+  {
+    "city": "Santa Cruz",
+    "industry": "mobile_detailing",
+    "industry_label": "Mobile detailing",
+    "data_origin": "real_public",
+    "overture_count": 5,
+    "zbp_catalog_zip_count": 5,
+    "cbp_county_count": 10,
+    "naics_codes": [
+      "811192"
+    ],
+    "naics_note": "NAICS 811192 is car washes; mobile detailing is not separately tabulated.",
+    "businesses_per_10k_residents": 0.812,
+    "business_density_per_sq_mi": 0.392
+  },
+  {
+    "city": "Santa Cruz",
+    "industry": "gyms_fitness",
+    "industry_label": "Gyms & fitness centers",
+    "data_origin": "real_public",
+    "overture_count": 55,
+    "zbp_catalog_zip_count": 21,
+    "cbp_county_count": 50,
+    "naics_codes": [
+      "713940"
+    ],
+    "naics_note": null,
+    "businesses_per_10k_residents": 8.928,
+    "business_density_per_sq_mi": 4.317
+  },
+  {
+    "city": "Santa Cruz",
+    "industry": "home_services",
+    "industry_label": "Home services",
+    "data_origin": "real_public",
+    "overture_count": 152,
+    "zbp_catalog_zip_count": 75,
+    "cbp_county_count": 264,
+    "naics_codes": [
+      "238210",
+      "238220",
+      "238160",
+      "238170",
+      "238350"
+    ],
+    "naics_note": "NAICS specialty-trade contractors; excludes some handyman sole proprietors without paid employees.",
+    "businesses_per_10k_residents": 24.673,
+    "business_density_per_sq_mi": 11.93
+  },
+  {
+    "city": "Santa Cruz",
+    "industry": "pet_grooming",
+    "industry_label": "Pet grooming",
+    "data_origin": "real_public",
+    "overture_count": 3,
+    "zbp_catalog_zip_count": 7,
+    "cbp_county_count": 21,
+    "naics_codes": [
+      "812910"
+    ],
+    "naics_note": "NAICS 812910 includes pet care services beyond grooming.",
+    "businesses_per_10k_residents": 0.487,
+    "business_density_per_sq_mi": 0.235
+  },
+  {
+    "city": "Santa Cruz",
+    "industry": "restaurants",
+    "industry_label": "Restaurants",
+    "data_origin": "real_public",
+    "overture_count": 418,
+    "zbp_catalog_zip_count": 194,
+    "cbp_county_count": 441,
+    "naics_codes": [
+      "722511",
+      "722513",
+      "722514"
+    ],
+    "naics_note": null,
+    "businesses_per_10k_residents": 67.849,
+    "business_density_per_sq_mi": 32.807
+  },
+  {
+    "city": "Santa Cruz",
+    "industry": "beauty_wellness",
+    "industry_label": "Beauty & wellness services",
+    "data_origin": "real_public",
+    "overture_count": 221,
+    "zbp_catalog_zip_count": 39,
+    "cbp_county_count": 105,
+    "naics_codes": [
+      "812111",
+      "812112",
+      "812113",
+      "812199"
+    ],
+    "naics_note": null,
+    "businesses_per_10k_residents": 35.873,
+    "business_density_per_sq_mi": 17.346
+  },
+  {
+    "city": "Santa Cruz",
+    "industry": "residential_cleaning",
+    "industry_label": "Residential cleaning",
+    "data_origin": "real_public",
+    "overture_count": 8,
+    "zbp_catalog_zip_count": 22,
+    "cbp_county_count": 58,
+    "naics_codes": [
+      "561720"
+    ],
+    "naics_note": "NAICS 561720 is janitorial services and is broader than residential cleaning.",
+    "businesses_per_10k_residents": 1.299,
+    "business_density_per_sq_mi": 0.628
+  }
+]

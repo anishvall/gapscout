@@ -338,12 +338,23 @@ def run_analysis(db: Session, analysis: Analysis) -> Analysis:
             "opportunity_score": "Fully implemented and tested",
             "profitability_estimates": "Simulated functionality",
             "dataset": "Synthetic data" if is_synthetic else "Fully implemented and tested",
+            "geographic_intelligence": "Real public data",
         },
+        "review_data_origin": "synthetic_demo" if is_synthetic else "authorized_import",
+        "geographic_intelligence": _geographic_block(analysis),
     }
     db.add(analysis)
     db.commit()
     db.refresh(analysis)
     return analysis
+
+
+def _geographic_block(analysis: Analysis) -> dict[str, Any]:
+    from app.services.geo_intel import market_intelligence_for_analysis
+
+    block = market_intelligence_for_analysis(analysis.city, analysis.zip_code, analysis.industry)
+    block["attached_without_blending_reviews"] = True
+    return block
 
 
 def evidence_for_reviews(db: Session, org_id: str, review_ids: list[str]) -> list[dict[str, Any]]:

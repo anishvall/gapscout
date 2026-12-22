@@ -1,0 +1,391 @@
+[
+  {
+    "city": "San Jose",
+    "state": "CA",
+    "county": "Santa Clara",
+    "place_geoid": "0668000",
+    "acs_geo_id": "1600000US0668000",
+    "data_origin": "real_public",
+    "population": 990138.0,
+    "population_moe": 103.0,
+    "population_prior": 990054.0,
+    "population_growth_pct": 0.008,
+    "population_growth_vintages": {
+      "latest": "2020-2024 ACS 5-year",
+      "prior": "2019-2023 ACS 5-year",
+      "note": "ACS 5-year vintages overlap by four years; this is a vintage comparison, not independent annual growth."
+    },
+    "median_household_income": 146427.0,
+    "median_household_income_moe": 2140.0,
+    "median_household_income_topcoded": false,
+    "median_age": 38.2,
+    "age_distribution": {
+      "under_18": 202568.0,
+      "age_18_34": 244078.0,
+      "age_35_64": 399656.0,
+      "age_65_plus": 143836.0,
+      "under_18_pct": 20.46,
+      "age_18_34_pct": 24.65,
+      "age_35_64_pct": 40.36,
+      "age_65_plus_pct": 14.53
+    },
+    "area_sq_mi": 177.943,
+    "area_sq_km": 460.869,
+    "centroid": {
+      "lat": 37.296011,
+      "lng": -121.814552
+    },
+    "population_density_per_sq_mi": 5564.35,
+    "overture_business_count": 12109,
+    "business_density_per_sq_mi": 68.05,
+    "businesses_per_10k_residents": 122.296,
+    "county_employer_establishments": 49154,
+    "zbp_catalog_zip_establishments": 9951,
+    "zbp_catalog_zips": [
+      "95110",
+      "95112",
+      "95113",
+      "95116",
+      "95125",
+      "95126",
+      "95128",
+      "95129",
+      "95136"
+    ]
+  },
+  {
+    "city": "Campbell",
+    "state": "CA",
+    "county": "Santa Clara",
+    "place_geoid": "0610345",
+    "acs_geo_id": "1600000US0610345",
+    "data_origin": "real_public",
+    "population": 42781.0,
+    "population_moe": 42.0,
+    "population_prior": 42848.0,
+    "population_growth_pct": -0.156,
+    "population_growth_vintages": {
+      "latest": "2020-2024 ACS 5-year",
+      "prior": "2019-2023 ACS 5-year",
+      "note": "ACS 5-year vintages overlap by four years; this is a vintage comparison, not independent annual growth."
+    },
+    "median_household_income": 145268.0,
+    "median_household_income_moe": 8146.0,
+    "median_household_income_topcoded": false,
+    "median_age": 39.9,
+    "age_distribution": {
+      "under_18": 8751.0,
+      "age_18_34": 9401.0,
+      "age_35_64": 17512.0,
+      "age_65_plus": 7117.0,
+      "under_18_pct": 20.46,
+      "age_18_34_pct": 21.97,
+      "age_35_64_pct": 40.93,
+      "age_65_plus_pct": 16.64
+    },
+    "area_sq_mi": 6.081,
+    "area_sq_km": 15.75,
+    "centroid": {
+      "lat": 37.280244,
+      "lng": -121.953296
+    },
+    "population_density_per_sq_mi": 7035.19,
+    "overture_business_count": 1260,
+    "business_density_per_sq_mi": 207.203,
+    "businesses_per_10k_residents": 294.523,
+    "county_employer_establishments": 49154,
+    "zbp_catalog_zip_establishments": 2031,
+    "zbp_catalog_zips": [
+      "95008",
+      "95009"
+    ]
+  },
+  {
+    "city": "Los Gatos",
+    "state": "CA",
+    "county": "Santa Clara",
+    "place_geoid": "0644112",
+    "acs_geo_id": "1600000US0644112",
+    "data_origin": "real_public",
+    "population": 32786.0,
+    "population_moe": 41.0,
+    "population_prior": 32773.0,
+    "population_growth_pct": 0.04,
+    "population_growth_vintages": {
+      "latest": "2020-2024 ACS 5-year",
+      "prior": "2019-2023 ACS 5-year",
+      "note": "ACS 5-year vintages overlap by four years; this is a vintage comparison, not independent annual growth."
+    },
+    "median_household_income": 217554.0,
+    "median_household_income_moe": 14059.0,
+    "median_household_income_topcoded": false,
+    "median_age": 44.7,
+    "age_distribution": {
+      "under_18": 7643.0,
+      "age_18_34": 4614.0,
+      "age_35_64": 13729.0,
+      "age_65_plus": 6800.0,
+      "under_18_pct": 23.31,
+      "age_18_34_pct": 14.07,
+      "age_35_64_pct": 41.87,
+      "age_65_plus_pct": 20.74
+    },
+    "area_sq_mi": 11.555,
+    "area_sq_km": 29.926,
+    "centroid": {
+      "lat": 37.229944,
+      "lng": -121.956874
+    },
+    "population_density_per_sq_mi": 2837.39,
+    "overture_business_count": 855,
+    "business_density_per_sq_mi": 73.994,
+    "businesses_per_10k_residents": 260.782,
+    "county_employer_establishments": 49154,
+    "zbp_catalog_zip_establishments": 1744,
+    "zbp_catalog_zips": [
+      "95030",
+      "95031",
+      "95032"
+    ]
+  },
+  {
+    "city": "Cupertino",
+    "state": "CA",
+    "county": "Santa Clara",
+    "place_geoid": "0617610",
+    "acs_geo_id": "1600000US0617610",
+    "data_origin": "real_public",
+    "population": 58566.0,
+    "population_moe": 50.0,
+    "population_prior": 58886.0,
+    "population_growth_pct": -0.543,
+    "population_growth_vintages": {
+      "latest": "2020-2024 ACS 5-year",
+      "prior": "2019-2023 ACS 5-year",
+      "note": "ACS 5-year vintages overlap by four years; this is a vintage comparison, not independent annual growth."
+    },
+    "median_household_income": 234707.0,
+    "median_household_income_moe": 12596.0,
+    "median_household_income_topcoded": false,
+    "median_age": 41.7,
+    "age_distribution": {
+      "under_18": 13247.0,
+      "age_18_34": 10112.0,
+      "age_35_64": 26284.0,
+      "age_65_plus": 8923.0,
+      "under_18_pct": 22.62,
+      "age_18_34_pct": 17.27,
+      "age_35_64_pct": 44.88,
+      "age_65_plus_pct": 15.24
+    },
+    "area_sq_mi": 11.34,
+    "area_sq_km": 29.37,
+    "centroid": {
+      "lat": 37.3194,
+      "lng": -122.044957
+    },
+    "population_density_per_sq_mi": 5164.55,
+    "overture_business_count": 754,
+    "business_density_per_sq_mi": 66.49,
+    "businesses_per_10k_residents": 128.744,
+    "county_employer_establishments": 49154,
+    "zbp_catalog_zip_establishments": 1627,
+    "zbp_catalog_zips": [
+      "95014",
+      "95015"
+    ]
+  },
+  {
+    "city": "Santa Clara",
+    "state": "CA",
+    "county": "Santa Clara",
+    "place_geoid": "0669084",
+    "acs_geo_id": "1600000US0669084",
+    "data_origin": "real_public",
+    "population": 130256.0,
+    "population_moe": 69.0,
+    "population_prior": 129239.0,
+    "population_growth_pct": 0.787,
+    "population_growth_vintages": {
+      "latest": "2020-2024 ACS 5-year",
+      "prior": "2019-2023 ACS 5-year",
+      "note": "ACS 5-year vintages overlap by four years; this is a vintage comparison, not independent annual growth."
+    },
+    "median_household_income": 178958.0,
+    "median_household_income_moe": 8034.0,
+    "median_household_income_topcoded": false,
+    "median_age": 34.6,
+    "age_distribution": {
+      "under_18": 22200.0,
+      "age_18_34": 43979.0,
+      "age_35_64": 49214.0,
+      "age_65_plus": 14863.0,
+      "under_18_pct": 17.04,
+      "age_18_34_pct": 33.76,
+      "age_35_64_pct": 37.78,
+      "age_65_plus_pct": 11.41
+    },
+    "area_sq_mi": 18.277,
+    "area_sq_km": 47.336,
+    "centroid": {
+      "lat": 37.364621,
+      "lng": -121.967973
+    },
+    "population_density_per_sq_mi": 7126.77,
+    "overture_business_count": 2272,
+    "business_density_per_sq_mi": 124.309,
+    "businesses_per_10k_residents": 174.426,
+    "county_employer_establishments": 49154,
+    "zbp_catalog_zip_establishments": 4552,
+    "zbp_catalog_zips": [
+      "95050",
+      "95051",
+      "95054"
+    ]
+  },
+  {
+    "city": "Saratoga",
+    "state": "CA",
+    "county": "Santa Clara",
+    "place_geoid": "0670280",
+    "acs_geo_id": "1600000US0670280",
+    "data_origin": "real_public",
+    "population": 30319.0,
+    "population_moe": 85.0,
+    "population_prior": 30335.0,
+    "population_growth_pct": -0.053,
+    "population_growth_vintages": {
+      "latest": "2020-2024 ACS 5-year",
+      "prior": "2019-2023 ACS 5-year",
+      "note": "ACS 5-year vintages overlap by four years; this is a vintage comparison, not independent annual growth."
+    },
+    "median_household_income": 250001.0,
+    "median_household_income_moe": null,
+    "median_household_income_topcoded": true,
+    "median_age": 51.7,
+    "age_distribution": {
+      "under_18": 5725.0,
+      "age_18_34": 3189.0,
+      "age_35_64": 13380.0,
+      "age_65_plus": 8025.0,
+      "under_18_pct": 18.88,
+      "age_18_34_pct": 10.52,
+      "age_35_64_pct": 44.13,
+      "age_65_plus_pct": 26.47
+    },
+    "area_sq_mi": 12.779,
+    "area_sq_km": 33.097,
+    "centroid": {
+      "lat": 37.268326,
+      "lng": -122.02622
+    },
+    "population_density_per_sq_mi": 2372.56,
+    "overture_business_count": 237,
+    "business_density_per_sq_mi": 18.546,
+    "businesses_per_10k_residents": 78.169,
+    "county_employer_establishments": 49154,
+    "zbp_catalog_zip_establishments": 807,
+    "zbp_catalog_zips": [
+      "95070",
+      "95071"
+    ]
+  },
+  {
+    "city": "Sunnyvale",
+    "state": "CA",
+    "county": "Santa Clara",
+    "place_geoid": "0677000",
+    "acs_geo_id": "1600000US0677000",
+    "data_origin": "real_public",
+    "population": 154236.0,
+    "population_moe": 68.0,
+    "population_prior": 153455.0,
+    "population_growth_pct": 0.509,
+    "population_growth_vintages": {
+      "latest": "2020-2024 ACS 5-year",
+      "prior": "2019-2023 ACS 5-year",
+      "note": "ACS 5-year vintages overlap by four years; this is a vintage comparison, not independent annual growth."
+    },
+    "median_household_income": 186170.0,
+    "median_household_income_moe": 5402.0,
+    "median_household_income_topcoded": false,
+    "median_age": 35.2,
+    "age_distribution": {
+      "under_18": 30047.0,
+      "age_18_34": 46476.0,
+      "age_35_64": 57728.0,
+      "age_65_plus": 19985.0,
+      "under_18_pct": 19.48,
+      "age_18_34_pct": 30.13,
+      "age_35_64_pct": 37.43,
+      "age_65_plus_pct": 12.96
+    },
+    "area_sq_mi": 22.06,
+    "area_sq_km": 57.136,
+    "centroid": {
+      "lat": 37.385797,
+      "lng": -122.026316
+    },
+    "population_density_per_sq_mi": 6991.66,
+    "overture_business_count": 1710,
+    "business_density_per_sq_mi": 77.516,
+    "businesses_per_10k_residents": 110.869,
+    "county_employer_establishments": 49154,
+    "zbp_catalog_zip_establishments": 3364,
+    "zbp_catalog_zips": [
+      "94085",
+      "94086",
+      "94087",
+      "94089"
+    ]
+  },
+  {
+    "city": "Santa Cruz",
+    "state": "CA",
+    "county": "Santa Cruz",
+    "place_geoid": "0669112",
+    "acs_geo_id": "1600000US0669112",
+    "data_origin": "real_public",
+    "population": 61607.0,
+    "population_moe": 64.0,
+    "population_prior": 60953.0,
+    "population_growth_pct": 1.073,
+    "population_growth_vintages": {
+      "latest": "2020-2024 ACS 5-year",
+      "prior": "2019-2023 ACS 5-year",
+      "note": "ACS 5-year vintages overlap by four years; this is a vintage comparison, not independent annual growth."
+    },
+    "median_household_income": 115475.0,
+    "median_household_income_moe": 6419.0,
+    "median_household_income_topcoded": false,
+    "median_age": 31.1,
+    "age_distribution": {
+      "under_18": 6915.0,
+      "age_18_34": 26822.0,
+      "age_35_64": 18575.0,
+      "age_65_plus": 9295.0,
+      "under_18_pct": 11.22,
+      "age_18_34_pct": 43.54,
+      "age_35_64_pct": 30.15,
+      "age_65_plus_pct": 15.09
+    },
+    "area_sq_mi": 12.741,
+    "area_sq_km": 32.999,
+    "centroid": {
+      "lat": 36.974385,
+      "lng": -122.035268
+    },
+    "population_density_per_sq_mi": 4835.33,
+    "overture_business_count": 1059,
+    "business_density_per_sq_mi": 83.117,
+    "businesses_per_10k_residents": 171.896,
+    "county_employer_establishments": 7136,
+    "zbp_catalog_zip_establishments": 2923,
+    "zbp_catalog_zips": [
+      "95060",
+      "95062",
+      "95064",
+      "95065"
+    ]
+  }
+]

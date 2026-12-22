@@ -64,3 +64,45 @@ Command output metrics:
 6. Track calibration of confidence scores against later human review.
 
 Until those steps happen, treat classifier metrics as development measurements on synthetic text.
+
+## Live geographic verification (2026-12-22)
+
+Command:
+
+```bash
+cd backend
+PYTHONPATH=. python scripts/fetch_live_geo.py
+pytest -q tests/test_live_geo.py
+```
+
+The fetch wrote `backend/data/live_geo/` from live public endpoints. Measured snapshot counts:
+
+| Artifact | Count |
+|----------|-------|
+| Catalog cities | 8 |
+| Industry-city stats | 80 |
+| Overture mapped competitors | 20,256 |
+| City boundaries | 8 |
+| Catalog ZIP boundaries | 25 |
+| Overture places scanned in the Bay Area bbox | 120,740 |
+
+San Jose ACS 2020-2024 checks from the cached snapshot:
+
+- population 990,138
+- median household income $146,427
+- median age 38.2
+- land area 177.943 sq mi
+- population density 5,564.35 residents / sq mi
+- mapped Overture businesses 12,109
+
+These geographic figures are measured public-data extracts. They are not review-derived demand scores.
+
+### Geographic limitations
+
+- ACS 5-year vintages overlap, so population growth is a vintage comparison, not a one-year growth rate.
+- ACS income for Saratoga is top-coded at $250,001.
+- CBP/ZBP 2023 count employer establishments only; 2024 CBP was not published as of this run.
+- Catalog ZIP lists are incomplete for some cities; city supply counts use TIGER polygons and Overture points.
+- Overture Places can include duplicates or miscategorized records. The snapshot keeps confidence >= 0.5 and open or unknown operating status.
+- Cupertino and Saratoga had zero Overture `pet_groomer` matches after polygon assignment.
+- Geographic metrics do not validate opportunity scores against real business outcomes.

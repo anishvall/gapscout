@@ -5,6 +5,7 @@ IMPLEMENTED_BUT_UNTESTED = "Implemented but untested"
 PARTIALLY_IMPLEMENTED = "Partially implemented"
 SIMULATED = "Simulated functionality"
 SYNTHETIC_DATA = "Synthetic data"
+REAL_PUBLIC_DATA = "Real public data"
 PLANNED = "Planned functionality"
 
 FEATURE_STATUS = {
@@ -25,6 +26,7 @@ FEATURE_STATUS = {
     "deterministic_nlp": FULLY_IMPLEMENTED_AND_TESTED,
     "openai_adapter": PLANNED,
     "xai_adapter": PLANNED,
+    "live_geographic_intelligence": REAL_PUBLIC_DATA,
     "live_yelp_google_apis": PLANNED,
     "subscription_billing": PLANNED,
     "market_alerts": PLANNED,
