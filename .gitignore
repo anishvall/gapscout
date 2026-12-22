@@ -1,9 +1,11 @@
 # Python
 backend/.venv/
-backend/**/__pycache__/
-backend/**/*.pyc
+**/__pycache__/
+**/*.pyc
+**/*.pyo
 backend/.pytest_cache/
 backend/.mypy_cache/
+.pytest_cache/
 backend/gapscout.db
 backend/*.db
 *.egg-info/
