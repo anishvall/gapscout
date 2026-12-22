@@ -29,6 +29,8 @@ def _cache_key(request: dict[str, Any], dataset_path: str | None) -> str:
             "dataset": dataset_path,
             "opportunities": request.get("opportunities"),
             "allow_synthetic": bool(request.get("allow_synthetic")),
+            "allow_unknown": bool(request.get("allow_unknown")),
+            "allow_unverified_public": bool(request.get("allow_unverified_public")),
         },
         sort_keys=True,
     )
@@ -107,6 +109,8 @@ class ResearchOrchestrator:
                 "reviews": request.get("reviews"),
                 "provider": "deterministic",
                 "allow_synthetic": bool(request.get("allow_synthetic")),
+                "allow_unknown": bool(request.get("allow_unknown")),
+                "allow_unverified_public": bool(request.get("allow_unverified_public")),
             }
             cache_key = _cache_key(request, dataset_path)
             use_cache = request.get("use_cache")

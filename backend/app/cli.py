@@ -42,6 +42,8 @@ def cmd_research(args: argparse.Namespace) -> int:
         "output": args.output,
         "use_cache": not args.no_cache,
         "allow_synthetic": bool(args.allow_synthetic),
+        "allow_unknown": bool(args.allow_unknown),
+        "allow_unverified_public": bool(args.allow_unverified_public),
     }
     store = ResearchStore(args.job_db) if args.job_db else ResearchStore()
     job = ResearchOrchestrator(store).submit(request, run=True)
@@ -67,7 +69,13 @@ def cmd_research(args: argparse.Namespace) -> int:
         "data_origin": (result.get("market") or {}).get("data_origin"),
         "sample_size": (result.get("market") or {}).get("sample_size"),
         "allow_synthetic": bool(request.get("allow_synthetic")),
+        "allow_unknown": bool(request.get("allow_unknown")),
         "excluded_synthetic": (result.get("market") or {}).get("excluded_synthetic"),
+        "excluded_synthetic_commercial": (result.get("market") or {}).get("excluded_synthetic_commercial"),
+        "excluded_unknown_commercial": (result.get("market") or {}).get("excluded_unknown_commercial"),
+        "excluded_missing_commercial_rights": (result.get("market") or {}).get("excluded_missing_commercial_rights"),
+        "pre_filter_data_origin": (result.get("market") or {}).get("pre_filter_data_origin"),
+        "retained_data_origin": (result.get("market") or {}).get("retained_data_origin"),
         "warnings": (result.get("market") or {}).get("warnings"),
         "outputs": {
             "json": str(out_dir / f"{stem}.json"),
@@ -146,6 +154,8 @@ def build_parser() -> argparse.ArgumentParser:
     research.add_argument("--max-iterations", dest="max_iterations", type=int, default=12)
     research.add_argument("--timeout", dest="timeout", type=float, default=None)
     research.add_argument("--allow-synthetic", dest="allow_synthetic", action="store_true")
+    research.add_argument("--allow-unknown", dest="allow_unknown", action="store_true")
+    research.add_argument("--allow-unverified-public", dest="allow_unverified_public", action="store_true")
     research.add_argument("--out-dir", default=".")
     research.add_argument("--out-stem", default="gapscout-research")
     research.add_argument("--job-db", default=None)

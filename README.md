@@ -44,7 +44,7 @@ gapscout research \
   --allow-synthetic
 ```
 
-Commercial/default research mode excludes synthetic records. Use `--allow-synthetic` only for demo or test runs against the synthetic seed.
+Commercial/default research mode keeps only records with established commercial processing rights. Synthetic and unknown-origin records are excluded unless `--allow-synthetic` or `--allow-unknown` is set for demo or test runs.
 
 `python -m gapscout research ...` is equivalent when `backend` is on `PYTHONPATH`. Each skill can also run alone: `gapscout skill market-discovery --input skills/market-discovery/examples/input.json`.
 

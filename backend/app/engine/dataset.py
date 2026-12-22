@@ -106,6 +106,8 @@ def classify_records(
             "business_name": rec["business_name"],
             "classification": classification,
             "data_origin": origin,
+            "commercial_rights": raw.get("commercial_rights", raw.get("commercial_use_permitted")),
+            "commercial_use_permitted": raw.get("commercial_use_permitted", raw.get("commercial_rights")),
         }
         reviews.append(review)
         bkey = review["business_id"]

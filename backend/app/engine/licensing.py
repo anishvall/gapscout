@@ -12,6 +12,11 @@ UNKNOWN = "unknown"
 
 RECORD_ORIGINS = {SYNTHETIC_DEMO, REAL_PUBLIC, AUTHORIZED_IMPORT, UNKNOWN}
 DATASET_ORIGINS = RECORD_ORIGINS | {MIXED}
+COMMERCIAL_RIGHTS_KEYS = (
+    "commercial_rights",
+    "commercial_use_permitted",
+    "commercial_processing_rights",
+)
 
 SYNTHETIC_LICENSE = {
     "data_origin": SYNTHETIC_DEMO,
@@ -156,19 +161,86 @@ def cache_allowed(licensing: dict[str, Any]) -> bool:
     return bool(licensing.get("cache_permitted"))
 
 
-def provenance_warnings(data_origin: str, *, excluded_synthetic: int = 0, allow_synthetic: bool = False) -> list[str]:
+def record_has_commercial_rights(record: dict[str, Any]) -> bool:
+    for key in COMMERCIAL_RIGHTS_KEYS:
+        if key in record and record.get(key) is not None:
+            return _truthy_flag(record.get(key))
+    licensing = record.get("licensing") or {}
+    if isinstance(licensing, dict) and licensing.get("commercial_use") in {
+        "allowed_with_attribution",
+        "tenant_authorized_only",
+        "allowed",
+    }:
+        return True
+    return False
+
+
+def commercial_eligibility(
+    record: dict[str, Any],
+    *,
+    allow_synthetic: bool = False,
+    allow_unknown: bool = False,
+    allow_unverified_public: bool = False,
+) -> tuple[bool, str | None]:
+    """Return whether a record may enter the analysis slice and the exclusion reason."""
+    origin = record.get("data_origin") or UNKNOWN
+    if origin == SYNTHETIC_DEMO:
+        if allow_synthetic:
+            return True, None
+        return False, "excluded_synthetic_commercial"
+    if origin == UNKNOWN:
+        if allow_unknown:
+            return True, None
+        return False, "excluded_unknown_commercial"
+    if origin == AUTHORIZED_IMPORT:
+        return True, None
+    if origin == REAL_PUBLIC:
+        if record_has_commercial_rights(record) or allow_unverified_public:
+            return True, None
+        return False, "excluded_missing_commercial_rights"
+    if allow_unknown:
+        return True, None
+    return False, "excluded_unknown_commercial"
+
+
+def provenance_warnings(
+    data_origin: str,
+    *,
+    excluded_synthetic: int = 0,
+    excluded_unknown: int = 0,
+    excluded_missing_rights: int = 0,
+    allow_synthetic: bool = False,
+    allow_unknown: bool = False,
+    allow_unverified_public: bool = False,
+    pre_filter_origin: str | None = None,
+) -> list[str]:
     warnings: list[str] = []
+    if pre_filter_origin == MIXED or data_origin == MIXED:
+        warnings.append("Mixed data origins are present. Record-level provenance is preserved and confidence is reduced.")
     if data_origin == SYNTHETIC_DEMO:
         warnings.append("SYNTHETIC DEMONSTRATION DATA is in use.")
-    if data_origin == MIXED:
-        warnings.append("Mixed data origins are present. Record-level provenance is preserved and confidence is reduced.")
-    if data_origin == UNKNOWN:
+    if data_origin == UNKNOWN or pre_filter_origin == UNKNOWN:
         warnings.append("Origin metadata is missing or unknown. Confidence is capped.")
     if excluded_synthetic:
         warnings.append(
             f"{excluded_synthetic} synthetic records were excluded from commercial research. "
             "Pass allow_synthetic=true to include them in demo mode."
         )
-    if allow_synthetic and data_origin in {SYNTHETIC_DEMO, MIXED}:
+    if excluded_unknown:
+        warnings.append(
+            f"{excluded_unknown} unknown-origin records were excluded from commercial research. "
+            "Pass allow_unknown=true to include them in demo mode."
+        )
+    if excluded_missing_rights:
+        warnings.append(
+            f"{excluded_missing_rights} records lacked established commercial processing rights and were excluded."
+        )
+    if allow_synthetic:
         warnings.append("allow_synthetic is enabled; synthetic records are included for demo or test use only.")
+    if allow_unknown:
+        warnings.append("allow_unknown is enabled; unknown-origin records are included for demo or test use only.")
+    if allow_unverified_public:
+        warnings.append(
+            "allow_unverified_public is enabled; public records without explicit commercial rights are included for demo or test use only."
+        )
     return warnings

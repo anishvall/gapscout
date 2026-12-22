@@ -18,6 +18,7 @@ from app.engine.licensing import (
     SYNTHETIC_DEMO,
     UNKNOWN,
     classify_dataset_origin,
+    commercial_eligibility,
     licensing_for_origin,
     provenance_warnings,
 )
@@ -120,6 +121,8 @@ def filter_slice(
     radius_miles: float,
     industry: str | None,
     allow_synthetic: bool = False,
+    allow_unknown: bool = False,
+    allow_unverified_public: bool = False,
 ) -> dict[str, Any]:
     parsed = parse_location(location, zip_code)
     industry_slug = normalize_industry(industry) if industry else "any"
@@ -129,26 +132,42 @@ def filter_slice(
     geo_exclusions = Counter()
     excluded_synthetic = 0
     excluded_unknown_commercial = 0
+    excluded_missing_commercial_rights = 0
+    pre_filter_origin = dataset.data_origin
     for review in dataset.reviews:
-        origin = review.get("data_origin") or UNKNOWN
-        if not allow_synthetic and origin == SYNTHETIC_DEMO:
-            excluded_synthetic += 1
+        eligible, reason = commercial_eligibility(
+            review,
+            allow_synthetic=allow_synthetic,
+            allow_unknown=allow_unknown,
+            allow_unverified_public=allow_unverified_public,
+        )
+        if not eligible:
+            if reason == "excluded_synthetic_commercial":
+                excluded_synthetic += 1
+            elif reason == "excluded_unknown_commercial":
+                excluded_unknown_commercial += 1
+            elif reason == "excluded_missing_commercial_rights":
+                excluded_missing_commercial_rights += 1
             continue
         if industry_slug and industry_slug != "any" and review["industry"] != industry_slug:
             continue
-        inside, reason = _in_radius(review, parsed["origin"], radius_miles)
+        inside, geo_reason = _in_radius(review, parsed["origin"], radius_miles)
         if not inside:
-            geo_exclusions[reason or "unresolved_geography"] += 1
+            geo_exclusions[geo_reason or "unresolved_geography"] += 1
             continue
         reviews.append(review)
-    if not allow_synthetic and not reviews and excluded_synthetic:
+    excluded_commercial = excluded_synthetic + excluded_unknown_commercial + excluded_missing_commercial_rights
+    if not reviews and excluded_commercial:
         raise DatasetError(
             "no_commercial_records",
-            "No non-synthetic records remain after excluding synthetic demonstration data.",
+            "No commercially eligible records remain after applying provenance and licensing filters.",
             details={
-                "excluded_synthetic": excluded_synthetic,
-                "allow_synthetic": False,
-                "hint": "Pass allow_synthetic=true or --allow-synthetic for demo/test runs.",
+                "excluded_synthetic_commercial": excluded_synthetic,
+                "excluded_unknown_commercial": excluded_unknown_commercial,
+                "excluded_missing_commercial_rights": excluded_missing_commercial_rights,
+                "allow_synthetic": allow_synthetic,
+                "allow_unknown": allow_unknown,
+                "hint": "Pass --allow-synthetic and/or --allow-unknown for demo/test runs.",
             },
         )
     biz_ids = {r["business_id"] for r in reviews}
@@ -161,7 +180,9 @@ def filter_slice(
         "reviews": reviews,
         "businesses": businesses,
         "excluded_synthetic": excluded_synthetic,
+        "excluded_synthetic_commercial": excluded_synthetic,
         "excluded_unknown_commercial": excluded_unknown_commercial,
+        "excluded_missing_commercial_rights": excluded_missing_commercial_rights,
         "geo_exclusions": {
             "missing_coordinates": int(geo_exclusions.get("missing_coordinates", 0)),
             "insufficient_precision": int(geo_exclusions.get("insufficient_precision", 0)),
@@ -169,7 +190,11 @@ def filter_slice(
             "total": int(sum(geo_exclusions.values())),
         },
         "slice_origin": slice_origin,
+        "pre_filter_origin": pre_filter_origin,
+        "retained_origin_counts": dict(Counter(r.get("data_origin") or UNKNOWN for r in reviews)),
         "allow_synthetic": allow_synthetic,
+        "allow_unknown": allow_unknown,
+        "allow_unverified_public": allow_unverified_public,
     }
 
 
@@ -352,6 +377,8 @@ def prepare_market(payload: dict[str, Any]) -> dict[str, Any]:
     )
     industry = payload.get("industry") if payload.get("industry") is not None else "any"
     allow_synthetic = bool(payload.get("allow_synthetic"))
+    allow_unknown = bool(payload.get("allow_unknown"))
+    allow_unverified_public = bool(payload.get("allow_unverified_public"))
     sliced = filter_slice(
         dataset,
         location=location,
@@ -359,6 +386,8 @@ def prepare_market(payload: dict[str, Any]) -> dict[str, Any]:
         radius_miles=float(radius),
         industry=industry,
         allow_synthetic=allow_synthetic,
+        allow_unknown=allow_unknown,
+        allow_unverified_public=allow_unverified_public,
     )
     reviews = sliced["reviews"]
     businesses = sliced["businesses"]
@@ -391,11 +420,26 @@ def prepare_market(payload: dict[str, Any]) -> dict[str, Any]:
         duplicate_rate=dup_rate,
         newest=newest,
     )
-    confidence["score"] = _cap_confidence(confidence["score"], slice_origin)
+    label_origin = slice_origin
+    if sliced["pre_filter_origin"] == MIXED:
+        label_origin = MIXED
+    confidence["score"] = _cap_confidence(confidence["score"], label_origin if label_origin in {MIXED, UNKNOWN} else slice_origin)
     warnings = provenance_warnings(
         slice_origin,
         excluded_synthetic=sliced["excluded_synthetic"],
+        excluded_unknown=sliced["excluded_unknown_commercial"],
+        excluded_missing_rights=sliced["excluded_missing_commercial_rights"],
         allow_synthetic=allow_synthetic,
+        allow_unknown=allow_unknown,
+        allow_unverified_public=allow_unverified_public,
+        pre_filter_origin=sliced["pre_filter_origin"],
+    )
+    warnings.append(
+        "Commercial eligibility retained "
+        f"{len(reviews)} records and excluded "
+        f"{sliced['excluded_synthetic']} synthetic, "
+        f"{sliced['excluded_unknown_commercial']} unknown-origin, and "
+        f"{sliced['excluded_missing_commercial_rights']} records lacking commercial rights."
     )
     geo_exclusions = sliced["geo_exclusions"]
     if geo_exclusions["missing_coordinates"] or geo_exclusions["insufficient_precision"]:
@@ -432,6 +476,8 @@ def prepare_market(payload: dict[str, Any]) -> dict[str, Any]:
             "budget": budget,
             "opportunities": int(opportunities_n),
             "allow_synthetic": allow_synthetic,
+            "allow_unknown": allow_unknown,
+            "allow_unverified_public": allow_unverified_public,
         },
         "location": sliced["location"],
         "reviews": reviews,
@@ -447,13 +493,21 @@ def prepare_market(payload: dict[str, Any]) -> dict[str, Any]:
         "sample_size": len(reviews),
         "business_count": len(businesses),
         "is_synthetic": is_synthetic_slice,
-        "data_origin": slice_origin,
-        "licensing": licensing,
+        "data_origin": label_origin,
+        "retained_data_origin": slice_origin,
+        "pre_filter_data_origin": sliced["pre_filter_origin"],
+        "licensing": licensing_for_origin(label_origin),
         "origin_counts": origin_counts,
+        "retained_origin_counts": sliced["retained_origin_counts"],
         "excluded_synthetic": sliced["excluded_synthetic"],
+        "excluded_synthetic_commercial": sliced["excluded_synthetic_commercial"],
+        "excluded_unknown_commercial": sliced["excluded_unknown_commercial"],
+        "excluded_missing_commercial_rights": sliced["excluded_missing_commercial_rights"],
         "geo_exclusions": geo_exclusions,
         "warnings": warnings,
         "allow_synthetic": allow_synthetic,
+        "allow_unknown": allow_unknown,
+        "allow_unverified_public": allow_unverified_public,
     }
 
 

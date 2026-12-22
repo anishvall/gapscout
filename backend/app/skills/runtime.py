@@ -31,6 +31,8 @@ class SkillInput(BaseModel):
     claims: list[dict[str, Any]] = Field(default_factory=list)
     zip_code: str | None = None
     allow_synthetic: bool = False
+    allow_unknown: bool = False
+    allow_unverified_public: bool = False
 
     model_config = {"extra": "allow", "populate_by_name": True}
 

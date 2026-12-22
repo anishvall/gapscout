@@ -86,13 +86,25 @@ def test_provenance_missing_origin_metadata_is_unknown():
     dataset = load_classified_dataset(records=records)
     assert dataset.data_origin == "unknown"
     assert all(r["data_origin"] == "unknown" for r in dataset.reviews)
+    with pytest.raises(DatasetError) as exc:
+        prepare_market(
+            {
+                "location": "San Jose, CA",
+                "radius_miles": 15,
+                "industry": "any",
+                "reviews": records,
+                "allow_synthetic": False,
+            }
+        )
+    assert exc.value.code == "no_commercial_records"
+    assert exc.value.details["excluded_unknown_commercial"] == 8
     market = prepare_market(
         {
             "location": "San Jose, CA",
             "radius_miles": 15,
             "industry": "any",
             "reviews": records,
-            "allow_synthetic": False,
+            "allow_unknown": True,
         }
     )
     assert market["data_origin"] == "unknown"
@@ -111,8 +123,11 @@ def test_commercial_mode_excludes_synthetic_and_demo_mode_includes_them():
         }
     )
     assert commercial["excluded_synthetic"] == 5
+    assert commercial["excluded_synthetic_commercial"] == 5
     assert commercial["sample_size"] == 5
-    assert commercial["data_origin"] == "authorized_import"
+    assert commercial["pre_filter_data_origin"] == "mixed"
+    assert commercial["data_origin"] == "mixed"
+    assert commercial["retained_data_origin"] == "authorized_import"
     assert all(r["data_origin"] == "authorized_import" for r in commercial["reviews"])
 
     demo = prepare_market(
@@ -308,6 +323,96 @@ def test_cli_commercial_mode_and_demo_mode(tmp_path):
     assert "SYNTHETIC" in md
     pdf = (tmp_path / "demo" / "demo.pdf").read_bytes()
     assert pdf[:4] == b"%PDF"
+
+
+def test_commercial_mode_excludes_unknown_origin_and_counts_them():
+    records = [_record(i, synthetic=False) for i in range(4)]
+    unknown = _record(99)
+    unknown.pop("is_synthetic", None)
+    unknown.pop("source", None)
+    records.append(unknown)
+    market = prepare_market(
+        {
+            "location": "San Jose, CA",
+            "radius_miles": 15,
+            "industry": "coffee_shops",
+            "reviews": records,
+        }
+    )
+    assert market["excluded_unknown_commercial"] == 1
+    assert market["sample_size"] == 4
+    assert all(r["data_origin"] == "authorized_import" for r in market["reviews"])
+    assert market["pre_filter_data_origin"] == "mixed"
+    assert market["data_origin"] == "mixed"
+
+
+def test_commercial_mode_excludes_public_records_without_commercial_rights():
+    authorized = [_record(i, synthetic=False) for i in range(3)]
+    public_ok = _record(20, origin="real_public", source="census", commercial_rights=True)
+    public_blocked = _record(21, origin="real_public", source="census")
+    market = prepare_market(
+        {
+            "location": "San Jose, CA",
+            "radius_miles": 15,
+            "industry": "coffee_shops",
+            "reviews": authorized + [public_ok, public_blocked],
+        }
+    )
+    assert market["excluded_missing_commercial_rights"] == 1
+    assert market["sample_size"] == 4
+    retained_ids = {r["id"] for r in market["reviews"]}
+    assert "rec-20" in retained_ids
+    assert "rec-21" not in retained_ids
+
+
+def test_demo_opt_ins_disclose_unknown_and_unverified_public():
+    unknown = _record(1)
+    unknown.pop("is_synthetic", None)
+    unknown.pop("source", None)
+    public_blocked = _record(2, origin="real_public", source="overture")
+    market = prepare_market(
+        {
+            "location": "San Jose, CA",
+            "radius_miles": 15,
+            "reviews": [unknown, public_blocked],
+            "allow_unknown": True,
+            "allow_unverified_public": True,
+        }
+    )
+    assert market["sample_size"] == 2
+    assert market["data_origin"] == "mixed"
+    joined = " ".join(market["warnings"]).lower()
+    assert "allow_unknown" in joined
+    assert "allow_unverified_public" in joined
+
+
+def test_mixed_origin_dataset_reports_retained_and_excluded_counts():
+    records = (
+        [_record(i, synthetic=True) for i in range(3)]
+        + [_record(10 + i, synthetic=False) for i in range(3)]
+        + [_record(20, origin="real_public", source="census", commercial_rights=True)]
+    )
+    unknown = _record(30)
+    unknown.pop("is_synthetic", None)
+    unknown.pop("source", None)
+    records.append(unknown)
+    dataset = load_classified_dataset(records=records)
+    assert dataset.data_origin == "mixed"
+    market = prepare_market(
+        {
+            "location": "San Jose, CA",
+            "radius_miles": 15,
+            "industry": "coffee_shops",
+            "reviews": records,
+        }
+    )
+    assert market["pre_filter_data_origin"] == "mixed"
+    assert market["data_origin"] == "mixed"
+    assert market["excluded_synthetic_commercial"] == 3
+    assert market["excluded_unknown_commercial"] == 1
+    assert market["sample_size"] == 4
+    assert market["retained_origin_counts"]["authorized_import"] == 3
+    assert market["retained_origin_counts"]["real_public"] == 1
 
 
 def test_capability_matrix_covers_all_roles():

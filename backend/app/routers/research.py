@@ -33,6 +33,8 @@ class ResearchJobCreate(BaseModel):
     max_iterations: int = 12
     timeout_seconds: float | None = None
     allow_synthetic: bool = False
+    allow_unknown: bool = False
+    allow_unverified_public: bool = False
     output: str = "json"
     schedule: bool = False
 
@@ -65,6 +67,11 @@ def _public_job(job: dict[str, Any]) -> dict[str, Any]:
         "is_synthetic": market.get("is_synthetic"),
         "origin_counts": market.get("origin_counts"),
         "excluded_synthetic": market.get("excluded_synthetic"),
+        "excluded_synthetic_commercial": market.get("excluded_synthetic_commercial"),
+        "excluded_unknown_commercial": market.get("excluded_unknown_commercial"),
+        "excluded_missing_commercial_rights": market.get("excluded_missing_commercial_rights"),
+        "pre_filter_data_origin": market.get("pre_filter_data_origin"),
+        "retained_data_origin": market.get("retained_data_origin"),
         "geo_exclusions": market.get("geo_exclusions"),
         "warnings": market.get("warnings"),
         "capability_transparency": result.get("capability_transparency"),

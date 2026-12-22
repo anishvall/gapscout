@@ -72,7 +72,14 @@ def build_report_payload(research: dict[str, Any]) -> dict[str, Any]:
         "data_origin": data_origin,
         "origin_counts": market.get("origin_counts") or dataset.get("origin_counts") or {},
         "excluded_synthetic": market.get("excluded_synthetic") or 0,
+        "excluded_synthetic_commercial": market.get("excluded_synthetic_commercial") or market.get("excluded_synthetic") or 0,
+        "excluded_unknown_commercial": market.get("excluded_unknown_commercial") or 0,
+        "excluded_missing_commercial_rights": market.get("excluded_missing_commercial_rights") or 0,
         "allow_synthetic": bool(market.get("allow_synthetic") or query.get("allow_synthetic")),
+        "allow_unknown": bool(market.get("allow_unknown") or query.get("allow_unknown")),
+        "pre_filter_data_origin": market.get("pre_filter_data_origin") or dataset.get("data_origin"),
+        "retained_data_origin": market.get("retained_data_origin") or data_origin,
+        "retained_origin_counts": market.get("retained_origin_counts") or market.get("origin_counts") or {},
         "warnings": market.get("warnings") or [],
         "geo_exclusions": market.get("geo_exclusions") or geography.get("geo_exclusions") or {},
     }
@@ -240,7 +247,11 @@ def report_markdown(payload: dict[str, Any]) -> str:
         f"- Data origin: {payload.get('data_origin')}",
         f"- Provider: {payload.get('provider')} · Cost USD: {payload.get('cost_usd')}",
         f"- Origin counts: {(payload.get('provenance') or {}).get('origin_counts')}",
-        f"- Synthetic records excluded: {(payload.get('provenance') or {}).get('excluded_synthetic')}",
+        f"- Pre-filter origin: {(payload.get('provenance') or {}).get('pre_filter_data_origin')}",
+        f"- Retained origin: {(payload.get('provenance') or {}).get('retained_data_origin')}",
+        f"- Synthetic records excluded: {(payload.get('provenance') or {}).get('excluded_synthetic_commercial')}",
+        f"- Unknown-origin records excluded: {(payload.get('provenance') or {}).get('excluded_unknown_commercial')}",
+        f"- Missing commercial rights excluded: {(payload.get('provenance') or {}).get('excluded_missing_commercial_rights')}",
         "",
     ]
     for warning in (payload.get("provenance") or {}).get("warnings") or []:

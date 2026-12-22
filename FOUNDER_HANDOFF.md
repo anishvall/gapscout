@@ -137,7 +137,7 @@ If later authorized, a small VM + managed Postgres is estimated at about **$10â€
 cd backend && source .venv/bin/activate && pytest -q
 ........................................................................ [ 84%]
 .............                                                            [100%]
-85 passed in 25.18s
+89 passed in 24.06s
 ```
 
 ### Classifier evaluation
@@ -209,6 +209,16 @@ Independent review of commit `6c5e5de` requested changes. This branch now:
 - Rejects unresolved locations and discloses geographic exclusions
 - Preserves explicit `max_retries=0` and validates numeric guardrail bounds
 - Documents capability transparency for all ten research roles
+
+## PR #1 commercial evidence eligibility
+
+Re-review found that `excluded_unknown_commercial` was initialized but never incremented. Commercial research now:
+
+- Keeps only `authorized_import` records and `real_public` records with explicit commercial rights
+- Excludes `synthetic_demo` and `unknown` records by default
+- Counts `excluded_synthetic_commercial`, `excluded_unknown_commercial`, and `excluded_missing_commercial_rights`
+- Allows demo opt-in with `--allow-synthetic`, `--allow-unknown`, and `--allow-unverified-public`
+- Keeps mixed-origin datasets labeled `mixed` before and after filtering, with retained vs excluded disclosure
 
 ## Capability transparency matrix
 
