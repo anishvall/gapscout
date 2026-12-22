@@ -18,9 +18,15 @@ frontend/.turbo/
 
 # Env / secrets
 .env
-.env.local
-.env.*.local
+.env.*
 !.env.example
+*.pem
+*.p12
+*.pfx
+id_rsa
+id_ed25519
+secrets.json
+credentials.json
 
 # OS / IDE
 .DS_Store
