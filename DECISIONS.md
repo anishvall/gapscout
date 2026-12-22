@@ -11,3 +11,6 @@
 | 2026-12-22 | No public deploy | Founder constraint |
 | 2026-12-22 | Default analysis dataset is the largest tenant dataset | Prevents a tiny CSV upload from silently replacing the seed |
 | 2026-12-22 | Research docs COMPETITORS/DATA_SOURCES/etc. deferred | Separate workstreams will merge them |
+| 2026-12-22 | Scoring v2 default; Scoring v1 preserved | Independent review found v1 insufficient supply scaled with raw review volume |
+| 2026-12-22 | v2 excludes estimated profitability from measured opportunity | Unverified profit priors must not inflate measured demand |
+| 2026-12-22 | Missing population leaves providers-per-10k unavailable | This branch does not fetch live census data or invent denominators |

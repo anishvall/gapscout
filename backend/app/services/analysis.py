@@ -16,7 +16,9 @@ from app.geo import (
     normalize_zip,
     zip_centroid,
 )
-from app.intelligence.scoring import cluster_complaints, cluster_requests, score_slice
+from app.intelligence.engine import DEFAULT_SCORING_VERSION, normalize_scoring_version, score_slice_with_versions
+from app.intelligence.scoring import cluster_complaints, cluster_requests
+from app.intelligence.scoring_v2 import data_confidence_v2
 from app.models import Analysis, Business, Dataset, Review, ReviewClassification
 
 
@@ -115,7 +117,14 @@ def filter_reviews(
     return filtered, businesses, dataset
 
 
-def run_analysis(db: Session, analysis: Analysis) -> Analysis:
+def run_analysis(
+    db: Session,
+    analysis: Analysis,
+    *,
+    scoring_version: str | None = None,
+    population: float | None = None,
+    population_source: str | None = None,
+) -> Analysis:
     reviews, businesses, dataset = filter_reviews(
         db,
         org_id=analysis.org_id,
@@ -146,6 +155,8 @@ def run_analysis(db: Session, analysis: Analysis) -> Analysis:
 
     industry_slug = normalize_industry(analysis.industry) or "any"
     industries = list(INDUSTRIES.keys()) if industry_slug == "any" else [industry_slug]
+    version = normalize_scoring_version(scoring_version)
+    pop_source = population_source or ("analysis_request" if population else None)
 
     opportunities = []
     for slug in industries:
@@ -153,7 +164,7 @@ def run_analysis(db: Session, analysis: Analysis) -> Analysis:
         slice_biz = [b for b in biz_dicts if b["industry"] == slug]
         if not slice_reviews:
             continue
-        scored = score_slice(
+        scored = score_slice_with_versions(
             industry=slug,
             reviews=slice_reviews,
             businesses=slice_biz,
@@ -162,10 +173,16 @@ def run_analysis(db: Session, analysis: Analysis) -> Analysis:
             budget=analysis.budget,
             min_earnings=analysis.min_earnings,
             max_employees=analysis.max_employees,
+            population=population,
+            population_source=pop_source,
+            scoring_version=version,
         )
         opportunities.append(scored)
 
-    opportunities.sort(key=lambda o: o["opportunity_score"], reverse=True)
+    opportunities.sort(
+        key=lambda o: o["opportunity_score"] if isinstance(o.get("opportunity_score"), (int, float)) else -1.0,
+        reverse=True,
+    )
     filtered_opps = [
         o
         for o in opportunities
@@ -223,19 +240,43 @@ def run_analysis(db: Session, analysis: Analysis) -> Analysis:
 
     sample_size = len(review_dicts)
     from app.intelligence.scoring import data_confidence
+    from app.intelligence.scoring_v2 import _as_datetime, _geo_quality
 
     newest = None
+    dated = 0
+    oldest = None
     for r in review_dicts:
-        ts = r.get("reviewed_at")
-        if ts and (newest is None or ts > newest):
-            newest = ts
-    confidence = data_confidence(
+        ts = _as_datetime(r.get("reviewed_at"))
+        if ts:
+            dated += 1
+            if newest is None or ts > newest:
+                newest = ts
+            if oldest is None or ts < oldest:
+                oldest = ts
+    span_days = (newest - oldest).total_seconds() / 86400.0 if newest and oldest else None
+    timestamp_coverage = (dated / sample_size) if sample_size else 0.0
+    confidence_v1 = data_confidence(
         sample_size=sample_size,
         business_count=len(biz_dicts),
         is_synthetic=is_synthetic,
         duplicate_rate=dup_rate,
         newest=newest,
     )
+    unavailable_metrics = []
+    if population is None:
+        unavailable_metrics.append("providers_per_10k")
+    confidence_v2 = data_confidence_v2(
+        sample_size=sample_size,
+        business_count=len(biz_dicts),
+        is_synthetic=is_synthetic,
+        duplicate_rate=dup_rate,
+        newest=newest,
+        timestamp_coverage=timestamp_coverage,
+        observation_span_days=span_days,
+        geo_quality=_geo_quality(review_dicts),
+        unavailable_metrics=unavailable_metrics,
+    )
+    confidence = confidence_v1 if version == "v1" else confidence_v2
     if sample_size == 0:
         confidence["limitations"] = ["No reviews matched this market and industry selection."] + confidence.get(
             "limitations", []
@@ -253,7 +294,8 @@ def run_analysis(db: Session, analysis: Analysis) -> Analysis:
                 "title": f"{opp['industry_label']} opportunity score {opp['opportunity_score']}",
                 "summary": (
                     f"{opp['sample_size']} reviews across {opp['competitor_count']} businesses. "
-                    f"Unmet demand index {opp['submetrics']['unmet_demand_index']}."
+                    f"Unmet demand index {opp['submetrics']['unmet_demand_index']}. "
+                    f"Scoring {opp.get('scoring_version', version)}."
                 ),
                 "confidence": opp["confidence_score"],
                 "sample_size": opp["sample_size"],
@@ -309,10 +351,16 @@ def run_analysis(db: Session, analysis: Analysis) -> Analysis:
             "zip_code": analysis.zip_code,
             "radius_miles": analysis.radius_miles,
             "industry": analysis.industry,
+            "population": population,
+            "population_status": "supplied" if population else "unavailable",
         },
         "sample_size": sample_size,
         "business_count": len(biz_dicts),
+        "scoring_version": version,
+        "default_scoring_version": DEFAULT_SCORING_VERSION,
         "confidence": confidence,
+        "confidence_v1": confidence_v1,
+        "confidence_v2": confidence_v2,
         "limitations": limitations,
         "opportunities": ranked,
         "all_opportunities": opportunities,
@@ -336,6 +384,8 @@ def run_analysis(db: Session, analysis: Analysis) -> Analysis:
             "analysis_pipeline": "Fully implemented and tested",
             "nlp_provider": "Fully implemented and tested",
             "opportunity_score": "Fully implemented and tested",
+            "scoring_v1": "Preserved for comparison",
+            "scoring_v2": "Fully implemented and tested",
             "profitability_estimates": "Simulated functionality",
             "dataset": "Synthetic data" if is_synthetic else "Fully implemented and tested",
         },

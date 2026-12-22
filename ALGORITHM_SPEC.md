@@ -1,20 +1,27 @@
 # Algorithm specification — Market Opportunity Score
 
-Implementation: `backend/app/intelligence/scoring.py` and `backend/app/intelligence/classifier.py`.
+Implementations:
 
-All scores are computed from classified review records. The engine does not invent review counts, demand, or financials.
+- Scoring v1 (preserved): `backend/app/intelligence/scoring.py`
+- Scoring v2 (default): `backend/app/intelligence/scoring_v2.py`
+- Side-by-side runner: `backend/app/intelligence/engine.py`
+- Classifier: `backend/app/intelligence/classifier.py`
+
+All scores are computed from classified review records. The engine does not invent review counts, demand, population, or financials.
+
+Scoring v2 is the default engine. Scoring v1 remains runnable for comparison and is not modified.
 
 ## 1. Founder weights
 
-| Component | Symbol | Weight |
-|-----------|--------|--------|
-| Consumer demand | \(D\) | 0.25 |
-| Insufficient supply | \(S\) | 0.20 |
-| Willingness to pay | \(W\) | 0.15 |
-| Customer dissatisfaction | \(U\) | 0.15 |
-| Demand growth | \(G\) | 0.10 |
-| Estimated profitability | \(P\) | 0.10 |
-| Ease of market entry | \(E\) | 0.05 |
+| Component | Symbol | Weight | v2 role |
+|-----------|--------|--------|---------|
+| Consumer demand | \(D\) | 0.25 | Measured consumer interest |
+| Insufficient supply | \(S\) | 0.20 | Measured, rate-normalized |
+| Willingness to pay | \(W\) | 0.15 | Validated purchasing demand |
+| Customer dissatisfaction | \(U\) | 0.15 | Measured, one unit per review |
+| Demand growth | \(G\) | 0.10 | Measured only on comparable calendar windows |
+| Estimated profitability | \(P\) | 0.10 | **ESTIMATE**; excluded from v2 measured opportunity |
+| Ease of market entry | \(E\) | 0.05 | Catalog planning factor |
 
 Weights sum to 1.00. They are the founder's initial weights and have not yet been empirically re-fit.
 
@@ -32,10 +39,17 @@ Let:
 - \(n_{neg}\) = reviews with sentiment `negative`
 - \(n_{comp}\) = reviews with at least one complaint
 - \(n_{price}\) = reviews with a pricing complaint
+- \(pop\) = supplied population, or unavailable
 
 Source of each count: `ReviewClassification` rows produced by the NLP provider.
 
-## 3. Component formulas
+---
+
+# Scoring v1 (preserved)
+
+v1 remains the original engine so reviewers can reproduce historical scores.
+
+## 3. v1 component formulas
 
 All components are clamped to \([0, 100]\) by \(\mathrm{clamp}(x) = \min(100, \max(0, x))\).
 
@@ -48,7 +62,7 @@ demand\_rate = \frac{n_{req} + n_{trav} + 0.5 \cdot n_{intent}}{\max(n, 1)}
 D = \mathrm{clamp}(demand\_rate \cdot 140)
 \]
 
-Complaint volume is not an input to \(D\).
+Complaint volume is not an input to \(D\). A single review can contribute more than one demand unit when request, travel, and intent overlap.
 
 ### Insufficient supply
 
@@ -58,6 +72,8 @@ supply\_gap = \frac{n_{req} + n_{trav}}{\max(b, 1)}
 \[
 S = \mathrm{clamp}\big(\min(100, supply\_gap \cdot 18 + [12 \text{ if } b \le 3 \text{ else } 0])\big)
 \]
+
+This formula uses **raw request counts**. Holding the request rate and provider count fixed, multiplying review volume multiplies \(S\). Independent review reproduced this flaw: two markets with 4 providers and a 10% request rate scored \(S=18\) at \(n=40\) and \(S=72\) at \(n=160\).
 
 ### Willingness to pay
 
@@ -79,7 +95,7 @@ Reviews with timestamps are sorted and split into older and newer halves.
 r(X) = \frac{|\{reviews in X with a request or any travel\_minutes\}|}{|X|}
 \]
 
-If fewer than 8 dated reviews: \(G = 40\) (unknown growth is not inflated).
+If fewer than 8 dated reviews: \(G = 40\) (unknown growth is filled with a midpoint default).
 
 If \(r(older) = 0\): \(G = 55\) if \(r(newer) > 0\), else \(40\).
 
@@ -100,7 +116,7 @@ base = \min(80, 35 + owner\_earnings\_high / 5000)
 P = \mathrm{clamp}\left(base + 30 \cdot \frac{n_{wtp}}{\max(n,1)} - 10 \cdot \frac{n_{price}}{\max(n,1)}\right)
 \]
 
-These are planning estimates, not verified financials.
+v1 includes \(P\) in the opportunity score.
 
 ### Ease of market entry
 
@@ -110,7 +126,7 @@ These are planning estimates, not verified financials.
 E = \mathrm{clamp}(100 - 70 \cdot capital\_intensity - 2.5 \cdot \min(b, 12))
 \]
 
-## 4. Opportunity score and sample-size shrinkage
+## 4. v1 opportunity score and sample-size shrinkage
 
 \[
 raw = 0.25D + 0.20S + 0.15W + 0.15U + 0.10G + 0.10P + 0.05E
@@ -122,9 +138,7 @@ shrink = \min(1, n / 80)
 opportunity = \mathrm{clamp}(50 + (raw - 50) \cdot shrink)
 \]
 
-Thin samples are pulled toward 50 rather than allowed to produce extreme ranks.
-
-## 5. Sub-metrics
+## 5. v1 sub-metrics
 
 \[
 market\_saturation = \mathrm{clamp}(\min(100, 12b + 0.4 \cdot n / \max(b,1)))
@@ -139,7 +153,7 @@ customer\_frustration\_index = \mathrm{clamp}(140 \cdot n_{neg} / \max(n,1))
 unmet\_demand\_index = \mathrm{clamp}(180 \cdot (n_{req} + n_{trav}) / \max(n,1))
 \]
 
-## 6. Data confidence
+## 6. v1 data confidence
 
 \[
 size\_factor = \min(1, n / 200)
@@ -164,11 +178,7 @@ raw\_conf = 100 \cdot (0.5 \cdot size\_factor + 0.2 \cdot diversity + 0.2 \cdot 
 
 If the dataset is synthetic: \(raw\_conf \leftarrow 0.72 \cdot raw\_conf\).
 
-\[
-data\_confidence = \mathrm{clamp}(raw\_conf)
-\]
-
-## 7. Missing-data handling
+## 7. v1 missing-data handling
 
 - Missing rating: sentiment uses lexicon only.
 - Missing timestamp: review is excluded from growth halves; freshness stays 1.0 if no dated review exists.
@@ -177,28 +187,7 @@ data\_confidence = \mathrm{clamp}(raw\_conf)
 - Empty slice: analysis still completes; limitations state that no reviews matched.
 - Unknown growth: \(G = 40\).
 
-## 8. Bias mitigation
-
-- Deduplication by content hash before scoring.
-- Sample-size shrinkage toward 50.
-- Confidence rises with sample size and business diversity.
-- Synthetic data confidence discount of 0.72.
-- Complaint volume is excluded from the demand component.
-- Duplicate-rate penalty in confidence.
-- Limitations always state that complaints are not proof of demand.
-
-Not yet implemented: fake-review detection, census population normalization, income adjustment, seasonality models.
-
-## 9. Filters
-
-An opportunity is kept after ranking filters when:
-- `startup_cost_low <= budget` (if budget provided)
-- `owner_earnings_high >= min_earnings` (if provided)
-- `typical_employees <= max_employees` (if provided)
-
-If filters eliminate every industry, the unfiltered ranked list is returned and `matched_after_filters` records the miss.
-
-## 10. Worked numeric example
+## 8. v1 worked numeric example
 
 Illustrative slice (not a live measurement): \(n=100\), \(b=4\), \(n_{req}=20\), \(n_{trav}=10\), \(n_{intent}=30\), \(n_{wtp}=8\), \(n_{neg}=25\), \(n_{comp}=22\), \(n_{price}=5\), coffee shop (`owner_earnings_high=140000`, `capital_intensity=0.55`), duplicate_rate=0, synthetic=false, newest review fresh, growth unknown so \(G=40\).
 
@@ -212,9 +201,255 @@ Illustrative slice (not a live measurement): \(n=100\), \(b=4\), \(n_{req}=20\),
 - \(raw = 0.25\cdot63 + 0.20\cdot100 + 0.15\cdot17.6 + 0.15\cdot37.6 + 0.10\cdot40 + 0.10\cdot64.9 + 0.05\cdot51.5 = 61.145\)
 - \(n=100 > 80\), so shrink = 1, opportunity \(\approx 61.1\)
 
-Confidence: size_factor=0.5, diversity=1, freshness=1, dup=1  
-\(raw\_conf = 100\cdot(0.25+0.20+0.20+0.10) = 75.0\)
+---
 
-## 11. Validation methodology
+# Scoring v2 (default)
 
-See `VALIDATION.md`. Opportunity scores have not yet been compared with real business outcomes. The founder brief's validation framework remains planned.
+v2 corrects the volume, overlap, missing-data, growth, confidence, and profitability issues identified in independent review.
+
+## 9. Per-review signal units
+
+Each review contributes **at most one unit** to each construct:
+
+| Construct | Review counts as 1 when |
+|-----------|-------------------------|
+| Consumer interest | request **or** travel \(\ge 20\) **or** stated high intent |
+| Validated purchasing demand | explicit willingness-to-pay language |
+| Dissatisfaction | negative sentiment **or** at least one complaint |
+
+A review tagged complaint + request + negative + WTP contributes:
+- 1 interest unit
+- 1 purchasing unit
+- 1 dissatisfaction unit
+
+It does **not** contribute 3–4 independent demand units.
+
+Classifier `purchase_intent == "high"` is correlated with requests, so v2 treats explicit WTP as validated purchasing demand and reports high intent with consumer interest.
+
+## 10. Rate normalization and tiny-sample shrinkage
+
+For a hit count \(k\) and sample size \(n\):
+
+\[
+rate(k,n,p) =
+\begin{cases}
+(k + p \cdot 12) / (n + 12) & n < 30 \\
+k / n & n \ge 30
+\end{cases}
+\]
+
+Priors: interest \(p=0.08\), purchasing \(p=0.04\), dissatisfaction \(p=0.20\).
+
+Scores use these per-review rates. Raw volume is not an input. Observation span and reviews-per-30-days are reported; they affect confidence, not demand magnitude.
+
+If \(n=0\), rates and measured scores are unavailable.
+
+## 11. v2 component formulas
+
+### Consumer demand / interest
+
+\[
+interest\_rate = rate(n_{interest}, n, 0.08)
+\]
+\[
+D = \mathrm{clamp}(interest\_rate \cdot 140)
+\]
+
+WTP is excluded from \(D\).
+
+### Validated purchasing demand
+
+\[
+purchasing\_rate = rate(n_{wtp}, n, 0.04)
+\]
+\[
+W = \mathrm{clamp}(purchasing\_rate \cdot 220)
+\]
+
+### Customer dissatisfaction
+
+\[
+dissatisfaction\_rate = rate(n_{dissat}, n, 0.20)
+\]
+\[
+U = \mathrm{clamp}(dissatisfaction\_rate \cdot 140)
+\]
+
+### Population-adjusted provider density
+
+If population \(pop > 0\) is supplied:
+
+\[
+providers\_per\_10k = 10000 \cdot b / pop
+\]
+\[
+scarcity = \mathrm{clamp}(100 \cdot \max(0, 1 - providers\_per\_10k / 8))
+\]
+
+The constant 8 providers per 10,000 residents is a documented planning reference that maps scarcity to 0. It is not a census statistic.
+
+If population is missing:
+- `providers_per_10k` = unavailable
+- `population_status` = `unavailable`
+- no fabricated census default is substituted
+
+### Insufficient supply
+
+When population is supplied:
+
+\[
+S = \mathrm{clamp}(0.65 \cdot \mathrm{clamp}(interest\_rate \cdot 200) + 0.35 \cdot scarcity)
+\]
+
+When population is unavailable, v2 uses a flagged fallback that still depends on **rates**, not raw request counts:
+
+\[
+provider\_relief = \min(1, b / 12)
+\]
+\[
+S = \mathrm{clamp}(interest\_rate \cdot 200 \cdot (1.15 - 0.50 \cdot provider\_relief))
+\]
+
+Holding interest rate and provider count fixed, \(S\) is invariant to multiplying review volume.
+
+### Demand growth on comparable calendar windows
+
+v2 does not split dated reviews into count halves.
+
+1. Require timestamp coverage \(\ge 50\%\).
+2. Anchor on the newest dated review.
+3. Compare the most recent 90-day window with the immediately preceding 90-day window.
+4. Require at least 8 dated reviews in **each** window.
+
+If any gate fails, \(G\) is `null` / unavailable. v2 does not substitute 40 or 50.
+
+Otherwise:
+
+\[
+G = \mathrm{clamp}(50 + 200 \cdot (recent\_interest\_rate - prior\_interest\_rate))
+\]
+
+### Estimated profitability
+
+Same planning formula as v1, labeled `ESTIMATE`. v2 reports \(P\) and **excludes it from the measured opportunity score**.
+
+### Ease of market entry
+
+Same catalog formula as v1. Labeled as a planning factor, not measured consumer demand.
+
+## 12. Unavailable metrics and weight renormalization
+
+Measured v2 components are \(D, S, W, U, G, E\).
+
+If a measured component is unavailable, it is omitted. Remaining founder weights are renormalized to sum to 1:
+
+\[
+w'_k = \frac{w_k}{\sum_{j \in available} w_j}
+\]
+\[
+opportunity_{measured} = \mathrm{clamp}\left(\sum_{k \in available} w'_k \cdot component_k\right)
+\]
+
+v2 does **not** shrink the opportunity score toward 50 by sample size. Sample size changes confidence.
+
+No silent numeric default is used for a missing dimension.
+
+## 13. v2 data confidence
+
+v2 confidence penalizes missing timestamps, missing or coarse geography, short observation spans, small samples, unavailable metrics, duplicates, and synthetic data.
+
+\[
+size\_factor = \min(1, n/200),\quad
+diversity = \min(1, b/4)
+\]
+\[
+ts\_factor = timestamp\_coverage
+\]
+\[
+geo\_factor = geo\_coverage \cdot (0.65 \text{ if coarse/imputed else } 1)
+\]
+\[
+span\_factor = \min(1, span\_days / 90) \text{ or } 0 \text{ if unknown}
+\]
+
+Freshness matches v1 when a newest timestamp exists. If no timestamp exists, freshness = 0.55.
+
+\[
+raw = 100 \cdot (0.34\cdot size + 0.12\cdot diversity + 0.16\cdot ts + 0.12\cdot geo + 0.10\cdot span + 0.10\cdot freshness + 0.06\cdot dup)
+\]
+
+Then apply an unavailable-metric penalty of \(0.05\) per unavailable item, capped at \(0.25\). Synthetic data multiplies confidence by \(0.72\).
+
+Larger samples with the same rates raise confidence and leave demand/supply scores unchanged.
+
+## 14. Explanations
+
+Every v2 sub-score and the composite return a structured explanation containing:
+- formula
+- inputs
+- normalized rates
+- active weights
+- penalties
+- unavailable fields
+- supporting review IDs
+- a human-readable summary
+
+## 15. v1 vs v2 comparison contract
+
+`score_slice_with_versions` always computes both engines. Analysis results include:
+- displayed engine (`scoring_version`, default `v2`)
+- `scoring_v1` and `scoring_v2` compact payloads
+- `score_comparison` deltas (`v2 - v1`)
+
+API: `POST /api/analyses` accepts `scoring_version` (`v1` or `v2`) and optional `population`.
+UI: analysis detail can switch Scoring v2, Scoring v1, or v1 vs v2.
+
+## 16. Worked v1 vs v2 comparison — 4× volume invariance
+
+Fixture, not a live market:
+- 4 providers
+- 10% request rate
+- no travel, WTP, complaints, or population
+- timestamps spanning 180 days
+- synthetic = true
+- Market A: \(n=40\), 4 requests
+- Market B: \(n=160\), 16 requests
+
+Measured results from the engines:
+
+| Metric | v1 \(n=40\) | v1 \(n=160\) | v2 \(n=40\) | v2 \(n=160\) |
+|--------|-------------|--------------|-------------|--------------|
+| Consumer demand | 14.0 | 14.0 | 14.0 | 14.0 |
+| Insufficient supply | **18.0** | **72.0** | **19.7** | **19.7** |
+| Opportunity | 33.5 | 27.8 | 12.2 | 12.2 |
+| Confidence | 39.6 | 61.2 | 48.1 | 62.0 |
+
+v1 insufficient supply moves by 54 points solely because request **counts** quadrupled. v2 holds demand, insufficient supply, and opportunity fixed because the **rates** and provider counts are identical. v2 confidence still rises with sample size.
+
+v2 arithmetic for this fixture, population unavailable:
+
+\[
+interest\_rate = 0.10
+\]
+\[
+provider\_relief = 4/12 = 0.3333
+\]
+\[
+S = \mathrm{clamp}(0.10 \cdot 200 \cdot (1.15 - 0.50 \cdot 0.3333)) = 19.7
+\]
+\[
+D = \mathrm{clamp}(0.10 \cdot 140) = 14.0
+\]
+
+## 17. Filters
+
+An opportunity is kept after ranking filters when:
+- `startup_cost_low <= budget` (if budget provided)
+- `owner_earnings_high >= min_earnings` (if provided)
+- `typical_employees <= max_employees` (if provided)
+
+If filters eliminate every industry, the unfiltered ranked list is returned and `matched_after_filters` records the miss.
+
+## 18. Validation methodology
+
+See `VALIDATION.md`. Opportunity scores have not yet been compared with real business outcomes. The 4× volume case is a methodological regression test, not evidence of real-world predictive accuracy.

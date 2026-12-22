@@ -33,6 +33,8 @@ class AnalysisCreate(BaseModel):
     min_earnings: float | None = None
     max_employees: int | None = None
     save: bool = False
+    scoring_version: str = "v2"
+    population: float | None = Field(default=None, gt=0)
 
 
 class DemandQuery(BaseModel):

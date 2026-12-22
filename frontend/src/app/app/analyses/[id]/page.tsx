@@ -2,7 +2,7 @@
 
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { api, download } from "@/lib/api";
 import { DynamicMap } from "@/components/DynamicMap";
 import { StatusBadge } from "@/components/StatusBadge";
@@ -20,11 +20,16 @@ type Evidence = {
   provenance: { dataset_name?: string; provenance_note?: string; license_note?: string };
 };
 
+function formatScore(value: unknown) {
+  return value === null || value === undefined ? "unavailable" : String(value);
+}
+
 export default function AnalysisDetailPage() {
   const params = useParams<{ id: string }>();
   const [data, setData] = useState<any>(null);
   const [evidence, setEvidence] = useState<Evidence[]>([]);
   const [error, setError] = useState("");
+  const [engine, setEngine] = useState<"v2" | "v1" | "compare">("v2");
 
   useEffect(() => {
     api<any>(`/api/analyses/${params.id}`).then(setData).catch((e) => setError(e.message));
@@ -43,14 +48,63 @@ export default function AnalysisDetailPage() {
   if (error) return <p className="text-red-500">{error}</p>;
   if (!data) return <p>Loading analysis…</p>;
   const r = data.results || {};
-  const chart = (r.opportunities || []).map((o: any) => ({ name: o.industry_label, score: o.opportunity_score }));
+  const displayed = (r.opportunities || [])
+    .map((o: any) => {
+      if (engine === "v1") {
+        return {
+          ...o,
+          ...(o.scoring_v1 || {}),
+          industry: o.industry,
+          industry_label: o.industry_label,
+          estimates: o.estimates,
+          score_comparison: o.score_comparison,
+          scoring_v1: o.scoring_v1,
+          scoring_v2: o.scoring_v2,
+          explanations: null,
+          consumer_interest: o.scoring_v2?.consumer_interest,
+          validated_purchasing_demand: o.scoring_v2?.validated_purchasing_demand,
+          provider_density: o.scoring_v2?.provider_density,
+          unavailable_metrics: o.scoring_v2?.unavailable_metrics,
+        };
+      }
+      if (engine === "v2") {
+        return {
+          ...o,
+          ...(o.scoring_v2 || {}),
+          industry: o.industry,
+          industry_label: o.industry_label,
+          estimates: o.scoring_v2?.estimates || o.estimates,
+          score_comparison: o.score_comparison,
+          scoring_v1: o.scoring_v1,
+          scoring_v2: o.scoring_v2,
+        };
+      }
+      return o;
+    })
+    .sort((a: any, b: any) => {
+      const score = (row: any) => {
+        if (engine === "v1") return row.score_comparison?.opportunity_score?.v1 ?? row.opportunity_score ?? -1;
+        if (engine === "compare") return row.score_comparison?.opportunity_score?.v2 ?? row.opportunity_score ?? -1;
+        return row.opportunity_score ?? -1;
+      };
+      return score(b) - score(a);
+    });
+  const chart = displayed.map((o: any) => ({
+    name: o.industry_label,
+    score: engine === "compare" ? (o.score_comparison?.opportunity_score?.v2 ?? o.opportunity_score) : o.opportunity_score,
+    v1: o.score_comparison?.opportunity_score?.v1,
+    v2: o.score_comparison?.opportunity_score?.v2,
+  }));
+  const top = displayed[0];
+  const viewLabel = engine === "compare" ? "v1 vs v2" : `Scoring ${engine}`;
+  const confidenceShown = engine === "v1" ? (r.confidence_v1?.score ?? top?.confidence_score) : (r.confidence_v2?.score ?? r.confidence?.score);
 
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold">{data.name}</h1>
-          <p className="text-sm text-[var(--muted)]">{data.record_count} records · confidence {r.confidence?.score} · sample {r.confidence?.sample_size}</p>
+          <p className="text-sm text-[var(--muted)]">{data.record_count} records · viewing {viewLabel} · stored engine {r.scoring_version || "v2"} · confidence {confidenceShown} · sample {r.confidence?.sample_size}</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <button onClick={save} className="rounded-lg border border-[var(--border)] px-3 py-2 text-sm">{data.saved ? "Saved" : "Save analysis"}</button>
@@ -65,13 +119,32 @@ export default function AnalysisDetailPage() {
       </div>
       <div className="card p-5">
         <h2 className="font-medium">Confidence and limitations</h2>
-        <p className="mt-2 text-sm">Data confidence score: <strong>{r.confidence?.score}</strong> · sample size {r.sample_size} · businesses {r.business_count}</p>
+        <p className="mt-2 text-sm">Data confidence score: <strong>{confidenceShown}</strong> · sample size {r.sample_size} · businesses {r.business_count} · viewing {viewLabel}</p>
+        {r.confidence_v1 && r.confidence_v2 ? (
+          <p className="mt-1 text-sm text-[var(--muted)]">Confidence v1 {r.confidence_v1.score} · confidence v2 {r.confidence_v2.score}</p>
+        ) : null}
         <ul className="mt-2 list-disc pl-5 text-sm text-[var(--muted)]">
           {(r.limitations || []).map((x: string) => <li key={x}>{x}</li>)}
         </ul>
       </div>
       <div className="card p-5">
-        <h2 className="mb-3 font-medium">Opportunity scores</h2>
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+          <h2 className="font-medium">Opportunity scores</h2>
+          <div className="flex flex-wrap gap-2 text-sm">
+            {(["v2", "v1", "compare"] as const).map((value) => (
+              <button
+                key={value}
+                onClick={() => setEngine(value)}
+                className={`rounded-lg border px-3 py-1 ${engine === value ? "border-indigo-500 bg-indigo-600 text-white" : "border-[var(--border)]"}`}
+              >
+                {value === "compare" ? "v1 vs v2" : `Scoring ${value}`}
+              </button>
+            ))}
+          </div>
+        </div>
+        <p className="mb-3 text-sm text-[var(--muted)]">
+          Default engine is Scoring v2. Scoring v1 is preserved for side-by-side review. Estimated profitability is labeled ESTIMATE and is excluded from the v2 measured opportunity score.
+        </p>
         <div className="h-72">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={chart}>
@@ -82,19 +155,23 @@ export default function AnalysisDetailPage() {
                 contentStyle={{ background: "#0f1420", border: "1px solid #334155", color: "#e5e7eb" }}
                 cursor={{ fill: "rgba(99,102,241,0.12)" }}
               />
-              <Bar dataKey="score" fill="#6366f1" />
+              {engine === "compare" ? <Legend /> : null}
+              {engine === "compare" ? <Bar dataKey="v1" fill="#64748b" name="Scoring v1" isAnimationActive={false} /> : null}
+              <Bar dataKey={engine === "compare" ? "v2" : "score"} fill="#6366f1" name={engine === "compare" ? "Scoring v2" : "Score"} isAnimationActive={false} />
             </BarChart>
           </ResponsiveContainer>
         </div>
         <div className="mt-4 overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead><tr className="text-[var(--muted)]"><th className="py-2">Industry</th><th>Score</th><th>Confidence</th><th>n</th><th>Competitors</th><th>Estimates</th></tr></thead>
+            <thead><tr className="text-[var(--muted)]"><th className="py-2 pr-3">Industry</th><th className="pr-3">Score</th><th className="pr-3">v1</th><th className="pr-3">v2</th><th className="pr-3">Confidence</th><th className="pr-3">n</th><th className="pr-3">Competitors</th><th>Estimates</th></tr></thead>
             <tbody>
-              {(r.opportunities || []).map((o: any) => (
+              {displayed.map((o: any) => (
                 <tr key={o.industry} className="border-t border-[var(--border)]">
                   <td className="py-2">{o.industry_label}</td>
-                  <td>{o.opportunity_score}</td>
-                  <td>{o.confidence_score}</td>
+                  <td>{formatScore(o.opportunity_score)}</td>
+                  <td>{formatScore(o.score_comparison?.opportunity_score?.v1)}</td>
+                  <td>{formatScore(o.score_comparison?.opportunity_score?.v2)}</td>
+                  <td>{formatScore(o.confidence_score)}</td>
                   <td>{o.sample_size}</td>
                   <td>{o.competitor_count}</td>
                   <td className="text-xs text-[var(--muted)]">{o.estimates?.estimate_label}</td>
@@ -104,6 +181,49 @@ export default function AnalysisDetailPage() {
           </table>
         </div>
       </div>
+      {top ? (
+        <div className="card p-5 space-y-3">
+          <h2 className="font-medium">Score explanation · {top.industry_label} · {viewLabel}</h2>
+          {engine === "v1" ? (
+            <p className="text-sm text-[var(--muted)]">
+              Scoring v1 is preserved for comparison and does not emit structured v2 formulas. Switch to Scoring v2 to inspect rates, unavailable metrics, and supporting review IDs.
+            </p>
+          ) : (
+            <p className="text-sm text-[var(--muted)]">
+              Consumer interest rate {formatScore(top.consumer_interest?.rate ?? top.scoring_v2?.consumer_interest?.rate)} ·
+              validated purchasing rate {formatScore(top.validated_purchasing_demand?.rate ?? top.scoring_v2?.validated_purchasing_demand?.rate)} ·
+              providers per 10k {formatScore(top.provider_density?.providers_per_10k ?? top.scoring_v2?.provider_density?.providers_per_10k)}
+              {(top.provider_density?.population_status ?? top.scoring_v2?.provider_density?.population_status) === "unavailable"
+                ? " (population not supplied)"
+                : ""}
+            </p>
+          )}
+          {engine !== "v1" && (top.unavailable_metrics || top.scoring_v2?.unavailable_metrics || []).length ? (
+            <p className="text-sm">Unavailable metrics: {(top.unavailable_metrics || top.scoring_v2?.unavailable_metrics || []).join(", ")}</p>
+          ) : null}
+          <div className="grid gap-3 md:grid-cols-2">
+            {Object.entries(top.components || {}).map(([key, value]) => (
+              <div key={key} className="rounded-lg border border-[var(--border)] p-3 text-sm">
+                <div className="flex justify-between gap-3 font-medium">
+                  <span>{key.replaceAll("_", " ")}</span>
+                  <span>{formatScore(value)}{key === "estimated_profitability" ? " ESTIMATE" : ""}</span>
+                </div>
+                <p className="mt-2 text-xs text-[var(--muted)]">
+                  {engine === "v1"
+                    ? `${key.replaceAll("_", " ")} is ${formatScore(value)} under preserved Scoring v1.`
+                    : ((top.explanations || top.scoring_v2?.explanations || {})[key]?.summary || "No structured explanation for this engine.")}
+                </p>
+              </div>
+            ))}
+          </div>
+          {top.score_comparison ? (
+            <p className="text-sm text-[var(--muted)]">
+              Opportunity delta v2 − v1: {formatScore(top.score_comparison.opportunity_score?.delta_v2_minus_v1)}.
+              Insufficient supply v1 {formatScore(top.score_comparison.components?.insufficient_supply?.v1)} vs v2 {formatScore(top.score_comparison.components?.insufficient_supply?.v2)}.
+            </p>
+          ) : null}
+        </div>
+      ) : null}
       <div className="grid gap-4 lg:grid-cols-2">
         <div className="card p-5">
           <h2 className="font-medium">Categorized complaints</h2>

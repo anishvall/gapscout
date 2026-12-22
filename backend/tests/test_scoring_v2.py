@@ -1,0 +1,406 @@
+from datetime import datetime, timedelta, timezone
+
+from app.intelligence.engine import compare_scores, score_slice_with_versions
+from app.intelligence.scoring import score_slice as score_slice_v1
+from app.intelligence.scoring_v2 import score_slice_v2
+from tests.conftest import auth_header, register
+
+
+def _clf(**kwargs):
+    base = {
+        "sentiment": "neutral",
+        "complaints": [],
+        "requests": [],
+        "purchase_intent": "low",
+        "willingness_to_pay": False,
+        "travel_minutes": None,
+    }
+    base.update(kwargs)
+    return base
+
+
+def _review(
+    idx: int,
+    *,
+    prefix: str = "r",
+    request: bool = False,
+    wtp: bool = False,
+    complaint: bool = False,
+    negative: bool = False,
+    travel: int | None = None,
+    intent: str = "low",
+    reviewed_at: datetime | None = None,
+    lat: float | None = 37.3382,
+    lng: float | None = -121.8863,
+    city: str = "San Jose",
+):
+    return {
+        "id": f"{prefix}-{idx}",
+        "text": "fixture review",
+        "rating": 2 if negative else 4,
+        "reviewed_at": reviewed_at,
+        "city": city,
+        "lat": lat,
+        "lng": lng,
+        "business_name": f"Biz {idx % 4}",
+        "classification": _clf(
+            sentiment="negative" if negative else "neutral",
+            complaints=[{"category": "pricing", "label": "Pricing dissatisfaction"}] if complaint else [],
+            requests=[{"kind": "unmet_search", "text": "need more options"}] if request else [],
+            purchase_intent=intent,
+            willingness_to_pay=wtp,
+            travel_minutes=travel,
+        ),
+    }
+
+
+def _businesses(count: int = 4):
+    return [{"id": f"b{i}", "name": f"Biz {i}", "industry": "coffee_shops", "city": "San Jose"} for i in range(count)]
+
+
+def _market(n: int, *, request_rate: float = 0.10, prefix: str = "m", start: datetime | None = None, span_days: int = 180):
+    start = start or datetime(2025, 1, 1, tzinfo=timezone.utc)
+    n_req = int(round(n * request_rate))
+    reviews = []
+    for i in range(n):
+        day = int(i * (span_days - 1) / max(n - 1, 1))
+        reviews.append(
+            _review(
+                i,
+                prefix=prefix,
+                request=i < n_req,
+                reviewed_at=start + timedelta(days=day),
+                lat=37.33 + (i % 7) * 0.01,
+                lng=-121.88 - (i % 5) * 0.01,
+            )
+        )
+    return reviews
+
+
+def test_v1_four_x_volume_inflates_insufficient_supply():
+    biz = _businesses(4)
+    one = score_slice_v1(industry="coffee_shops", reviews=_market(40, prefix="a"), businesses=biz, is_synthetic=True)
+    four = score_slice_v1(industry="coffee_shops", reviews=_market(160, prefix="b"), businesses=biz, is_synthetic=True)
+    assert one["request_count"] == 4
+    assert four["request_count"] == 16
+    assert one["components"]["insufficient_supply"] == 18.0
+    assert four["components"]["insufficient_supply"] == 72.0
+    assert four["components"]["insufficient_supply"] - one["components"]["insufficient_supply"] == 54.0
+
+
+def test_v2_four_x_volume_does_not_distort_demand_or_supply():
+    biz = _businesses(4)
+    one = score_slice_v2(industry="coffee_shops", reviews=_market(40, prefix="a"), businesses=biz, is_synthetic=True)
+    four = score_slice_v2(industry="coffee_shops", reviews=_market(160, prefix="b"), businesses=biz, is_synthetic=True)
+    assert one["request_rate"] == four["request_rate"] == 0.1
+    assert one["components"]["insufficient_supply"] == four["components"]["insufficient_supply"]
+    assert one["components"]["consumer_demand"] == four["components"]["consumer_demand"]
+    assert one["opportunity_score"] == four["opportunity_score"]
+    assert four["confidence_score"] > one["confidence_score"]
+    assert one["components"]["insufficient_supply"] != 18.0 or four["components"]["insufficient_supply"] != 72.0
+
+
+def test_overlapping_signals_count_once_per_review():
+    start = datetime(2025, 1, 1, tzinfo=timezone.utc)
+    reviews = [
+        _review(
+            0,
+            request=True,
+            wtp=True,
+            complaint=True,
+            negative=True,
+            travel=25,
+            intent="high",
+            reviewed_at=start,
+        )
+    ]
+    # Pad to avoid tiny-sample shrinkage changing the unit-count assertions.
+    for i in range(1, 40):
+        reviews.append(_review(i, reviewed_at=start + timedelta(days=i)))
+    scored = score_slice_v2(
+        industry="coffee_shops",
+        reviews=reviews,
+        businesses=_businesses(4),
+        is_synthetic=False,
+    )
+    assert scored["interest_count"] == 1
+    assert scored["purchasing_count"] == 1
+    assert scored["overlap_review_count"] >= 1
+    # v1 demand mixes request + travel + intent and can exceed one unit per review.
+    v1 = score_slice_v1(
+        industry="coffee_shops",
+        reviews=reviews,
+        businesses=_businesses(4),
+        is_synthetic=False,
+    )
+    v1_units = v1["request_count"] + v1["travel_gap_count"]
+    assert v1_units >= 2
+    assert scored["interest_count"] == 1
+
+
+def test_calendar_growth_uses_equal_windows_and_unavailable_without_coverage():
+    anchor = datetime(2025, 12, 1, tzinfo=timezone.utc)
+    reviews = []
+    # Prior 90-day window: 20 reviews, 1 interest hit (5%).
+    for i in range(20):
+        reviews.append(
+            _review(
+                i,
+                prefix="prior",
+                request=i == 0,
+                reviewed_at=anchor - timedelta(days=100 + i),
+            )
+        )
+    # Recent 90-day window: 20 reviews, 8 interest hits (40%).
+    for i in range(20):
+        reviews.append(
+            _review(
+                i,
+                prefix="recent",
+                request=i < 8,
+                reviewed_at=anchor - timedelta(days=i),
+            )
+        )
+    scored = score_slice_v2(
+        industry="coffee_shops",
+        reviews=reviews,
+        businesses=_businesses(3),
+        is_synthetic=False,
+    )
+    assert scored["growth"]["available"] is True
+    assert scored["components"]["demand_growth"] is not None
+    assert scored["growth"]["recent_interest_rate"] > scored["growth"]["prior_interest_rate"]
+    assert scored["components"]["demand_growth"] > 50
+
+    undated = [_review(i, request=i < 4, reviewed_at=None, prefix="u") for i in range(40)]
+    missing = score_slice_v2(
+        industry="coffee_shops",
+        reviews=undated,
+        businesses=_businesses(3),
+        is_synthetic=False,
+    )
+    assert missing["components"]["demand_growth"] is None
+    assert "demand_growth" in missing["unavailable_metrics"]
+    v1_missing = score_slice_v1(
+        industry="coffee_shops",
+        reviews=undated,
+        businesses=_businesses(3),
+        is_synthetic=False,
+    )
+    assert v1_missing["components"]["demand_growth"] == 40.0
+
+
+def test_missing_timestamps_and_geo_reduce_v2_confidence():
+    dated = _market(80, prefix="dated")
+    undated = [_review(i, request=i < 8, reviewed_at=None, lat=None, lng=None, prefix="miss") for i in range(80)]
+    good = score_slice_v2(industry="coffee_shops", reviews=dated, businesses=_businesses(4), is_synthetic=False)
+    bad = score_slice_v2(industry="coffee_shops", reviews=undated, businesses=_businesses(4), is_synthetic=False)
+    assert bad["confidence_score"] < good["confidence_score"]
+    assert bad["observation"]["timestamp_coverage"] == 0
+    assert any("timestamp" in item.lower() or "Timestamp" in item for item in bad["confidence"]["limitations"])
+    v1_bad = score_slice_v1(industry="coffee_shops", reviews=undated, businesses=_businesses(4), is_synthetic=False)
+    # v1 freshness stays 1.0 when timestamps are missing; v2 must penalize that gap.
+    assert bad["confidence_score"] < v1_bad["confidence_score"]
+
+
+def test_unavailable_metrics_are_explicit_and_weights_renormalize():
+    reviews = [_review(i, request=i < 4, reviewed_at=None, prefix="na") for i in range(40)]
+    scored = score_slice_v2(
+        industry="coffee_shops",
+        reviews=reviews,
+        businesses=_businesses(4),
+        is_synthetic=False,
+        population=None,
+    )
+    assert scored["components"]["demand_growth"] is None
+    assert scored["provider_density"]["providers_per_10k"] is None
+    assert scored["provider_density"]["population_status"] == "unavailable"
+    assert "demand_growth" in scored["unavailable_metrics"]
+    assert "providers_per_10k" in scored["unavailable_metrics"]
+    assert scored["active_weights"]["demand_growth"] == 0
+    measured = [
+        scored["components"][key]
+        for key in scored["measured_components"]
+        if scored["components"][key] is not None
+    ]
+    assert measured
+    assert abs(sum(scored["active_weights"].values()) - 1.0) < 1e-6
+    # No silent 50/100 or 40/100 fill for missing growth.
+    assert scored["components"]["demand_growth"] != 40
+    assert scored["components"]["demand_growth"] != 50
+
+
+def test_population_density_changes_supply_when_population_is_supplied():
+    reviews = _market(80, prefix="pop")
+    sparse = score_slice_v2(
+        industry="coffee_shops",
+        reviews=reviews,
+        businesses=_businesses(2),
+        is_synthetic=False,
+        population=100_000,
+        population_source="test_fixture",
+    )
+    dense = score_slice_v2(
+        industry="coffee_shops",
+        reviews=reviews,
+        businesses=_businesses(2),
+        is_synthetic=False,
+        population=10_000,
+        population_source="test_fixture",
+    )
+    assert sparse["provider_density"]["providers_per_10k"] == 0.2
+    assert dense["provider_density"]["providers_per_10k"] == 2.0
+    assert sparse["components"]["insufficient_supply"] > dense["components"]["insufficient_supply"]
+    missing = score_slice_v2(
+        industry="coffee_shops",
+        reviews=reviews,
+        businesses=_businesses(2),
+        is_synthetic=False,
+    )
+    assert missing["provider_density"]["status"] == "unavailable"
+    assert missing["explanations"]["insufficient_supply"]["unavailable_fields"] == ["population", "providers_per_10k"]
+
+
+def test_interest_and_purchasing_demand_are_separated():
+    start = datetime(2025, 3, 1, tzinfo=timezone.utc)
+    reviews = []
+    for i in range(40):
+        reviews.append(
+            _review(
+                i,
+                request=i < 8,
+                wtp=8 <= i < 12,
+                reviewed_at=start + timedelta(days=i),
+            )
+        )
+    scored = score_slice_v2(
+        industry="coffee_shops",
+        reviews=reviews,
+        businesses=_businesses(4),
+        is_synthetic=False,
+    )
+    assert scored["consumer_interest"]["review_count"] == 8
+    assert scored["validated_purchasing_demand"]["review_count"] == 4
+    assert scored["consumer_interest"]["rate"] == 0.2
+    assert scored["validated_purchasing_demand"]["rate"] == 0.1
+    assert scored["consumer_interest"]["kind"] != scored["validated_purchasing_demand"]["kind"]
+    explanation = scored["explanations"]["consumer_demand"]["notes"]
+    assert any("Willingness-to-pay is excluded" in note for note in explanation)
+
+
+def test_profitability_is_estimate_and_excluded_from_measured_opportunity():
+    scored = score_slice_v2(
+        industry="coffee_shops",
+        reviews=_market(80, prefix="p"),
+        businesses=_businesses(4),
+        is_synthetic=False,
+    )
+    assert scored["estimates"]["profitability_label"] == "ESTIMATE"
+    assert scored["estimates"]["included_in_measured_opportunity"] is False
+    assert "estimated_profitability" not in scored["measured_components"]
+    assert scored["active_weights"].get("estimated_profitability", 0) in {0, 0.0, None}
+    assert scored["explanations"]["estimated_profitability"]["notes"]
+    # Measured opportunity should equal the active-weight sum of measured components.
+    total = 0.0
+    for key, weight in scored["active_weights"].items():
+        value = scored["components"][key]
+        if value is None:
+            assert weight == 0
+            continue
+        total += value * weight
+    assert abs(total - scored["opportunity_score"]) < 0.11
+
+
+def test_explanations_exist_for_every_score():
+    scored = score_slice_v2(
+        industry="coffee_shops",
+        reviews=_market(50, prefix="ex"),
+        businesses=_businesses(4),
+        is_synthetic=True,
+    )
+    for key in [
+        "consumer_demand",
+        "insufficient_supply",
+        "willingness_to_pay",
+        "customer_dissatisfaction",
+        "demand_growth",
+        "estimated_profitability",
+        "ease_of_market_entry",
+        "opportunity_score",
+        "data_confidence",
+    ]:
+        block = scored["explanations"][key]
+        assert block["formula"]
+        assert "inputs" in block
+        assert block["summary"]
+
+
+def test_v1_preserved_and_comparison_deltas_available():
+    reviews = _market(40, prefix="cmp")
+    bundled = score_slice_with_versions(
+        industry="coffee_shops",
+        reviews=reviews,
+        businesses=_businesses(4),
+        is_synthetic=True,
+        scoring_version="v2",
+    )
+    v1 = score_slice_v1(
+        industry="coffee_shops",
+        reviews=reviews,
+        businesses=_businesses(4),
+        is_synthetic=True,
+    )
+    assert bundled["scoring_version"] == "v2"
+    assert bundled["scoring_v1"]["opportunity_score"] == v1["opportunity_score"]
+    assert bundled["scoring_v1"]["components"]["insufficient_supply"] == v1["components"]["insufficient_supply"]
+    assert bundled["score_comparison"]["opportunity_score"]["v1"] == v1["opportunity_score"]
+    assert bundled["score_comparison"]["components"]["insufficient_supply"]["delta_v2_minus_v1"] is not None
+    selected_v1 = score_slice_with_versions(
+        industry="coffee_shops",
+        reviews=reviews,
+        businesses=_businesses(4),
+        is_synthetic=True,
+        scoring_version="v1",
+    )
+    assert selected_v1["scoring_version"] == "v1"
+    assert selected_v1["opportunity_score"] == v1["opportunity_score"]
+    deltas = compare_scores(v1, bundled["scoring_v2"])
+    assert "notes" in deltas
+
+
+def test_analysis_api_defaults_to_v2_and_returns_comparison(client):
+    user = register(client, "scorev2@example.com", "Score V2 Org")
+    headers = auth_header(user["access_token"])
+    demo = client.post("/api/datasets/load-demo", headers=headers)
+    assert demo.status_code == 200, demo.text
+    res = client.post(
+        "/api/analyses",
+        headers=headers,
+        json={"dataset_id": demo.json()["id"], "city": "San Jose", "industry": "coffee_shops", "radius_miles": 20},
+    )
+    assert res.status_code == 200, res.text
+    results = res.json()["results"]
+    assert results["scoring_version"] == "v2"
+    top = results["opportunities"][0]
+    assert top["scoring_version"] == "v2"
+    assert top["score_comparison"]["opportunity_score"]["v1"] is not None
+    assert top["score_comparison"]["opportunity_score"]["v2"] is not None
+    assert top["explanations"]["opportunity_score"]["formula"]
+    assert top["estimates"]["profitability_label"] == "ESTIMATE"
+    assert results["market"]["population_status"] == "unavailable"
+
+    v1_res = client.post(
+        "/api/analyses",
+        headers=headers,
+        json={
+            "dataset_id": demo.json()["id"],
+            "city": "San Jose",
+            "industry": "coffee_shops",
+            "radius_miles": 20,
+            "scoring_version": "v1",
+        },
+    )
+    assert v1_res.status_code == 200, v1_res.text
+    v1_top = v1_res.json()["results"]["opportunities"][0]
+    assert v1_res.json()["results"]["scoring_version"] == "v1"
+    assert v1_top["opportunity_score"] == v1_top["scoring_v1"]["opportunity_score"]

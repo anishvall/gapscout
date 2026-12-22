@@ -1,7 +1,8 @@
 # Founder handoff — GapScout MVP
 
 Date: 2026-12-22  
-Public deployment: **not authorized and not performed**.
+Public deployment: **not authorized and not performed**.  
+Current feature branch: `feature/scoring-v2` (Phase 2A Branch 2). Do not merge until independent review.
 
 ## Shared GitHub workspace
 
@@ -57,6 +58,8 @@ Status: **Fully implemented and tested** unless noted.
 6. Categorized complaints and explicit customer requests
 7. Side-by-side competitor comparison
 8. Ranked opportunities with budget/earnings/employee filters and demand queries
+    - Scoring v2 is the default engine (rate-normalized, missing metrics explicit, profitability excluded from measured opportunity)
+    - Scoring v1 is preserved for side-by-side comparison
 9. Evidence traceability to source reviews
 10. Confidence, sample size, and limitations
 11. HTML / PDF / JSON / Markdown report export
@@ -64,7 +67,8 @@ Status: **Fully implemented and tested** unless noted.
 
 ## Partially implemented features
 
-- Profitability and startup-cost figures: **Simulated functionality** (industry planning ranges labeled ESTIMATE)
+- Profitability and startup-cost figures: **Simulated functionality** (industry planning ranges labeled ESTIMATE). Scoring v2 reports them separately and does not let them inflate measured demand.
+- Population-adjusted provider density: implemented in Scoring v2 when a population is supplied; otherwise explicitly unavailable. Live Census/Overture ingestion is not part of this branch.
 - Docker Compose files exist; this cloud run verified the SQLite path end-to-end. Compose was not required for the passing tests.
 - PostGIS and pgvector are provisioned in Docker; MVP queries use float lat/lng and haversine distance
 
@@ -91,6 +95,7 @@ Status: **Fully implemented and tested** unless noted.
 - Classifier false positives on negated “terrible” and on `late-night` treated as a request
 - Opportunity chart hover was low-contrast; tooltip colors were adjusted
 - Dataset default previously picked the newest tiny CSV; fixed to prefer the largest dataset
+- Scoring v1 insufficient supply scaled with raw review volume. Independent review reproduced 18 vs 72 on equal 10% request rates. Scoring v2 corrects this; v1 remains available for comparison.
 
 ## Technical debt
 
@@ -124,8 +129,8 @@ If later authorized, a small VM + managed Postgres is estimated at about **$10�
 
 ```
 cd backend && source .venv/bin/activate && pytest -q
-....................                                                     [100%]
-20 passed in 19.09s
+................................                                         [100%]
+32 passed in 21.59s
 ```
 
 ### Classifier evaluation
@@ -156,6 +161,19 @@ cd frontend && npm run build
 # Next.js 15.5.9 compiled successfully; 17 static/dynamic routes generated
 ```
 
+### Scoring v2 regression (4× volume fixture)
+
+Controlled fixture: 4 providers, 10% request rate, n=40 vs n=160.
+
+| Metric | v1 1× | v1 4× | v2 1× | v2 4× |
+|--------|-------|-------|-------|-------|
+| Insufficient supply | 18.0 | 72.0 | 19.7 | 19.7 |
+| Consumer demand | 14.0 | 14.0 | 14.0 | 14.0 |
+| Opportunity | 33.5 | 27.8 | 12.2 | 12.2 |
+| Confidence | 39.6 | 61.2 | 48.1 | 62.0 |
+
+v2 holds demand and supply scores constant when rates match, while confidence rises with sample size.
+
 ### API smoke (SQLite)
 
 - load-demo: 1640 records, 12 duplicates removed, synthetic=true
@@ -171,4 +189,6 @@ Handoff document commit: `56563331517705d8451935883651041ffb2123c4`
 
 Verified MVP history tip before GitHub sync: `1c8ad97d5cdbbfec17a97267f30e2d4badd20454`
 
-A later commit records the GitHub sync, Phase 1 research documents, and this handoff update. Run `git rev-parse HEAD` on `main` or `develop` for the current tip.
+A later commit records the GitHub sync, Phase 1 research documents, and this handoff update.
+
+Phase 2A Scoring v2 work lives on `feature/scoring-v2` and is proposed against `develop` for independent review. Do not merge until reviewed. Run `git rev-parse HEAD` on the feature branch for the current tip.
