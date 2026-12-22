@@ -187,7 +187,19 @@ data\_confidence = \mathrm{clamp}(raw\_conf)
 - Duplicate-rate penalty in confidence.
 - Limitations always state that complaints are not proof of demand.
 
-Not yet implemented: fake-review detection, census population normalization, income adjustment, seasonality models.
+Not yet implemented in the scoring formulas: fake-review detection, census population normalization, income adjustment, seasonality models.
+
+## 8a. Real geographic inputs now available
+
+Phase 2A adds real public geographic intelligence without changing the original scoring formulas. Analysis results now include a separate `geographic_intelligence` object with:
+
+- ACS population, median household income, median age, and age brackets
+- population growth from the 2019-2023 ACS 5-year vintage to the 2020-2024 vintage
+- TIGER/Gazetteer area, population density, and city/ZIP boundaries
+- Overture competitor counts, business density, and businesses per 10,000 residents
+- CBP county and ZBP catalog-ZIP establishment counts by NAICS
+
+These inputs are labeled `data_origin: "real_public"`. Opportunity scores on this branch still come from the selected review dataset. The scoring engine is preserved so a later scoring revision can consume the real density inputs without mixing synthetic reviews into Census or Overture records.
 
 ## 9. Filters
 

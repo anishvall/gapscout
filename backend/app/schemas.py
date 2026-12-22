@@ -61,5 +61,6 @@ class DatasetOut(BaseModel):
     license_note: str
     expires_at: datetime | None
     created_at: datetime
+    data_origin: str | None = None
 
     model_config = {"from_attributes": True}

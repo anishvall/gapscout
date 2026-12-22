@@ -2,7 +2,7 @@
 
 ## Current phase
 
-Private GitHub synchronization and shared development with ChatGPT.
+Phase 2A Branch 1: live geographic intelligence on `feature/live-market-data`.
 
 Central private repository: `https://github.com/anishvall/gapscout`
 
@@ -29,6 +29,9 @@ Central private repository: `https://github.com/anishvall/gapscout`
   - `FINANCIAL_PROJECTIONS.md`
   - `GO_TO_MARKET.md`
 - Shared workflow established: `main` + `develop`, feature branches, and GitHub pull requests for significant changes requiring independent review by ChatGPT
+- Live geographic snapshot from Census ACS/CBP/ZBP/TIGER and Overture Places, cached for offline/CI use
+- Real public vs synthetic review separation in schema, API, UI badges, and report exports
+- Competitor relevance classification, geographic scope metadata, and data-quality tracking on `feature/live-market-data`
 
 ## In progress / follow-up
 
@@ -38,4 +41,4 @@ Central private repository: `https://github.com/anishvall/gapscout`
 
 ## Not started (planned)
 
-Billing, alerts, live data APIs, acquisition analyzer, nationwide coverage.
+Billing, alerts, licensed live review APIs, acquisition analyzer, nationwide coverage, BLS wage context.

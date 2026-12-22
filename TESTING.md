@@ -9,7 +9,7 @@ pytest -q
 PYTHONPATH=. python scripts/evaluate_classifier.py
 ```
 
-Coverage includes auth, tenant isolation, CSV/JSON import, ≥1,000-record synthetic ingest, deduplication, NLP classification, opportunity scoring, evidence traceability, competitor comparison, saved analyses, report export, provider stubs, and default dataset selection.
+Coverage includes auth, tenant isolation, CSV/JSON import, ≥1,000-record synthetic ingest, deduplication, NLP classification, opportunity scoring, evidence traceability, competitor comparison, saved analyses, report export, provider stubs, default dataset selection, live geo licensing/attribution, density and per-10k formulas, and real-vs-synthetic separation.
 
 ## Frontend
 

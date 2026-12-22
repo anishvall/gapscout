@@ -35,6 +35,12 @@ def report_json(analysis: Analysis) -> dict[str, Any]:
         "competitors": (analysis.results or {}).get("competitors"),
         "findings": (analysis.results or {}).get("findings"),
         "estimates_note": "Startup costs and owner earnings are labeled ESTIMATES.",
+        "review_data_origin": (analysis.results or {}).get("review_data_origin"),
+        "geographic_intelligence": (analysis.results or {}).get("geographic_intelligence"),
+        "geographic_disclaimer": (
+            "Geographic metrics, when present, are real public Census and Overture data. "
+            "They are not consumer reviews and are not blended into the synthetic or imported review sample."
+        ),
     }
 
 
@@ -71,6 +77,39 @@ def report_markdown(analysis: Analysis) -> str:
     lines += ["", "## Explicit customer requests"]
     for r in (data.get("requests") or [])[:8]:
         lines.append(f"- {r.get('kind')}: {r.get('count')} mentions")
+    geo = data.get("geographic_intelligence") or {}
+    lines += ["", "## Geographic intelligence (real public data)"]
+    lines.append(data.get("geographic_disclaimer") or "")
+    if geo.get("available"):
+        market = geo.get("market") or {}
+        scope = geo.get("geographic_scope") or {}
+        method = geo.get("population_methodology") or {}
+        quality = geo.get("data_quality") or {}
+        lines.append(f"- City: {market.get('city')}")
+        lines.append(
+            f"- Geographic scope: {scope.get('scope_type')} · origin={scope.get('origin')} · "
+            f"radius={scope.get('radius_miles')} · boundary={scope.get('boundary_id')} · "
+            f"denominator={scope.get('denominator_scope')} · exact={scope.get('exact')}"
+        )
+        lines.append(f"- Population: {market.get('population')} ({method.get('methodology')}; exact={method.get('exact')})")
+        if method.get("uncertainty_note"):
+            lines.append(f"- Population note: {method.get('uncertainty_note')}")
+        lines.append(f"- Median household income: {market.get('median_household_income')}")
+        lines.append(f"- Population density / sq mi: {market.get('population_density_per_sq_mi')}")
+        lines.append(f"- Broad mapped providers: {market.get('broad_mapped_provider_count')}")
+        lines.append(f"- Qualified direct competitors: {market.get('direct_competitor_count')}")
+        lines.append(f"- Relationship breakdown: {market.get('relationship_breakdown')}")
+        lines.append(f"- Businesses per 10,000 residents: {market.get('businesses_per_10k_residents')}")
+        lines.append(
+            f"- Data quality: duplicates={quality.get('duplicate_candidate_count')} · "
+            f"unknown status={quality.get('unknown_operating_status_count')} · "
+            f"missing coordinates={quality.get('missing_coordinates_count')} · "
+            f"confidence={quality.get('classification_confidence_distribution')}"
+        )
+        for note in geo.get("attribution_footer") or []:
+            lines.append(f"- {note}")
+    else:
+        lines.append(f"- Unavailable: {geo.get('reason') or 'geographic snapshot not attached'}")
     lines += ["", "## Evidence", "Every major finding links to supporting review IDs in the JSON export."]
     return "\n".join(lines) + "\n"
 
@@ -121,6 +160,8 @@ def report_html(analysis: Analysis) -> str:
   </table>
   <h2>Categorized complaints</h2>
   <ul>{complaints}</ul>
+  <h2>Geographic intelligence (real public data)</h2>
+  <p>{data.get("geographic_disclaimer") or ""}</p>
   <p class="muted">Startup costs and earnings in the JSON export are labeled ESTIMATES. Print this page to produce a PDF.</p>
 </body>
 </html>
@@ -171,6 +212,22 @@ def report_pdf(analysis: Analysis) -> bytes:
         write(
             f"{opp.get('industry_label')}: score {opp.get('opportunity_score')} "
             f"(confidence {opp.get('confidence_score')}, n={opp.get('sample_size')})",
+            5,
+        )
+    pdf.ln(2)
+    pdf.set_font("Helvetica", "B", 12)
+    write("Geographic intelligence (real public data)", 8)
+    pdf.set_font("Helvetica", "", 10)
+    write(data.get("geographic_disclaimer") or "")
+    geo = data.get("geographic_intelligence") or {}
+    if geo.get("available"):
+        market = geo.get("market") or {}
+        scope = geo.get("geographic_scope") or {}
+        write(
+            f"{market.get('city')}: scope {scope.get('scope_type')}, population {market.get('population')}, "
+            f"density {market.get('population_density_per_sq_mi')}/sq mi, "
+            f"broad providers {market.get('broad_mapped_provider_count')}, "
+            f"direct competitors {market.get('direct_competitor_count')}",
             5,
         )
     pdf.ln(2)

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { api, download, API_URL, getToken } from "@/lib/api";
 import { SyntheticBanner } from "@/components/SyntheticBanner";
+import { RealPublicBanner } from "@/components/RealPublicBanner";
 
 export default function ReportsPage() {
   const [analyses, setAnalyses] = useState<any[]>([]);
@@ -22,8 +23,9 @@ export default function ReportsPage() {
   return (
     <div className="space-y-6">
       <h1 className="text-2xl font-semibold">Market research reports</h1>
-      <p className="text-sm text-[var(--muted)]">Print-ready HTML, PDF, Markdown, and JSON. Synthetic reports are labeled in every format.</p>
+      <p className="text-sm text-[var(--muted)]">Print-ready HTML, PDF, Markdown, and JSON. Synthetic reports are labeled in every format. Real public geographic metrics are exported in a separate section.</p>
       <SyntheticBanner show={analyses.some((a) => a.is_synthetic)} />
+      <RealPublicBanner />
       <div className="space-y-3">
         {analyses.map((a) => (
           <div key={a.id} className="card flex flex-wrap items-center justify-between gap-3 p-4">

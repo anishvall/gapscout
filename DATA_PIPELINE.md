@@ -8,7 +8,9 @@
 | User-authorized JSON import | Fully implemented and tested | Same as CSV. |
 | GapScout synthetic Bay Area seed | Synthetic data | Generated for development. Not consumer review content. |
 | Yelp, Google Maps, Google Business Profile, Nextdoor, Reddit, X, Facebook, Instagram, TikTok, TripAdvisor, Trustpilot | Planned functionality | **API availability does not automatically grant commercial analytics rights.** No live connector is enabled. |
-| Census, BLS, municipal open data | Planned functionality | Public data still requires checking each dataset's license and attribution rules. |
+| Census ACS 5-year, CBP/ZBP, TIGERweb/Gazetteer | Fully implemented and tested | Real public data. Commercial use allowed with Census attribution and non-endorsement notice. |
+| Overture Maps Places | Fully implemented and tested | Real public competitor locations under CDLA-Permissive-2.0 / Apache-2.0. No reviews. |
+| BLS, municipal open data | Planned functionality | Public data still requires checking each dataset's license and attribution rules. |
 
 No platform scraping is implemented. The product must not bypass authentication, robots rules, or access controls.
 
@@ -51,6 +53,40 @@ OpenAI and xAI adapters exist as stubs. They currently return deterministic labe
 
 Complaints are grouped by category. Requests are grouped by request kind, plus a `travel_gap` bucket for trips of 20+ minutes. This is rule clustering, not embedding clustering. pgvector is provisioned in Docker for later semantic clustering.
 
+## Live geographic intelligence
+
+Real public market context is ingested separately from reviews.
+
+Sources fetched on 2026-12-22 and cached in `backend/data/live_geo/`:
+
+| Source | Vintage | Access used |
+|--------|---------|-------------|
+| ACS 5-year B01003, B19013, B01002, B01001 | 2020-2024 latest; 2019-2023 prior population | Keyless Census table-based summary files |
+| County Business Patterns | 2023 | `cbp23co.zip` |
+| ZIP Business Patterns | 2023 | `zbp23detail.zip` |
+| Gazetteer places | 2025 | `2025_Gaz_place_national.zip` |
+| TIGERweb incorporated places and ZCTAs | Current TIGERweb | GeoJSON query |
+| Overture Maps Places | 2026-12-16.0 | Public S3 GeoParquet via DuckDB |
+
+The Census Data API now requires a free API key. This pipeline uses the Bureau's public bulk files so local runs and CI do not need a key or a paid service.
+
+Refresh command:
+
+```bash
+cd backend
+PYTHONPATH=. python scripts/fetch_live_geo.py
+```
+
+Each cached record carries `data_origin: "real_public"`, source, vintage, license, attribution text, and `retrieved_at`. Review datasets remain tagged `synthetic_demo` or `authorized_import`.
+
+City assignment for Overture places uses TIGER place polygons. Industry mapping uses Overture `taxonomy` / `basic_category` and Census NAICS codes. NAICS 722515 cannot split coffee shops from ice cream/snack bars; Overture categories can.
+
+Each mapped place keeps its original Overture `basic_category` and `taxonomy_primary` as `source_*` fields. A second classification step assigns `direct_competitor`, `close_substitute`, `indirect_competitor`, `adjacent_industry`, or `unclassified`, plus a confidence level and rule name. Car washes are not direct mobile-detailing providers unless mobile detailing evidence is present. Bakeries are not direct ice-cream competitors unless frozen-dessert evidence is present.
+
+Geographic queries support city, ZIP/ZCTA, radius, and lat/lng scopes. Every geographic result includes `geographic_scope` metadata. Radius population is estimated from catalog ZCTA centroids or marked unavailable. Citywide ACS population is never silently reused for a ZIP or radius query.
+
+Data-quality fields include duplicate-candidate counts, unknown operating status, missing coordinates, classification-confidence distribution, source release, and retrieval date.
+
 ## Geographic matching
 
 Catalog cities: San Jose, Campbell, Los Gatos, Cupertino, Santa Clara, Saratoga, Sunnyvale, Santa Cruz.
@@ -84,7 +120,14 @@ Reports repeat the synthetic/imported disclaimer.
 ## Licensing status
 
 The MVP operates on:
-1. synthetic demonstration data, and
-2. files the user uploads as authorized imports.
+1. synthetic demonstration data,
+2. files the user uploads as authorized imports, and
+3. real public geographic and supply data from Census and Overture.
 
-Commercial use of third-party review platforms requires a separate license review. Possessing an API key is not sufficient.
+Review findings and real geographic metrics are stored, labeled, and exported separately. Commercial use of third-party review platforms requires a separate license review. Possessing an API key is not sufficient.
+
+Required notices rendered with geographic outputs:
+
+- This product uses U.S. Census Bureau data and is not endorsed or certified by the Census Bureau.
+- Overture Maps Foundation Places attribution, including the Foursquare Apache-2.0 notice.
+- TIGER/Line acknowledgement; boundaries are statistical, not legal land descriptions.

@@ -184,6 +184,80 @@ class SavedSearch(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
 
+class GeoSnapshot(Base):
+    """Cached live geographic ingest. Global reference data, not tenant reviews."""
+
+    __tablename__ = "geo_snapshots"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    snapshot_id: Mapped[str] = mapped_column(String(80), unique=True, nullable=False)
+    data_origin: Mapped[str] = mapped_column(String(40), default="real_public", nullable=False)
+    retrieved_at: Mapped[str] = mapped_column(String(40), nullable=False)
+    record_counts: Mapped[dict] = mapped_column(JSON, default=dict)
+    sources: Mapped[list] = mapped_column(JSON, default=list)
+    attribution_footer: Mapped[list] = mapped_column(JSON, default=list)
+    limitations: Mapped[list] = mapped_column(JSON, default=list)
+    fetch_commands: Mapped[list] = mapped_column(JSON, default=list)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class GeoMarket(Base):
+    __tablename__ = "geo_markets"
+    __table_args__ = (UniqueConstraint("snapshot_id", "city", name="uq_geo_market_city"),)
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    snapshot_id: Mapped[str] = mapped_column(ForeignKey("geo_snapshots.id"), index=True, nullable=False)
+    city: Mapped[str] = mapped_column(String(120), index=True, nullable=False)
+    data_origin: Mapped[str] = mapped_column(String(40), default="real_public", nullable=False)
+    payload: Mapped[dict] = mapped_column(JSON, default=dict)
+
+
+class GeoIndustryStat(Base):
+    __tablename__ = "geo_industry_stats"
+    __table_args__ = (UniqueConstraint("snapshot_id", "city", "industry", name="uq_geo_industry_city"),)
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    snapshot_id: Mapped[str] = mapped_column(ForeignKey("geo_snapshots.id"), index=True, nullable=False)
+    city: Mapped[str] = mapped_column(String(120), index=True, nullable=False)
+    industry: Mapped[str] = mapped_column(String(80), index=True, nullable=False)
+    data_origin: Mapped[str] = mapped_column(String(40), default="real_public", nullable=False)
+    payload: Mapped[dict] = mapped_column(JSON, default=dict)
+
+
+class GeoBoundary(Base):
+    __tablename__ = "geo_boundaries"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    snapshot_id: Mapped[str] = mapped_column(ForeignKey("geo_snapshots.id"), index=True, nullable=False)
+    kind: Mapped[str] = mapped_column(String(20), nullable=False)  # city | zip
+    name: Mapped[str] = mapped_column(String(120), index=True, nullable=False)
+    data_origin: Mapped[str] = mapped_column(String(40), default="real_public", nullable=False)
+    geojson: Mapped[dict] = mapped_column(JSON, default=dict)
+
+
+class GeoCompetitor(Base):
+    """Real Overture place. Never joined to synthetic review businesses."""
+
+    __tablename__ = "geo_competitors"
+    __table_args__ = (UniqueConstraint("snapshot_id", "overture_id", name="uq_geo_competitor_overture"),)
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    snapshot_id: Mapped[str] = mapped_column(ForeignKey("geo_snapshots.id"), index=True, nullable=False)
+    overture_id: Mapped[str] = mapped_column(String(80), index=True, nullable=False)
+    name: Mapped[str] = mapped_column(String(255), nullable=False)
+    industry: Mapped[str] = mapped_column(String(80), index=True, nullable=False)
+    city: Mapped[str] = mapped_column(String(120), index=True, nullable=False)
+    zip_code: Mapped[str | None] = mapped_column(String(10), index=True)
+    address: Mapped[str | None] = mapped_column(String(255))
+    lat: Mapped[float | None] = mapped_column(Float)
+    lng: Mapped[float | None] = mapped_column(Float)
+    basic_category: Mapped[str | None] = mapped_column(String(120))
+    taxonomy_primary: Mapped[str | None] = mapped_column(String(120))
+    confidence: Mapped[float | None] = mapped_column(Float)
+    data_origin: Mapped[str] = mapped_column(String(40), default="real_public", nullable=False)
+    is_synthetic: Mapped[bool] = mapped_column(Boolean, default=False)
+
+
 class AuditLog(Base):
     __tablename__ = "audit_logs"
 

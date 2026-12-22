@@ -127,7 +127,7 @@ Sources: [X API pay-per-use pricing](https://docs.x.com/x-api/getting-started/pr
 | Restrictions | Do not use the data, alone or combined with other data, to identify any person, household or business. |
 | AI/ML | No specific restriction found. |
 | Attribution | Display prominently: *"This product uses the Census Bureau Data API but is not endorsed or certified by the Census Bureau."* |
-| Cost | Free. An API key is required for all queries. |
+| Cost | Free. The Census Data API now requires a key for all queries. GapScout Phase 2A uses the keyless bulk summary files on www2.census.gov instead. |
 | Coverage | National, with tract and ZIP granularity across the Bay Area. |
 | Update frequency | ACS annually (1-year and 5-year). CBP annually, with a lag. The latest CBP year listed on the API page is 2023. |
 | Reliability | High. It is the authoritative source. |

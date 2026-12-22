@@ -7,6 +7,7 @@ import { api, download } from "@/lib/api";
 import { DynamicMap } from "@/components/DynamicMap";
 import { StatusBadge } from "@/components/StatusBadge";
 import { SyntheticBanner } from "@/components/SyntheticBanner";
+import { RealPublicBanner } from "@/components/RealPublicBanner";
 
 type Evidence = {
   id: string;
@@ -58,6 +59,7 @@ export default function AnalysisDetailPage() {
         </div>
       </div>
       <SyntheticBanner show={r.is_synthetic} />
+      <RealPublicBanner show={Boolean(r.geographic_intelligence?.available)} />
       <div className="flex flex-wrap gap-2">
         {Object.entries(r.implementation_status || {}).map(([k, v]) => (
           <StatusBadge key={k} status={String(v)} />
@@ -128,9 +130,32 @@ export default function AnalysisDetailPage() {
           </ul>
         </div>
       </div>
+      {r.geographic_intelligence?.available ? (
+        <div className="card p-5">
+          <h2 className="font-medium">Geographic intelligence</h2>
+          <p className="mt-1 text-xs text-emerald-700 dark:text-emerald-300">Real public data · kept separate from review scores</p>
+          <p className="mt-2 text-sm text-[var(--muted)]">{r.geographic_intelligence.disclaimer}</p>
+          <div className="mt-3 grid gap-3 md:grid-cols-4 text-sm">
+            <div>Population<br /><strong>{r.geographic_intelligence.market?.population?.toLocaleString?.() ?? r.geographic_intelligence.market?.population ?? "Unavailable"}</strong></div>
+            <div>Median income<br /><strong>{r.geographic_intelligence.market?.median_household_income != null ? `$${Number(r.geographic_intelligence.market.median_household_income).toLocaleString()}` : "Unavailable"}</strong></div>
+            <div>Density / sq mi<br /><strong>{r.geographic_intelligence.market?.population_density_per_sq_mi ?? "Unavailable"}</strong></div>
+            <div>Businesses / 10k<br /><strong>{r.geographic_intelligence.market?.businesses_per_10k_residents ?? "Unavailable"}</strong></div>
+            <div>Broad mapped providers<br /><strong>{r.geographic_intelligence.market?.broad_mapped_provider_count ?? "Unavailable"}</strong></div>
+            <div>Direct competitors<br /><strong>{r.geographic_intelligence.market?.direct_competitor_count ?? "Unavailable"}</strong></div>
+          </div>
+          <p className="mt-2 text-xs text-[var(--muted)]">
+            Scope {r.geographic_intelligence.geographic_scope?.scope_type}
+            {r.geographic_intelligence.geographic_scope?.radius_miles ? ` · ${r.geographic_intelligence.geographic_scope.radius_miles} miles` : ""}
+            {" · "}{r.geographic_intelligence.population_methodology?.methodology}
+            {r.geographic_intelligence.population_methodology?.uncertainty_note ? ` · ${r.geographic_intelligence.population_methodology.uncertainty_note}` : ""}
+          </p>
+          <p className="mt-2 text-xs text-[var(--muted)]">{r.geographic_intelligence.scoring_note}</p>
+        </div>
+      ) : null}
       <div className="card p-5">
         <h2 className="mb-3 font-medium">Geographic view</h2>
-        <DynamicMap points={r.geo_points || []} />
+        <p className="mb-3 text-xs text-[var(--muted)]">Map points below come from the selected review dataset, not from Overture competitor locations.</p>
+        <DynamicMap points={r.geo_points || []} boundary={r.geographic_intelligence?.boundary || null} />
       </div>
       <div className="card p-5">
         <h2 className="font-medium">Major findings</h2>
