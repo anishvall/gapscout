@@ -2,7 +2,9 @@
 
 ## Current phase
 
-MVP implementation and verification (Phases 2–3).
+Private GitHub synchronization and shared development with ChatGPT.
+
+Central private repository: `https://github.com/anishvall/gapscout`
 
 ## Completed
 
@@ -18,11 +20,20 @@ MVP implementation and verification (Phases 2–3).
 - Saved analyses
 - NLP provider interface
 - Automated tests and classifier evaluation
+- Phase 1 research documents added at repository root:
+  - `COMPETITORS.md`
+  - `BRAND_AND_CRITIC.md`
+  - `DATA_SOURCES.md`
+  - `DATA_LICENSING.md`
+  - `BUSINESS_MODEL.md`
+  - `FINANCIAL_PROJECTIONS.md`
+  - `GO_TO_MARKET.md`
+- Shared workflow established: `main` + `develop`, feature branches, and GitHub pull requests for significant changes requiring independent review by ChatGPT
 
 ## In progress / follow-up
 
 - Founder review
-- Merge of separate research documents
+- Independent ChatGPT review of significant changes via pull requests
 - Real-world labeled validation set
 
 ## Not started (planned)

@@ -3,6 +3,20 @@
 Date: 2026-12-22  
 Public deployment: **not authorized and not performed**.
 
+## Shared GitHub workspace
+
+Central private repository: `https://github.com/anishvall/gapscout`
+
+Shared development workflow with ChatGPT:
+
+- `main` holds the reviewed, synchronized baseline
+- `develop` is the integration branch for ongoing work
+- Significant changes use feature branches and GitHub pull requests for independent review by ChatGPT
+- Repository visibility stays private
+- Do not deploy publicly, enable paid services, or grant third-party access without founder authorization
+
+Verified MVP Git history is preserved through commit `1c8ad97d5cdbbfec17a97267f30e2d4badd20454`.
+
 ## Current product vision
 
 GapScout identifies underserved geographic markets, unmet consumer demand, competitor weaknesses, and ranked local business opportunities from authorized review datasets. The MVP question is: “What does this market need that existing businesses are failing to provide?”
@@ -28,6 +42,7 @@ frontend/         Next.js UI
 docker/           Postgres image with PostGIS + pgvector
 scripts/          local dev and test helpers
 docs at repo root PRODUCT_REQUIREMENTS, ARCHITECTURE, ALGORITHM_SPEC, DATA_PIPELINE, VALIDATION, etc.
+Phase 1 research at repo root COMPETITORS, BRAND_AND_CRITIC, DATA_SOURCES, DATA_LICENSING, BUSINESS_MODEL, FINANCIAL_PROJECTIONS, GO_TO_MARKET
 ```
 
 ## Completed features
@@ -60,7 +75,15 @@ Status: **Fully implemented and tested** unless noted.
 ## Active workstreams
 
 - MVP code and verification: this repository
-- Separate research docs still to merge: COMPETITORS.md, DATA_SOURCES.md, DATA_LICENSING.md, BUSINESS_MODEL.md, FINANCIAL_PROJECTIONS.md, GO_TO_MARKET.md
+- Shared development on private GitHub `https://github.com/anishvall/gapscout` using `main`, `develop`, feature branches, and pull requests
+- Phase 1 research documents now in the repository root:
+  - `COMPETITORS.md`
+  - `BRAND_AND_CRITIC.md`
+  - `DATA_SOURCES.md`
+  - `DATA_LICENSING.md`
+  - `BUSINESS_MODEL.md`
+  - `FINANCIAL_PROJECTIONS.md`
+  - `GO_TO_MARKET.md`
 
 ## Known bugs
 
@@ -79,8 +102,7 @@ Status: **Fully implemented and tested** unless noted.
 
 ## Outstanding decisions
 
-- Permanent product/repo name (draft Origin repo still has a placeholder name)
-- Whether to sync to private GitHub `https://github.com/anishvall/gapscout`
+- Permanent product/repo name
 - When to authorize licensed data and optional LLM spend
 - Whether to re-fit opportunity-score weights after real outcomes exist
 
@@ -147,4 +169,6 @@ MVP implementation commit: `7673eb0756556108dfda7a0d38f454a9cff76efc`
 
 Handoff document commit: `56563331517705d8451935883651041ffb2123c4`
 
-A later commit may record this identifier. Run `git rev-parse HEAD` on the synced repository for the current tip.
+Verified MVP history tip before GitHub sync: `1c8ad97d5cdbbfec17a97267f30e2d4badd20454`
+
+A later commit records the GitHub sync, Phase 1 research documents, and this handoff update. Run `git rev-parse HEAD` on `main` or `develop` for the current tip.
