@@ -27,6 +27,7 @@ def report_json(analysis: Analysis) -> dict[str, Any]:
         "is_synthetic": bool((analysis.results or {}).get("is_synthetic")),
         "market": (analysis.results or {}).get("market"),
         "sample_size": analysis.record_count,
+        "scoring_version": (analysis.results or {}).get("scoring_version"),
         "confidence": (analysis.results or {}).get("confidence"),
         "limitations": analysis.limitations,
         "opportunities": (analysis.results or {}).get("opportunities"),
@@ -53,6 +54,7 @@ def report_markdown(analysis: Analysis) -> str:
         "",
         f"- Analysis: {analysis.name}",
         f"- Sample size: {analysis.record_count}",
+        f"- Scoring version: {data.get('scoring_version') or 'v2'}",
         f"- Confidence: {(data.get('confidence') or {}).get('score')}",
         f"- Market: {json.dumps(data.get('market'))}",
         "",
@@ -64,8 +66,37 @@ def report_markdown(analysis: Analysis) -> str:
     for opp in data.get("opportunities") or []:
         lines.append(
             f"- **{opp.get('industry_label')}**: score {opp.get('opportunity_score')} "
-            f"(confidence {opp.get('confidence_score')}, n={opp.get('sample_size')})"
+            f"(confidence {opp.get('confidence_score')}, n={opp.get('sample_size')}, "
+            f"engine {opp.get('scoring_version') or data.get('scoring_version')})"
         )
+        comparison = opp.get("score_comparison") or {}
+        v1_score = ((comparison.get("opportunity_score") or {}).get("v1"))
+        v2_score = ((comparison.get("opportunity_score") or {}).get("v2"))
+        if v1_score is not None or v2_score is not None:
+            lines.append(f"  - v1 {v1_score} vs v2 {v2_score}")
+        unavailable = opp.get("unavailable_metrics") or []
+        if unavailable:
+            lines.append(f"  - Unavailable metrics: {', '.join(unavailable)}")
+        interest = opp.get("consumer_interest") or {}
+        purchasing = opp.get("stated_willingness_to_pay") or opp.get("validated_purchasing_demand") or {}
+        if interest or purchasing:
+            lines.append(
+                f"  - Observed interest rate {interest.get('observed_rate', interest.get('rate'))} · "
+                f"estimated interest rate {interest.get('estimated_rate')} · "
+                f"stated willingness-to-pay rate {purchasing.get('observed_rate', purchasing.get('rate'))}"
+            )
+        tiers = opp.get("evidence_tiers") or []
+        if tiers:
+            rendered = []
+            for tier in tiers:
+                if tier.get("status") == "unavailable":
+                    rendered.append(f"{tier.get('label')}=unavailable")
+                else:
+                    rendered.append(f"{tier.get('label')}={tier.get('observed_rate')}")
+            lines.append("  - Evidence tiers: " + "; ".join(rendered))
+        density = opp.get("provider_density") or {}
+        if density.get("scarcity_threshold_note"):
+            lines.append(f"  - {density.get('scarcity_threshold_note')}")
         est = opp.get("estimates") or {}
         lines.append(
             f"  - ESTIMATE startup ${est.get('startup_cost_low')}–${est.get('startup_cost_high')}; "
@@ -132,7 +163,7 @@ def report_html(analysis: Analysis) -> str:
   <h1>GapScout Market Research Report</h1>
   <p class="muted">Generated {data['generated_at']} · Analysis {analysis.id}</p>
   <p><strong>{analysis.name}</strong></p>
-  <p>Sample size: {analysis.record_count} · Confidence: {(data.get('confidence') or {}).get('score')}</p>
+  <p>Sample size: {analysis.record_count} · Scoring: {data.get('scoring_version') or 'v2'} · Confidence: {(data.get('confidence') or {}).get('score')}</p>
   <h2>Limitations</h2>
   <ul>{limitations}</ul>
   <h2>Ranked opportunities</h2>
@@ -179,6 +210,7 @@ def report_pdf(analysis: Analysis) -> bytes:
     pdf.ln(2)
     write(f"Analysis: {analysis.name}")
     write(f"Sample size: {analysis.record_count}")
+    write(f"Scoring version: {data.get('scoring_version') or 'v2'}")
     write(f"Confidence: {(data.get('confidence') or {}).get('score')}")
     pdf.ln(2)
     pdf.set_font("Helvetica", "B", 12)

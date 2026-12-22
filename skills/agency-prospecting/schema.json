@@ -1,0 +1,56 @@
+{
+  "skill": "agency-prospecting",
+  "input": {
+    "type": "object",
+    "properties": {
+      "location": {
+        "type": "string"
+      },
+      "radius_miles": {
+        "type": "number"
+      },
+      "industry": {
+        "type": "string"
+      },
+      "budget": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "opportunities": {
+        "type": "integer"
+      },
+      "dataset_path": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "reviews": {
+        "type": "array"
+      },
+      "provider": {
+        "type": "string"
+      },
+      "prior_outputs": {
+        "type": "object"
+      },
+      "claims": {
+        "type": "array"
+      }
+    }
+  },
+  "output": {
+    "type": "object",
+    "required": [
+      "skill",
+      "status",
+      "data_origin",
+      "licensing",
+      "evidence",
+      "result",
+      "errors"
+    ]
+  }
+}

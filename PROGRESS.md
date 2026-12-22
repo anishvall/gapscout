@@ -3,8 +3,12 @@
 ## Current phase
 
 Phase 2A Branch 1: live geographic intelligence on `feature/live-market-data`.
+Phase 2A Branch 2: Scoring v2 on `feature/scoring-v2`, based on `develop`.
+Agent-first architecture on `feature/agent-orchestration`, branched from `develop`.
 
 Central private repository: `https://github.com/anishvall/gapscout`
+
+Public deployment is not authorized. Paid APIs are not used. The Scoring v2 pull request must not be merged until independent review.
 
 ## Completed
 
@@ -31,13 +35,49 @@ Central private repository: `https://github.com/anishvall/gapscout`
 - Shared workflow established: `main` + `develop`, feature branches, and GitHub pull requests for significant changes requiring independent review by ChatGPT
 - Live geographic snapshot from Census ACS/CBP/ZBP/TIGER and Overture Places, cached for offline/CI use
 - Real public vs synthetic review separation in schema, API, UI badges, and report exports
+- Scoring v2 designed, implemented, specified, and regression-tested:
+  - rate / per-review normalization with tiny-sample shrinkage
+  - population-adjusted provider density when population is supplied; otherwise unavailable
+  - overlapping multi-label signals capped at one unit per review per construct
+  - growth on comparable 90-day calendar windows
+  - confidence penalties for missing timestamps, coarse geography, small samples, and short spans
+  - estimated profitability separated from measured demand
+  - unavailable metrics represented explicitly
+  - consumer interest separated from stated willingness-to-pay
+  - Scoring v1 preserved for side-by-side comparison
+  - structured explanations for every score
+- Reproduced the v1 4× volume flaw (insufficient supply 18 vs 72) and locked the v2 invariance property in pytest
+- Independent review refinements on PR #2:
+  - removed the n=30 shrinkage cliff; observed and estimated rates are both reported
+  - renamed validated purchasing demand to stated willingness-to-pay and added the 8-tier evidence taxonomy
+  - documented the 8/10k scarcity threshold as an uncalibrated planning assumption
+  - transaction validation now requires structured provenance-backed records; truthy strings and bare booleans are rejected
 
 ## In progress / follow-up
 
+- Independent review of the updated `feature/scoring-v2` pull request against `develop`; do not merge until reviewed
+- Phase 2A Branch 1 (`feature/live-market-data`) is a separate workstream
+- Phase 1 research documents added at repository root
+- Shared workflow established: `main` + `develop`, feature branches, and GitHub pull requests
+- Standalone intelligence engine (`backend/app/engine`) wrapping existing scoring, classification, and geography
+- Ten reusable research skills under `skills/`
+- Lean research orchestration with ten operational roles, persistent jobs, DAG/parallel stages, and guardrails
+- `gapscout research` CLI and FastAPI research-job endpoints
+- Zero-paid-API development mode preserved (`cost_usd = 0`, scheduler disabled)
+- PR #1 review fixes: record-level provenance, commercial synthetic exclusion, strict geography, numeric guardrails, capability transparency
+- Backend pytest after review fixes: 85 passed
+- PR #1 commercial eligibility refinement: unknown-origin and unlicensed public records excluded by default, with exclusion counts and demo opt-in flags
+- Backend pytest after commercial eligibility refinement: 89 passed
+
+## In progress / follow-up
+
+- Independent re-review of PR #1 after commercial evidence eligibility refinement
+- Parallel branches: `feature/scoring-v2`, `feature/live-market-data`
 - Founder review
-- Independent ChatGPT review of significant changes via pull requests
 - Real-world labeled validation set
+- Dashboard UI for submitting and monitoring research jobs
 
 ## Not started (planned)
 
 Billing, alerts, licensed live review APIs, acquisition analyzer, nationwide coverage, BLS wage context.
+Billing, alerts, licensed live review APIs, nationwide coverage, public deployment.

@@ -1,7 +1,9 @@
 # Founder handoff — GapScout MVP
 
 Date: 2026-12-22  
-Public deployment: **not authorized and not performed**.
+Public deployment: **not authorized and not performed**.  
+Current feature branch: `feature/scoring-v2` (Phase 2A Branch 2). Do not merge until independent review.
+Current feature branch: `feature/agent-orchestration` (targets `develop`).
 
 ## Shared GitHub workspace
 
@@ -21,6 +23,8 @@ Verified MVP Git history is preserved through commit `1c8ad97d5cdbbfec17a97267f3
 
 GapScout identifies underserved geographic markets, unmet consumer demand, competitor weaknesses, and ranked local business opportunities from authorized review datasets. The MVP question is: “What does this market need that existing businesses are failing to provide?”
 
+The product is now structured for three commercialization models: reusable AI research skills, an autonomous market research agent team, and the customer-facing SaaS platform. The existing MVP remains the SaaS surface.
+
 ## Current architecture
 
 - FastAPI backend with SQLAlchemy models, Alembic migration `001_initial`, JWT auth, tenant isolation, rate limiting, structured logging
@@ -28,6 +32,7 @@ GapScout identifies underserved geographic markets, unmet consumer demand, compe
 - Docker Compose stack: PostgreSQL + PostGIS/pgvector, Redis, backend, frontend
 - Next.js App Router frontend with Tailwind, Recharts, Leaflet/OpenStreetMap
 - Deterministic NLP behind `NLPProvider`, with OpenAI and xAI adapter stubs that do not make remote calls
+- Standalone intelligence engine, ten research skills, lean orchestration, and `gapscout research` CLI
 
 ## Technology stack
 
@@ -37,8 +42,10 @@ Next.js 15.5.9, React 19, TypeScript, Tailwind CSS, Recharts, Leaflet, react-lea
 ## Repository structure
 
 ```
-backend/          FastAPI app, tests, seed data, Alembic
+backend/          FastAPI app, tests, seed data, Alembic, engine, skills runtime, orchestration
 frontend/         Next.js UI
+skills/           ten reusable research skills
+gapscout/         installable CLI package (`gapscout` / `python -m gapscout`)
 docker/           Postgres image with PostGIS + pgvector
 scripts/          local dev and test helpers
 docs at repo root PRODUCT_REQUIREMENTS, ARCHITECTURE, ALGORITHM_SPEC, DATA_PIPELINE, VALIDATION, etc.
@@ -57,15 +64,24 @@ Status: **Fully implemented and tested** unless noted.
 6. Categorized complaints and explicit customer requests
 7. Side-by-side competitor comparison
 8. Ranked opportunities with budget/earnings/employee filters and demand queries
+    - Scoring v2 is the default engine (rate-normalized, missing metrics explicit, profitability excluded from measured opportunity)
+    - Scoring v1 is preserved for side-by-side comparison
+    - Observed rates drive measured scores; continuous shrinkage is reported separately
+    - Stated willingness-to-pay is distinct from transaction-validated purchasing evidence
+    - Verified purchases require structured provenance-backed transaction records, not truthy flags or review text
 9. Evidence traceability to source reviews
 10. Confidence, sample size, and limitations
 11. HTML / PDF / JSON / Markdown report export
 12. Save and reopen analyses
 13. Live geographic market intelligence from Census and Overture (**Real public data**), kept separate from synthetic reviews
+13. Independently executable research skills (Python, CLI, API, agent)
+14. End-to-end `gapscout research` assignment with a 12-section report
+15. Persistent research jobs with cost tracking, logs, and approval gates
 
 ## Partially implemented features
 
-- Profitability and startup-cost figures: **Simulated functionality** (industry planning ranges labeled ESTIMATE)
+- Profitability and startup-cost figures: **Simulated functionality** (industry planning ranges labeled ESTIMATE). Scoring v2 reports them separately and does not let them inflate measured demand.
+- Population-adjusted provider density: implemented in Scoring v2 when a population is supplied; otherwise explicitly unavailable. Live Census/Overture ingestion is not part of this branch.
 - Docker Compose files exist; this cloud run verified the SQLite path end-to-end. Compose was not required for the passing tests.
 - PostGIS and pgvector are provisioned in Docker; MVP queries use float lat/lng and haversine distance
 
@@ -81,6 +97,9 @@ PYTHONPATH=. python scripts/fetch_live_geo.py
 ```
 
 Cached snapshot: `backend/data/live_geo/` retrieved 2026-12-22T23:14:39+00:00. 8 markets, 80 industry-city stats, 20,256 Overture competitors, 8 city boundaries, 25 ZIP boundaries.
+**Planned functionality:** live licensed data APIs, billing, alerts, acquisition analyzer, agency white-label, nationwide coverage, drive-time isochrones, real OpenAI/xAI inference, dashboard UI for research jobs, founder-authorized scheduled monitoring.
+
+Scoring v2 and live Overture/Census geography are parallel branches. This branch wraps the current `score_slice` and catalog/haversine geography so those merges stay localized.
 
 ## Active workstreams
 
@@ -101,6 +120,7 @@ Cached snapshot: `backend/data/live_geo/` retrieved 2026-12-22T23:14:39+00:00. 8
 - Classifier false positives on negated “terrible” and on `late-night` treated as a request
 - Opportunity chart hover was low-contrast; tooltip colors were adjusted
 - Dataset default previously picked the newest tiny CSV; fixed to prefer the largest dataset
+- Scoring v1 insufficient supply scaled with raw review volume. Independent review reproduced 18 vs 72 on equal 10% request rates. Scoring v2 corrects this; v1 remains available for comparison.
 
 ## Technical debt
 
@@ -138,6 +158,11 @@ If later authorized, a small VM + managed Postgres is estimated at about **$10�
 cd backend && source .venv/bin/activate && pytest -q
 ...........................                                              [100%]
 27 passed in 24.57s
+.....................................                                    [100%]
+37 passed in 21.28s
+........................................................................ [ 84%]
+.............                                                            [100%]
+89 passed in 24.06s
 ```
 
 ### Classifier evaluation
@@ -169,6 +194,19 @@ cd frontend && npm run build
 # npx tsc --noEmit exited 0
 ```
 
+### Scoring v2 regression (4× volume fixture)
+
+Controlled fixture: 4 providers, 10% request rate, n=40 vs n=160.
+
+| Metric | v1 1× | v1 4× | v2 1× | v2 4× |
+|--------|-------|-------|-------|-------|
+| Insufficient supply | 18.0 | 72.0 | 19.7 | 19.7 |
+| Consumer demand | 14.0 | 14.0 | 14.0 | 14.0 |
+| Opportunity | 33.5 | 27.8 | 12.2 | 12.2 |
+| Confidence | 39.6 | 61.2 | 48.1 | 62.0 |
+
+v2 holds demand and supply scores constant when rates match, while confidence rises with sample size.
+
 ### API smoke (SQLite)
 
 - load-demo: 1640 records, 12 duplicates removed, synthetic=true
@@ -184,4 +222,59 @@ Handoff document commit: `56563331517705d8451935883651041ffb2123c4`
 
 Verified MVP history tip before GitHub sync: `1c8ad97d5cdbbfec17a97267f30e2d4badd20454`
 
+A later commit records the GitHub sync, Phase 1 research documents, and this handoff update.
+
+Phase 2A Scoring v2 work lives on `feature/scoring-v2` and is proposed against `develop` for independent review. Do not merge until reviewed. Run `git rev-parse HEAD` on the feature branch for the current tip.
 A later commit records the GitHub sync, Phase 1 research documents, and this handoff update. Run `git rev-parse HEAD` on `main` or `develop` for the current tip.
+
+Agent-orchestration verification on this branch:
+
+```
+# Commercial/default mode against the synthetic seed:
+gapscout research --location "San Jose, CA" --radius 15 --industry any --budget 100000 --opportunities 5 --output json
+# exit 1; error: No non-synthetic records remain after excluding synthetic demonstration data.
+
+# Demo/test mode:
+gapscout research --location "San Jose, CA" --radius 15 --industry any --budget 100000 --opportunities 5 --output pdf --allow-synthetic
+# status complete, cost_usd 0.0, sample_size 1436, data_origin synthetic_demo, PDF magic %PDF
+# 12 report sections present in JSON and Markdown
+```
+
+Frontend `npx tsc --noEmit` and `npm run build` succeeded with the existing 17 routes. No public deployment was performed.
+
+## PR #1 review fixes
+
+Independent review of commit `6c5e5de` requested changes. This branch now:
+
+- Classifies record and dataset provenance as `synthetic_demo`, `authorized_import`, `real_public`, `mixed`, or `unknown`
+- Excludes synthetic records from commercial research unless `--allow-synthetic` is set
+- Rejects unresolved locations and discloses geographic exclusions
+- Preserves explicit `max_retries=0` and validates numeric guardrail bounds
+- Documents capability transparency for all ten research roles
+
+## PR #1 commercial evidence eligibility
+
+Re-review found that `excluded_unknown_commercial` was initialized but never incremented. Commercial research now:
+
+- Keeps only `authorized_import` records and `real_public` records with explicit commercial rights
+- Excludes `synthetic_demo` and `unknown` records by default
+- Counts `excluded_synthetic_commercial`, `excluded_unknown_commercial`, and `excluded_missing_commercial_rights`
+- Allows demo opt-in with `--allow-synthetic`, `--allow-unknown`, and `--allow-unverified-public`
+- Keeps mixed-origin datasets labeled `mixed` before and after filtering, with retained vs excluded disclosure
+
+## Capability transparency matrix
+
+Zero-cost deterministic mode remains available. No role currently performs external data retrieval or LLM reasoning.
+
+| Role | Deterministic calculations | Rule-based NLP | External data retrieval | LLM reasoning | Simulated / placeholder |
+|------|----------------------------|----------------|-------------------------|---------------|-------------------------|
+| Research Director | Yes | Yes | No | No | No |
+| Consumer Intelligence Analyst | Yes | Yes | No | No | No |
+| Competitive Intelligence Analyst | Yes | Yes | No | No | No |
+| Geographic Intelligence Analyst | Yes | Yes | No | No | No |
+| Economic Analyst | Yes | No | No | No | Yes — ESTIMATE catalog ranges |
+| Opportunity Discovery Analyst | Yes | Yes | No | No | Yes — profitability estimates |
+| Skeptical Investment Analyst | Yes | Yes | No | No | Yes — screening aid, not a valuation |
+| Evidence Verification Analyst | Yes | No | No | No | No |
+| Report Generation Specialist | Yes | No | No | No | Yes — structured assembly, no LLM prose |
+| Market Monitoring Agent | Yes | Yes | No | No | Yes — baseline only; scheduling disabled |

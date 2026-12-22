@@ -33,6 +33,8 @@ def test_analyze_1000_records_and_score(client):
     assert 0 <= top["opportunity_score"] <= 100
     assert "consumer_demand" in top["components"]
     assert top["weights"]["consumer_demand"] == 0.25
+    assert results["scoring_version"] == "v2"
+    assert top["score_comparison"]["opportunity_score"]["v1"] is not None
     assert "market_saturation" in top["submetrics"]
     assert top["estimates"]["estimate_label"].startswith("ESTIMATE")
     assert results["complaints"]
