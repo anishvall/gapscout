@@ -145,4 +145,6 @@ cd frontend && npm run build
 
 MVP implementation commit: `7673eb0756556108dfda7a0d38f454a9cff76efc`
 
-The commit that adds this handoff file is recorded after commit by `git rev-parse HEAD` in the agent report. Re-run that command on the synced repository for the current tip.
+Handoff document commit: `56563331517705d8451935883651041ffb2123c4`
+
+A later commit may record this identifier. Run `git rev-parse HEAD` on the synced repository for the current tip.
