@@ -1,4 +1,6 @@
 from app.intelligence.classifier import CLASSIFIER_VERSION, classify_review
+from app.intelligence.engine import score_slice_with_versions
+from app.intelligence.scoring_v2 import score_slice_v2
 from app.intelligence.provider import (
     ClassifierProvider,
     DeterministicNLPProvider,

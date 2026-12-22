@@ -31,4 +31,6 @@ FEATURE_STATUS = {
     "acquisition_analyzer": PLANNED,
     "drive_time_isochrones": PLANNED,
     "profitability_estimates": SIMULATED,
+    "scoring_v1": "Preserved for comparison",
+    "scoring_v2": FULLY_IMPLEMENTED_AND_TESTED,
 }

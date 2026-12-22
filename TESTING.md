@@ -11,6 +11,8 @@ PYTHONPATH=. python scripts/evaluate_classifier.py
 
 Coverage includes auth, tenant isolation, CSV/JSON import, ≥1,000-record synthetic ingest, deduplication, NLP classification, opportunity scoring, evidence traceability, competitor comparison, saved analyses, report export, provider stubs, and default dataset selection.
 
+Scoring v2 regression coverage lives in `backend/tests/test_scoring_v2.py` and includes the 4× volume-invariance case, overlapping-signal deduplication, comparable calendar-period growth, missing timestamp/geo confidence penalties, unavailable metrics, interest vs purchasing-demand separation, profitability exclusion, explanations, and v1-vs-v2 comparison.
+
 ## Frontend
 
 ```bash

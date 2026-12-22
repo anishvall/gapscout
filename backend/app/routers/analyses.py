@@ -84,7 +84,13 @@ def create_analysis(body: AnalysisCreate, user: User = Depends(get_current_user)
     db.add(analysis)
     db.commit()
     db.refresh(analysis)
-    analysis = run_analysis(db, analysis)
+    analysis = run_analysis(
+        db,
+        analysis,
+        scoring_version=body.scoring_version,
+        population=body.population,
+        population_source="analysis_request" if body.population else None,
+    )
     if body.save:
         db.add(
             SavedSearch(

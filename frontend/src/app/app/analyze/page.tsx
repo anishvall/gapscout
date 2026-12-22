@@ -23,6 +23,7 @@ export default function AnalyzePage() {
     min_earnings: 150000,
     max_employees: 10,
     save: true,
+    scoring_version: "v2",
   });
 
   useEffect(() => {
@@ -92,6 +93,12 @@ export default function AnalyzePage() {
             <input type="number" className="mt-1 w-full rounded-lg border border-[var(--border)] bg-transparent px-3 py-2" value={form.max_employees} onChange={(e) => setForm({ ...form, max_employees: Number(e.target.value) })} />
           </label>
         </div>
+        <label className="block text-sm">Scoring engine
+          <select className="mt-1 w-full rounded-lg border border-[var(--border)] bg-transparent px-3 py-2" value={form.scoring_version} onChange={(e) => setForm({ ...form, scoring_version: e.target.value })}>
+            <option value="v2">Scoring v2 (default, rate-normalized)</option>
+            <option value="v1">Scoring v1 (preserved comparison engine)</option>
+          </select>
+        </label>
         <label className="flex items-center gap-2 text-sm">
           <input type="checkbox" checked={form.save} onChange={(e) => setForm({ ...form, save: e.target.checked })} />
           Save this analysis
