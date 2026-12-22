@@ -140,7 +140,15 @@ export default function AnalysisDetailPage() {
             <div>Median income<br /><strong>{r.geographic_intelligence.market?.median_household_income != null ? `$${Number(r.geographic_intelligence.market.median_household_income).toLocaleString()}` : "Unavailable"}</strong></div>
             <div>Density / sq mi<br /><strong>{r.geographic_intelligence.market?.population_density_per_sq_mi ?? "Unavailable"}</strong></div>
             <div>Businesses / 10k<br /><strong>{r.geographic_intelligence.market?.businesses_per_10k_residents ?? "Unavailable"}</strong></div>
+            <div>Broad mapped providers<br /><strong>{r.geographic_intelligence.market?.broad_mapped_provider_count ?? "Unavailable"}</strong></div>
+            <div>Direct competitors<br /><strong>{r.geographic_intelligence.market?.direct_competitor_count ?? "Unavailable"}</strong></div>
           </div>
+          <p className="mt-2 text-xs text-[var(--muted)]">
+            Scope {r.geographic_intelligence.geographic_scope?.scope_type}
+            {r.geographic_intelligence.geographic_scope?.radius_miles ? ` · ${r.geographic_intelligence.geographic_scope.radius_miles} miles` : ""}
+            {" · "}{r.geographic_intelligence.population_methodology?.methodology}
+            {r.geographic_intelligence.population_methodology?.uncertainty_note ? ` · ${r.geographic_intelligence.population_methodology.uncertainty_note}` : ""}
+          </p>
           <p className="mt-2 text-xs text-[var(--muted)]">{r.geographic_intelligence.scoring_note}</p>
         </div>
       ) : null}

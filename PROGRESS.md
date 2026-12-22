@@ -31,6 +31,7 @@ Central private repository: `https://github.com/anishvall/gapscout`
 - Shared workflow established: `main` + `develop`, feature branches, and GitHub pull requests for significant changes requiring independent review by ChatGPT
 - Live geographic snapshot from Census ACS/CBP/ZBP/TIGER and Overture Places, cached for offline/CI use
 - Real public vs synthetic review separation in schema, API, UI badges, and report exports
+- Competitor relevance classification, geographic scope metadata, and data-quality tracking on `feature/live-market-data`
 
 ## In progress / follow-up
 

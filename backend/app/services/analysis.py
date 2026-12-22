@@ -352,7 +352,12 @@ def run_analysis(db: Session, analysis: Analysis) -> Analysis:
 def _geographic_block(analysis: Analysis) -> dict[str, Any]:
     from app.services.geo_intel import market_intelligence_for_analysis
 
-    block = market_intelligence_for_analysis(analysis.city, analysis.zip_code, analysis.industry)
+    block = market_intelligence_for_analysis(
+        analysis.city,
+        analysis.zip_code,
+        analysis.industry,
+        radius_miles=analysis.radius_miles,
+    )
     block["attached_without_blending_reviews"] = True
     return block
 

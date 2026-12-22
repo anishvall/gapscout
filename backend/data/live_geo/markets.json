@@ -51,7 +51,49 @@
       "95128",
       "95129",
       "95136"
-    ]
+    ],
+    "broad_mapped_provider_count": 12109,
+    "direct_competitor_count": 6932,
+    "relationship_breakdown": {
+      "direct_competitor": 6932,
+      "close_substitute": 4455,
+      "indirect_competitor": 694,
+      "adjacent_industry": 22,
+      "unclassified": 6
+    },
+    "data_quality": {
+      "record_count": 12109,
+      "duplicate_candidate_count": 90,
+      "unknown_operating_status_count": 3399,
+      "missing_coordinates_count": 0,
+      "classification_confidence_distribution": {
+        "high": 7204,
+        "medium": 4899,
+        "low": 6,
+        "unknown": 0
+      },
+      "relationship_distribution": {
+        "close_substitute": 4455,
+        "direct_competitor": 6932,
+        "indirect_competitor": 694,
+        "adjacent_industry": 22,
+        "unclassified": 6
+      },
+      "duplicate_rule": "normalized_name_and_proximity_0.05_miles"
+    },
+    "geographic_scope": {
+      "scope_type": "city",
+      "origin": {
+        "lat": 37.296011,
+        "lng": -121.814552
+      },
+      "origin_source": "gazetteer_or_tiger_centroid",
+      "radius_miles": null,
+      "boundary_id": "0668000",
+      "denominator_scope": "city",
+      "exact": true,
+      "estimation": null
+    }
   },
   {
     "city": "Campbell",
@@ -98,7 +140,47 @@
     "zbp_catalog_zips": [
       "95008",
       "95009"
-    ]
+    ],
+    "broad_mapped_provider_count": 1260,
+    "direct_competitor_count": 679,
+    "relationship_breakdown": {
+      "direct_competitor": 679,
+      "close_substitute": 514,
+      "indirect_competitor": 67,
+      "adjacent_industry": 0,
+      "unclassified": 0
+    },
+    "data_quality": {
+      "record_count": 1260,
+      "duplicate_candidate_count": 2,
+      "unknown_operating_status_count": 276,
+      "missing_coordinates_count": 0,
+      "classification_confidence_distribution": {
+        "high": 694,
+        "medium": 566,
+        "low": 0,
+        "unknown": 0
+      },
+      "relationship_distribution": {
+        "close_substitute": 514,
+        "direct_competitor": 679,
+        "indirect_competitor": 67
+      },
+      "duplicate_rule": "normalized_name_and_proximity_0.05_miles"
+    },
+    "geographic_scope": {
+      "scope_type": "city",
+      "origin": {
+        "lat": 37.280244,
+        "lng": -121.953296
+      },
+      "origin_source": "gazetteer_or_tiger_centroid",
+      "radius_miles": null,
+      "boundary_id": "0610345",
+      "denominator_scope": "city",
+      "exact": true,
+      "estimation": null
+    }
   },
   {
     "city": "Los Gatos",
@@ -146,7 +228,47 @@
       "95030",
       "95031",
       "95032"
-    ]
+    ],
+    "broad_mapped_provider_count": 855,
+    "direct_competitor_count": 473,
+    "relationship_breakdown": {
+      "direct_competitor": 473,
+      "close_substitute": 302,
+      "indirect_competitor": 80,
+      "adjacent_industry": 0,
+      "unclassified": 0
+    },
+    "data_quality": {
+      "record_count": 855,
+      "duplicate_candidate_count": 8,
+      "unknown_operating_status_count": 217,
+      "missing_coordinates_count": 0,
+      "classification_confidence_distribution": {
+        "high": 492,
+        "medium": 363,
+        "low": 0,
+        "unknown": 0
+      },
+      "relationship_distribution": {
+        "direct_competitor": 473,
+        "indirect_competitor": 80,
+        "close_substitute": 302
+      },
+      "duplicate_rule": "normalized_name_and_proximity_0.05_miles"
+    },
+    "geographic_scope": {
+      "scope_type": "city",
+      "origin": {
+        "lat": 37.229944,
+        "lng": -121.956874
+      },
+      "origin_source": "gazetteer_or_tiger_centroid",
+      "radius_miles": null,
+      "boundary_id": "0644112",
+      "denominator_scope": "city",
+      "exact": true,
+      "estimation": null
+    }
   },
   {
     "city": "Cupertino",
@@ -193,7 +315,49 @@
     "zbp_catalog_zips": [
       "95014",
       "95015"
-    ]
+    ],
+    "broad_mapped_provider_count": 754,
+    "direct_competitor_count": 498,
+    "relationship_breakdown": {
+      "direct_competitor": 498,
+      "close_substitute": 230,
+      "indirect_competitor": 24,
+      "adjacent_industry": 1,
+      "unclassified": 1
+    },
+    "data_quality": {
+      "record_count": 754,
+      "duplicate_candidate_count": 6,
+      "unknown_operating_status_count": 261,
+      "missing_coordinates_count": 0,
+      "classification_confidence_distribution": {
+        "high": 516,
+        "medium": 237,
+        "low": 1,
+        "unknown": 0
+      },
+      "relationship_distribution": {
+        "direct_competitor": 498,
+        "close_substitute": 230,
+        "indirect_competitor": 24,
+        "adjacent_industry": 1,
+        "unclassified": 1
+      },
+      "duplicate_rule": "normalized_name_and_proximity_0.05_miles"
+    },
+    "geographic_scope": {
+      "scope_type": "city",
+      "origin": {
+        "lat": 37.3194,
+        "lng": -122.044957
+      },
+      "origin_source": "gazetteer_or_tiger_centroid",
+      "radius_miles": null,
+      "boundary_id": "0617610",
+      "denominator_scope": "city",
+      "exact": true,
+      "estimation": null
+    }
   },
   {
     "city": "Santa Clara",
@@ -241,7 +405,49 @@
       "95050",
       "95051",
       "95054"
-    ]
+    ],
+    "broad_mapped_provider_count": 2272,
+    "direct_competitor_count": 1357,
+    "relationship_breakdown": {
+      "direct_competitor": 1357,
+      "close_substitute": 801,
+      "indirect_competitor": 111,
+      "adjacent_industry": 2,
+      "unclassified": 1
+    },
+    "data_quality": {
+      "record_count": 2272,
+      "duplicate_candidate_count": 14,
+      "unknown_operating_status_count": 619,
+      "missing_coordinates_count": 0,
+      "classification_confidence_distribution": {
+        "high": 1407,
+        "medium": 864,
+        "low": 1,
+        "unknown": 0
+      },
+      "relationship_distribution": {
+        "direct_competitor": 1357,
+        "indirect_competitor": 111,
+        "close_substitute": 801,
+        "unclassified": 1,
+        "adjacent_industry": 2
+      },
+      "duplicate_rule": "normalized_name_and_proximity_0.05_miles"
+    },
+    "geographic_scope": {
+      "scope_type": "city",
+      "origin": {
+        "lat": 37.364621,
+        "lng": -121.967973
+      },
+      "origin_source": "gazetteer_or_tiger_centroid",
+      "radius_miles": null,
+      "boundary_id": "0669084",
+      "denominator_scope": "city",
+      "exact": true,
+      "estimation": null
+    }
   },
   {
     "city": "Saratoga",
@@ -288,7 +494,47 @@
     "zbp_catalog_zips": [
       "95070",
       "95071"
-    ]
+    ],
+    "broad_mapped_provider_count": 237,
+    "direct_competitor_count": 147,
+    "relationship_breakdown": {
+      "direct_competitor": 147,
+      "close_substitute": 86,
+      "indirect_competitor": 4,
+      "adjacent_industry": 0,
+      "unclassified": 0
+    },
+    "data_quality": {
+      "record_count": 237,
+      "duplicate_candidate_count": 0,
+      "unknown_operating_status_count": 53,
+      "missing_coordinates_count": 0,
+      "classification_confidence_distribution": {
+        "high": 152,
+        "medium": 85,
+        "low": 0,
+        "unknown": 0
+      },
+      "relationship_distribution": {
+        "direct_competitor": 147,
+        "close_substitute": 86,
+        "indirect_competitor": 4
+      },
+      "duplicate_rule": "normalized_name_and_proximity_0.05_miles"
+    },
+    "geographic_scope": {
+      "scope_type": "city",
+      "origin": {
+        "lat": 37.268326,
+        "lng": -122.02622
+      },
+      "origin_source": "gazetteer_or_tiger_centroid",
+      "radius_miles": null,
+      "boundary_id": "0670280",
+      "denominator_scope": "city",
+      "exact": true,
+      "estimation": null
+    }
   },
   {
     "city": "Sunnyvale",
@@ -337,7 +583,49 @@
       "94086",
       "94087",
       "94089"
-    ]
+    ],
+    "broad_mapped_provider_count": 1710,
+    "direct_competitor_count": 1086,
+    "relationship_breakdown": {
+      "direct_competitor": 1086,
+      "close_substitute": 492,
+      "indirect_competitor": 126,
+      "adjacent_industry": 4,
+      "unclassified": 2
+    },
+    "data_quality": {
+      "record_count": 1710,
+      "duplicate_candidate_count": 20,
+      "unknown_operating_status_count": 503,
+      "missing_coordinates_count": 0,
+      "classification_confidence_distribution": {
+        "high": 1115,
+        "medium": 593,
+        "low": 2,
+        "unknown": 0
+      },
+      "relationship_distribution": {
+        "close_substitute": 492,
+        "direct_competitor": 1086,
+        "indirect_competitor": 126,
+        "unclassified": 2,
+        "adjacent_industry": 4
+      },
+      "duplicate_rule": "normalized_name_and_proximity_0.05_miles"
+    },
+    "geographic_scope": {
+      "scope_type": "city",
+      "origin": {
+        "lat": 37.385797,
+        "lng": -122.026316
+      },
+      "origin_source": "gazetteer_or_tiger_centroid",
+      "radius_miles": null,
+      "boundary_id": "0677000",
+      "denominator_scope": "city",
+      "exact": true,
+      "estimation": null
+    }
   },
   {
     "city": "Santa Cruz",
@@ -386,6 +674,48 @@
       "95062",
       "95064",
       "95065"
-    ]
+    ],
+    "broad_mapped_provider_count": 1059,
+    "direct_competitor_count": 584,
+    "relationship_breakdown": {
+      "direct_competitor": 584,
+      "close_substitute": 400,
+      "indirect_competitor": 73,
+      "adjacent_industry": 1,
+      "unclassified": 1
+    },
+    "data_quality": {
+      "record_count": 1059,
+      "duplicate_candidate_count": 6,
+      "unknown_operating_status_count": 273,
+      "missing_coordinates_count": 0,
+      "classification_confidence_distribution": {
+        "high": 610,
+        "medium": 448,
+        "low": 1,
+        "unknown": 0
+      },
+      "relationship_distribution": {
+        "direct_competitor": 584,
+        "close_substitute": 400,
+        "indirect_competitor": 73,
+        "adjacent_industry": 1,
+        "unclassified": 1
+      },
+      "duplicate_rule": "normalized_name_and_proximity_0.05_miles"
+    },
+    "geographic_scope": {
+      "scope_type": "city",
+      "origin": {
+        "lat": 36.974385,
+        "lng": -122.035268
+      },
+      "origin_source": "gazetteer_or_tiger_centroid",
+      "radius_miles": null,
+      "boundary_id": "0669112",
+      "denominator_scope": "city",
+      "exact": true,
+      "estimation": null
+    }
   }
 ]

@@ -81,6 +81,12 @@ Each cached record carries `data_origin: "real_public"`, source, vintage, licens
 
 City assignment for Overture places uses TIGER place polygons. Industry mapping uses Overture `taxonomy` / `basic_category` and Census NAICS codes. NAICS 722515 cannot split coffee shops from ice cream/snack bars; Overture categories can.
 
+Each mapped place keeps its original Overture `basic_category` and `taxonomy_primary` as `source_*` fields. A second classification step assigns `direct_competitor`, `close_substitute`, `indirect_competitor`, `adjacent_industry`, or `unclassified`, plus a confidence level and rule name. Car washes are not direct mobile-detailing providers unless mobile detailing evidence is present. Bakeries are not direct ice-cream competitors unless frozen-dessert evidence is present.
+
+Geographic queries support city, ZIP/ZCTA, radius, and lat/lng scopes. Every geographic result includes `geographic_scope` metadata. Radius population is estimated from catalog ZCTA centroids or marked unavailable. Citywide ACS population is never silently reused for a ZIP or radius query.
+
+Data-quality fields include duplicate-candidate counts, unknown operating status, missing coordinates, classification-confidence distribution, source release, and retrieval date.
+
 ## Geographic matching
 
 Catalog cities: San Jose, Campbell, Los Gatos, Cupertino, Santa Clara, Saratoga, Sunnyvale, Santa Cruz.

@@ -62,6 +62,7 @@ Status: **Fully implemented and tested** unless noted.
 11. HTML / PDF / JSON / Markdown report export
 12. Save and reopen analyses
 13. Live geographic market intelligence from Census and Overture (**Real public data**), kept separate from synthetic reviews
+14. Competitor relevance classes, scoped city/ZIP/radius/lat-lng geography, and data-quality metrics on PR #3
 
 ## Partially implemented features
 
@@ -136,8 +137,8 @@ If later authorized, a small VM + managed Postgres is estimated at about **$10â€
 
 ```
 cd backend && source .venv/bin/activate && pytest -q
-...........................                                              [100%]
-27 passed in 24.57s
+................................                                         [100%]
+32 passed in 46.47s
 ```
 
 ### Classifier evaluation

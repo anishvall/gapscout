@@ -12,7 +12,48 @@
     ],
     "naics_note": "NAICS 722515 also includes coffee and snack bars; CBP/ZBP cannot split dessert from coffee.",
     "businesses_per_10k_residents": 5.009,
-    "business_density_per_sq_mi": 2.787
+    "business_density_per_sq_mi": 2.787,
+    "broad_mapped_provider_count": 496,
+    "direct_competitor_count": 132,
+    "relationship_breakdown": {
+      "direct_competitor": 132,
+      "close_substitute": 361,
+      "indirect_competitor": 3,
+      "adjacent_industry": 0,
+      "unclassified": 0
+    },
+    "direct_businesses_per_10k_residents": 1.333,
+    "data_quality": {
+      "record_count": 496,
+      "duplicate_candidate_count": 5,
+      "unknown_operating_status_count": 165,
+      "missing_coordinates_count": 0,
+      "classification_confidence_distribution": {
+        "high": 404,
+        "medium": 92,
+        "low": 0,
+        "unknown": 0
+      },
+      "relationship_distribution": {
+        "close_substitute": 361,
+        "direct_competitor": 132,
+        "indirect_competitor": 3
+      },
+      "duplicate_rule": "normalized_name_and_proximity_0.05_miles"
+    },
+    "geographic_scope": {
+      "scope_type": "city",
+      "origin": {
+        "lat": 37.296011,
+        "lng": -121.814552
+      },
+      "origin_source": "gazetteer_or_tiger_centroid",
+      "radius_miles": null,
+      "boundary_id": "0668000",
+      "denominator_scope": "city",
+      "exact": true,
+      "estimation": null
+    }
   },
   {
     "city": "San Jose",
@@ -27,7 +68,47 @@
     ],
     "naics_note": "NAICS 722515 also includes ice cream and snack bars; CBP/ZBP cannot split coffee from dessert.",
     "businesses_per_10k_residents": 4.363,
-    "business_density_per_sq_mi": 2.428
+    "business_density_per_sq_mi": 2.428,
+    "broad_mapped_provider_count": 432,
+    "direct_competitor_count": 285,
+    "relationship_breakdown": {
+      "direct_competitor": 285,
+      "close_substitute": 147,
+      "indirect_competitor": 0,
+      "adjacent_industry": 0,
+      "unclassified": 0
+    },
+    "direct_businesses_per_10k_residents": 2.878,
+    "data_quality": {
+      "record_count": 432,
+      "duplicate_candidate_count": 10,
+      "unknown_operating_status_count": 159,
+      "missing_coordinates_count": 0,
+      "classification_confidence_distribution": {
+        "high": 285,
+        "medium": 147,
+        "low": 0,
+        "unknown": 0
+      },
+      "relationship_distribution": {
+        "direct_competitor": 285,
+        "close_substitute": 147
+      },
+      "duplicate_rule": "normalized_name_and_proximity_0.05_miles"
+    },
+    "geographic_scope": {
+      "scope_type": "city",
+      "origin": {
+        "lat": 37.296011,
+        "lng": -121.814552
+      },
+      "origin_source": "gazetteer_or_tiger_centroid",
+      "radius_miles": null,
+      "boundary_id": "0668000",
+      "denominator_scope": "city",
+      "exact": true,
+      "estimation": null
+    }
   },
   {
     "city": "San Jose",
@@ -49,7 +130,48 @@
     ],
     "naics_note": null,
     "businesses_per_10k_residents": 9.322,
-    "business_density_per_sq_mi": 5.187
+    "business_density_per_sq_mi": 5.187,
+    "broad_mapped_provider_count": 923,
+    "direct_competitor_count": 655,
+    "relationship_breakdown": {
+      "direct_competitor": 655,
+      "close_substitute": 265,
+      "indirect_competitor": 3,
+      "adjacent_industry": 0,
+      "unclassified": 0
+    },
+    "direct_businesses_per_10k_residents": 6.615,
+    "data_quality": {
+      "record_count": 923,
+      "duplicate_candidate_count": 13,
+      "unknown_operating_status_count": 265,
+      "missing_coordinates_count": 0,
+      "classification_confidence_distribution": {
+        "high": 655,
+        "medium": 268,
+        "low": 0,
+        "unknown": 0
+      },
+      "relationship_distribution": {
+        "close_substitute": 265,
+        "direct_competitor": 655,
+        "indirect_competitor": 3
+      },
+      "duplicate_rule": "normalized_name_and_proximity_0.05_miles"
+    },
+    "geographic_scope": {
+      "scope_type": "city",
+      "origin": {
+        "lat": 37.296011,
+        "lng": -121.814552
+      },
+      "origin_source": "gazetteer_or_tiger_centroid",
+      "radius_miles": null,
+      "boundary_id": "0668000",
+      "denominator_scope": "city",
+      "exact": true,
+      "estimation": null
+    }
   },
   {
     "city": "San Jose",
@@ -64,7 +186,48 @@
     ],
     "naics_note": "NAICS 811192 is car washes; mobile detailing is not separately tabulated.",
     "businesses_per_10k_residents": 1.02,
-    "business_density_per_sq_mi": 0.568
+    "business_density_per_sq_mi": 0.568,
+    "broad_mapped_provider_count": 101,
+    "direct_competitor_count": 8,
+    "relationship_breakdown": {
+      "direct_competitor": 8,
+      "close_substitute": 55,
+      "indirect_competitor": 38,
+      "adjacent_industry": 0,
+      "unclassified": 0
+    },
+    "direct_businesses_per_10k_residents": 0.081,
+    "data_quality": {
+      "record_count": 101,
+      "duplicate_candidate_count": 0,
+      "unknown_operating_status_count": 27,
+      "missing_coordinates_count": 0,
+      "classification_confidence_distribution": {
+        "high": 8,
+        "medium": 93,
+        "low": 0,
+        "unknown": 0
+      },
+      "relationship_distribution": {
+        "close_substitute": 55,
+        "indirect_competitor": 38,
+        "direct_competitor": 8
+      },
+      "duplicate_rule": "normalized_name_and_proximity_0.05_miles"
+    },
+    "geographic_scope": {
+      "scope_type": "city",
+      "origin": {
+        "lat": 37.296011,
+        "lng": -121.814552
+      },
+      "origin_source": "gazetteer_or_tiger_centroid",
+      "radius_miles": null,
+      "boundary_id": "0668000",
+      "denominator_scope": "city",
+      "exact": true,
+      "estimation": null
+    }
   },
   {
     "city": "San Jose",
@@ -79,7 +242,48 @@
     ],
     "naics_note": null,
     "businesses_per_10k_residents": 3.828,
-    "business_density_per_sq_mi": 2.13
+    "business_density_per_sq_mi": 2.13,
+    "broad_mapped_provider_count": 379,
+    "direct_competitor_count": 293,
+    "relationship_breakdown": {
+      "direct_competitor": 293,
+      "close_substitute": 83,
+      "indirect_competitor": 0,
+      "adjacent_industry": 3,
+      "unclassified": 0
+    },
+    "direct_businesses_per_10k_residents": 2.959,
+    "data_quality": {
+      "record_count": 379,
+      "duplicate_candidate_count": 6,
+      "unknown_operating_status_count": 105,
+      "missing_coordinates_count": 0,
+      "classification_confidence_distribution": {
+        "high": 293,
+        "medium": 86,
+        "low": 0,
+        "unknown": 0
+      },
+      "relationship_distribution": {
+        "direct_competitor": 293,
+        "close_substitute": 83,
+        "adjacent_industry": 3
+      },
+      "duplicate_rule": "normalized_name_and_proximity_0.05_miles"
+    },
+    "geographic_scope": {
+      "scope_type": "city",
+      "origin": {
+        "lat": 37.296011,
+        "lng": -121.814552
+      },
+      "origin_source": "gazetteer_or_tiger_centroid",
+      "radius_miles": null,
+      "boundary_id": "0668000",
+      "denominator_scope": "city",
+      "exact": true,
+      "estimation": null
+    }
   },
   {
     "city": "San Jose",
@@ -98,7 +302,47 @@
     ],
     "naics_note": "NAICS specialty-trade contractors; excludes some handyman sole proprietors without paid employees.",
     "businesses_per_10k_residents": 28.289,
-    "business_density_per_sq_mi": 15.741
+    "business_density_per_sq_mi": 15.741,
+    "broad_mapped_provider_count": 2801,
+    "direct_competitor_count": 445,
+    "relationship_breakdown": {
+      "direct_competitor": 445,
+      "close_substitute": 2356,
+      "indirect_competitor": 0,
+      "adjacent_industry": 0,
+      "unclassified": 0
+    },
+    "direct_businesses_per_10k_residents": 4.494,
+    "data_quality": {
+      "record_count": 2801,
+      "duplicate_candidate_count": 7,
+      "unknown_operating_status_count": 534,
+      "missing_coordinates_count": 0,
+      "classification_confidence_distribution": {
+        "high": 445,
+        "medium": 2356,
+        "low": 0,
+        "unknown": 0
+      },
+      "relationship_distribution": {
+        "close_substitute": 2356,
+        "direct_competitor": 445
+      },
+      "duplicate_rule": "normalized_name_and_proximity_0.05_miles"
+    },
+    "geographic_scope": {
+      "scope_type": "city",
+      "origin": {
+        "lat": 37.296011,
+        "lng": -121.814552
+      },
+      "origin_source": "gazetteer_or_tiger_centroid",
+      "radius_miles": null,
+      "boundary_id": "0668000",
+      "denominator_scope": "city",
+      "exact": true,
+      "estimation": null
+    }
   },
   {
     "city": "San Jose",
@@ -113,7 +357,46 @@
     ],
     "naics_note": "NAICS 812910 includes pet care services beyond grooming.",
     "businesses_per_10k_residents": 0.394,
-    "business_density_per_sq_mi": 0.219
+    "business_density_per_sq_mi": 0.219,
+    "broad_mapped_provider_count": 39,
+    "direct_competitor_count": 39,
+    "relationship_breakdown": {
+      "direct_competitor": 39,
+      "close_substitute": 0,
+      "indirect_competitor": 0,
+      "adjacent_industry": 0,
+      "unclassified": 0
+    },
+    "direct_businesses_per_10k_residents": 0.394,
+    "data_quality": {
+      "record_count": 39,
+      "duplicate_candidate_count": 0,
+      "unknown_operating_status_count": 10,
+      "missing_coordinates_count": 0,
+      "classification_confidence_distribution": {
+        "high": 39,
+        "medium": 0,
+        "low": 0,
+        "unknown": 0
+      },
+      "relationship_distribution": {
+        "direct_competitor": 39
+      },
+      "duplicate_rule": "normalized_name_and_proximity_0.05_miles"
+    },
+    "geographic_scope": {
+      "scope_type": "city",
+      "origin": {
+        "lat": 37.296011,
+        "lng": -121.814552
+      },
+      "origin_source": "gazetteer_or_tiger_centroid",
+      "radius_miles": null,
+      "boundary_id": "0668000",
+      "denominator_scope": "city",
+      "exact": true,
+      "estimation": null
+    }
   },
   {
     "city": "San Jose",
@@ -130,7 +413,49 @@
     ],
     "naics_note": null,
     "businesses_per_10k_residents": 43.246,
-    "business_density_per_sq_mi": 24.064
+    "business_density_per_sq_mi": 24.064,
+    "broad_mapped_provider_count": 4282,
+    "direct_competitor_count": 3613,
+    "relationship_breakdown": {
+      "direct_competitor": 3613,
+      "close_substitute": 560,
+      "indirect_competitor": 103,
+      "adjacent_industry": 0,
+      "unclassified": 6
+    },
+    "direct_businesses_per_10k_residents": 36.49,
+    "data_quality": {
+      "record_count": 4282,
+      "duplicate_candidate_count": 35,
+      "unknown_operating_status_count": 1474,
+      "missing_coordinates_count": 0,
+      "classification_confidence_distribution": {
+        "high": 3613,
+        "medium": 663,
+        "low": 6,
+        "unknown": 0
+      },
+      "relationship_distribution": {
+        "direct_competitor": 3613,
+        "close_substitute": 560,
+        "indirect_competitor": 103,
+        "unclassified": 6
+      },
+      "duplicate_rule": "normalized_name_and_proximity_0.05_miles"
+    },
+    "geographic_scope": {
+      "scope_type": "city",
+      "origin": {
+        "lat": 37.296011,
+        "lng": -121.814552
+      },
+      "origin_source": "gazetteer_or_tiger_centroid",
+      "radius_miles": null,
+      "boundary_id": "0668000",
+      "denominator_scope": "city",
+      "exact": true,
+      "estimation": null
+    }
   },
   {
     "city": "San Jose",
@@ -148,7 +473,48 @@
     ],
     "naics_note": null,
     "businesses_per_10k_residents": 24.593,
-    "business_density_per_sq_mi": 13.684
+    "business_density_per_sq_mi": 13.684,
+    "broad_mapped_provider_count": 2435,
+    "direct_competitor_count": 1402,
+    "relationship_breakdown": {
+      "direct_competitor": 1402,
+      "close_substitute": 526,
+      "indirect_competitor": 507,
+      "adjacent_industry": 0,
+      "unclassified": 0
+    },
+    "direct_businesses_per_10k_residents": 14.16,
+    "data_quality": {
+      "record_count": 2435,
+      "duplicate_candidate_count": 14,
+      "unknown_operating_status_count": 610,
+      "missing_coordinates_count": 0,
+      "classification_confidence_distribution": {
+        "high": 1402,
+        "medium": 1033,
+        "low": 0,
+        "unknown": 0
+      },
+      "relationship_distribution": {
+        "direct_competitor": 1402,
+        "indirect_competitor": 507,
+        "close_substitute": 526
+      },
+      "duplicate_rule": "normalized_name_and_proximity_0.05_miles"
+    },
+    "geographic_scope": {
+      "scope_type": "city",
+      "origin": {
+        "lat": 37.296011,
+        "lng": -121.814552
+      },
+      "origin_source": "gazetteer_or_tiger_centroid",
+      "radius_miles": null,
+      "boundary_id": "0668000",
+      "denominator_scope": "city",
+      "exact": true,
+      "estimation": null
+    }
   },
   {
     "city": "San Jose",
@@ -163,7 +529,49 @@
     ],
     "naics_note": "NAICS 561720 is janitorial services and is broader than residential cleaning.",
     "businesses_per_10k_residents": 2.232,
-    "business_density_per_sq_mi": 1.242
+    "business_density_per_sq_mi": 1.242,
+    "broad_mapped_provider_count": 221,
+    "direct_competitor_count": 60,
+    "relationship_breakdown": {
+      "direct_competitor": 60,
+      "close_substitute": 102,
+      "indirect_competitor": 40,
+      "adjacent_industry": 19,
+      "unclassified": 0
+    },
+    "direct_businesses_per_10k_residents": 0.606,
+    "data_quality": {
+      "record_count": 221,
+      "duplicate_candidate_count": 0,
+      "unknown_operating_status_count": 50,
+      "missing_coordinates_count": 0,
+      "classification_confidence_distribution": {
+        "high": 60,
+        "medium": 161,
+        "low": 0,
+        "unknown": 0
+      },
+      "relationship_distribution": {
+        "close_substitute": 102,
+        "adjacent_industry": 19,
+        "indirect_competitor": 40,
+        "direct_competitor": 60
+      },
+      "duplicate_rule": "normalized_name_and_proximity_0.05_miles"
+    },
+    "geographic_scope": {
+      "scope_type": "city",
+      "origin": {
+        "lat": 37.296011,
+        "lng": -121.814552
+      },
+      "origin_source": "gazetteer_or_tiger_centroid",
+      "radius_miles": null,
+      "boundary_id": "0668000",
+      "denominator_scope": "city",
+      "exact": true,
+      "estimation": null
+    }
   },
   {
     "city": "Campbell",
@@ -178,7 +586,47 @@
     ],
     "naics_note": "NAICS 722515 also includes coffee and snack bars; CBP/ZBP cannot split dessert from coffee.",
     "businesses_per_10k_residents": 7.246,
-    "business_density_per_sq_mi": 5.098
+    "business_density_per_sq_mi": 5.098,
+    "broad_mapped_provider_count": 31,
+    "direct_competitor_count": 12,
+    "relationship_breakdown": {
+      "direct_competitor": 12,
+      "close_substitute": 19,
+      "indirect_competitor": 0,
+      "adjacent_industry": 0,
+      "unclassified": 0
+    },
+    "direct_businesses_per_10k_residents": 2.805,
+    "data_quality": {
+      "record_count": 31,
+      "duplicate_candidate_count": 0,
+      "unknown_operating_status_count": 12,
+      "missing_coordinates_count": 0,
+      "classification_confidence_distribution": {
+        "high": 27,
+        "medium": 4,
+        "low": 0,
+        "unknown": 0
+      },
+      "relationship_distribution": {
+        "close_substitute": 19,
+        "direct_competitor": 12
+      },
+      "duplicate_rule": "normalized_name_and_proximity_0.05_miles"
+    },
+    "geographic_scope": {
+      "scope_type": "city",
+      "origin": {
+        "lat": 37.280244,
+        "lng": -121.953296
+      },
+      "origin_source": "gazetteer_or_tiger_centroid",
+      "radius_miles": null,
+      "boundary_id": "0610345",
+      "denominator_scope": "city",
+      "exact": true,
+      "estimation": null
+    }
   },
   {
     "city": "Campbell",
@@ -193,7 +641,47 @@
     ],
     "naics_note": "NAICS 722515 also includes ice cream and snack bars; CBP/ZBP cannot split coffee from dessert.",
     "businesses_per_10k_residents": 8.882,
-    "business_density_per_sq_mi": 6.249
+    "business_density_per_sq_mi": 6.249,
+    "broad_mapped_provider_count": 38,
+    "direct_competitor_count": 34,
+    "relationship_breakdown": {
+      "direct_competitor": 34,
+      "close_substitute": 4,
+      "indirect_competitor": 0,
+      "adjacent_industry": 0,
+      "unclassified": 0
+    },
+    "direct_businesses_per_10k_residents": 7.947,
+    "data_quality": {
+      "record_count": 38,
+      "duplicate_candidate_count": 0,
+      "unknown_operating_status_count": 11,
+      "missing_coordinates_count": 0,
+      "classification_confidence_distribution": {
+        "high": 34,
+        "medium": 4,
+        "low": 0,
+        "unknown": 0
+      },
+      "relationship_distribution": {
+        "direct_competitor": 34,
+        "close_substitute": 4
+      },
+      "duplicate_rule": "normalized_name_and_proximity_0.05_miles"
+    },
+    "geographic_scope": {
+      "scope_type": "city",
+      "origin": {
+        "lat": 37.280244,
+        "lng": -121.953296
+      },
+      "origin_source": "gazetteer_or_tiger_centroid",
+      "radius_miles": null,
+      "boundary_id": "0610345",
+      "denominator_scope": "city",
+      "exact": true,
+      "estimation": null
+    }
   },
   {
     "city": "Campbell",
@@ -215,7 +703,47 @@
     ],
     "naics_note": null,
     "businesses_per_10k_residents": 32.959,
-    "business_density_per_sq_mi": 23.187
+    "business_density_per_sq_mi": 23.187,
+    "broad_mapped_provider_count": 141,
+    "direct_competitor_count": 110,
+    "relationship_breakdown": {
+      "direct_competitor": 110,
+      "close_substitute": 31,
+      "indirect_competitor": 0,
+      "adjacent_industry": 0,
+      "unclassified": 0
+    },
+    "direct_businesses_per_10k_residents": 25.712,
+    "data_quality": {
+      "record_count": 141,
+      "duplicate_candidate_count": 0,
+      "unknown_operating_status_count": 31,
+      "missing_coordinates_count": 0,
+      "classification_confidence_distribution": {
+        "high": 110,
+        "medium": 31,
+        "low": 0,
+        "unknown": 0
+      },
+      "relationship_distribution": {
+        "direct_competitor": 110,
+        "close_substitute": 31
+      },
+      "duplicate_rule": "normalized_name_and_proximity_0.05_miles"
+    },
+    "geographic_scope": {
+      "scope_type": "city",
+      "origin": {
+        "lat": 37.280244,
+        "lng": -121.953296
+      },
+      "origin_source": "gazetteer_or_tiger_centroid",
+      "radius_miles": null,
+      "boundary_id": "0610345",
+      "denominator_scope": "city",
+      "exact": true,
+      "estimation": null
+    }
   },
   {
     "city": "Campbell",
@@ -230,7 +758,47 @@
     ],
     "naics_note": "NAICS 811192 is car washes; mobile detailing is not separately tabulated.",
     "businesses_per_10k_residents": 1.636,
-    "business_density_per_sq_mi": 1.151
+    "business_density_per_sq_mi": 1.151,
+    "broad_mapped_provider_count": 7,
+    "direct_competitor_count": 0,
+    "relationship_breakdown": {
+      "direct_competitor": 0,
+      "close_substitute": 4,
+      "indirect_competitor": 3,
+      "adjacent_industry": 0,
+      "unclassified": 0
+    },
+    "direct_businesses_per_10k_residents": 0.0,
+    "data_quality": {
+      "record_count": 7,
+      "duplicate_candidate_count": 0,
+      "unknown_operating_status_count": 1,
+      "missing_coordinates_count": 0,
+      "classification_confidence_distribution": {
+        "high": 0,
+        "medium": 7,
+        "low": 0,
+        "unknown": 0
+      },
+      "relationship_distribution": {
+        "close_substitute": 4,
+        "indirect_competitor": 3
+      },
+      "duplicate_rule": "normalized_name_and_proximity_0.05_miles"
+    },
+    "geographic_scope": {
+      "scope_type": "city",
+      "origin": {
+        "lat": 37.280244,
+        "lng": -121.953296
+      },
+      "origin_source": "gazetteer_or_tiger_centroid",
+      "radius_miles": null,
+      "boundary_id": "0610345",
+      "denominator_scope": "city",
+      "exact": true,
+      "estimation": null
+    }
   },
   {
     "city": "Campbell",
@@ -245,7 +813,47 @@
     ],
     "naics_note": null,
     "businesses_per_10k_residents": 16.129,
-    "business_density_per_sq_mi": 11.347
+    "business_density_per_sq_mi": 11.347,
+    "broad_mapped_provider_count": 69,
+    "direct_competitor_count": 50,
+    "relationship_breakdown": {
+      "direct_competitor": 50,
+      "close_substitute": 19,
+      "indirect_competitor": 0,
+      "adjacent_industry": 0,
+      "unclassified": 0
+    },
+    "direct_businesses_per_10k_residents": 11.687,
+    "data_quality": {
+      "record_count": 69,
+      "duplicate_candidate_count": 0,
+      "unknown_operating_status_count": 22,
+      "missing_coordinates_count": 0,
+      "classification_confidence_distribution": {
+        "high": 50,
+        "medium": 19,
+        "low": 0,
+        "unknown": 0
+      },
+      "relationship_distribution": {
+        "direct_competitor": 50,
+        "close_substitute": 19
+      },
+      "duplicate_rule": "normalized_name_and_proximity_0.05_miles"
+    },
+    "geographic_scope": {
+      "scope_type": "city",
+      "origin": {
+        "lat": 37.280244,
+        "lng": -121.953296
+      },
+      "origin_source": "gazetteer_or_tiger_centroid",
+      "radius_miles": null,
+      "boundary_id": "0610345",
+      "denominator_scope": "city",
+      "exact": true,
+      "estimation": null
+    }
   },
   {
     "city": "Campbell",
@@ -264,7 +872,47 @@
     ],
     "naics_note": "NAICS specialty-trade contractors; excludes some handyman sole proprietors without paid employees.",
     "businesses_per_10k_residents": 78.773,
-    "business_density_per_sq_mi": 55.419
+    "business_density_per_sq_mi": 55.419,
+    "broad_mapped_provider_count": 337,
+    "direct_competitor_count": 45,
+    "relationship_breakdown": {
+      "direct_competitor": 45,
+      "close_substitute": 292,
+      "indirect_competitor": 0,
+      "adjacent_industry": 0,
+      "unclassified": 0
+    },
+    "direct_businesses_per_10k_residents": 10.519,
+    "data_quality": {
+      "record_count": 337,
+      "duplicate_candidate_count": 0,
+      "unknown_operating_status_count": 49,
+      "missing_coordinates_count": 0,
+      "classification_confidence_distribution": {
+        "high": 45,
+        "medium": 292,
+        "low": 0,
+        "unknown": 0
+      },
+      "relationship_distribution": {
+        "direct_competitor": 45,
+        "close_substitute": 292
+      },
+      "duplicate_rule": "normalized_name_and_proximity_0.05_miles"
+    },
+    "geographic_scope": {
+      "scope_type": "city",
+      "origin": {
+        "lat": 37.280244,
+        "lng": -121.953296
+      },
+      "origin_source": "gazetteer_or_tiger_centroid",
+      "radius_miles": null,
+      "boundary_id": "0610345",
+      "denominator_scope": "city",
+      "exact": true,
+      "estimation": null
+    }
   },
   {
     "city": "Campbell",
@@ -279,7 +927,46 @@
     ],
     "naics_note": "NAICS 812910 includes pet care services beyond grooming.",
     "businesses_per_10k_residents": 1.169,
-    "business_density_per_sq_mi": 0.822
+    "business_density_per_sq_mi": 0.822,
+    "broad_mapped_provider_count": 5,
+    "direct_competitor_count": 5,
+    "relationship_breakdown": {
+      "direct_competitor": 5,
+      "close_substitute": 0,
+      "indirect_competitor": 0,
+      "adjacent_industry": 0,
+      "unclassified": 0
+    },
+    "direct_businesses_per_10k_residents": 1.169,
+    "data_quality": {
+      "record_count": 5,
+      "duplicate_candidate_count": 0,
+      "unknown_operating_status_count": 0,
+      "missing_coordinates_count": 0,
+      "classification_confidence_distribution": {
+        "high": 5,
+        "medium": 0,
+        "low": 0,
+        "unknown": 0
+      },
+      "relationship_distribution": {
+        "direct_competitor": 5
+      },
+      "duplicate_rule": "normalized_name_and_proximity_0.05_miles"
+    },
+    "geographic_scope": {
+      "scope_type": "city",
+      "origin": {
+        "lat": 37.280244,
+        "lng": -121.953296
+      },
+      "origin_source": "gazetteer_or_tiger_centroid",
+      "radius_miles": null,
+      "boundary_id": "0610345",
+      "denominator_scope": "city",
+      "exact": true,
+      "estimation": null
+    }
   },
   {
     "city": "Campbell",
@@ -296,7 +983,47 @@
     ],
     "naics_note": null,
     "businesses_per_10k_residents": 69.423,
-    "business_density_per_sq_mi": 48.841
+    "business_density_per_sq_mi": 48.841,
+    "broad_mapped_provider_count": 297,
+    "direct_competitor_count": 252,
+    "relationship_breakdown": {
+      "direct_competitor": 252,
+      "close_substitute": 45,
+      "indirect_competitor": 0,
+      "adjacent_industry": 0,
+      "unclassified": 0
+    },
+    "direct_businesses_per_10k_residents": 58.905,
+    "data_quality": {
+      "record_count": 297,
+      "duplicate_candidate_count": 2,
+      "unknown_operating_status_count": 71,
+      "missing_coordinates_count": 0,
+      "classification_confidence_distribution": {
+        "high": 252,
+        "medium": 45,
+        "low": 0,
+        "unknown": 0
+      },
+      "relationship_distribution": {
+        "direct_competitor": 252,
+        "close_substitute": 45
+      },
+      "duplicate_rule": "normalized_name_and_proximity_0.05_miles"
+    },
+    "geographic_scope": {
+      "scope_type": "city",
+      "origin": {
+        "lat": 37.280244,
+        "lng": -121.953296
+      },
+      "origin_source": "gazetteer_or_tiger_centroid",
+      "radius_miles": null,
+      "boundary_id": "0610345",
+      "denominator_scope": "city",
+      "exact": true,
+      "estimation": null
+    }
   },
   {
     "city": "Campbell",
@@ -314,7 +1041,48 @@
     ],
     "naics_note": null,
     "businesses_per_10k_residents": 74.566,
-    "business_density_per_sq_mi": 52.458
+    "business_density_per_sq_mi": 52.458,
+    "broad_mapped_provider_count": 319,
+    "direct_competitor_count": 164,
+    "relationship_breakdown": {
+      "direct_competitor": 164,
+      "close_substitute": 91,
+      "indirect_competitor": 64,
+      "adjacent_industry": 0,
+      "unclassified": 0
+    },
+    "direct_businesses_per_10k_residents": 38.335,
+    "data_quality": {
+      "record_count": 319,
+      "duplicate_candidate_count": 0,
+      "unknown_operating_status_count": 77,
+      "missing_coordinates_count": 0,
+      "classification_confidence_distribution": {
+        "high": 164,
+        "medium": 155,
+        "low": 0,
+        "unknown": 0
+      },
+      "relationship_distribution": {
+        "direct_competitor": 164,
+        "close_substitute": 91,
+        "indirect_competitor": 64
+      },
+      "duplicate_rule": "normalized_name_and_proximity_0.05_miles"
+    },
+    "geographic_scope": {
+      "scope_type": "city",
+      "origin": {
+        "lat": 37.280244,
+        "lng": -121.953296
+      },
+      "origin_source": "gazetteer_or_tiger_centroid",
+      "radius_miles": null,
+      "boundary_id": "0610345",
+      "denominator_scope": "city",
+      "exact": true,
+      "estimation": null
+    }
   },
   {
     "city": "Campbell",
@@ -329,7 +1097,47 @@
     ],
     "naics_note": "NAICS 561720 is janitorial services and is broader than residential cleaning.",
     "businesses_per_10k_residents": 3.74,
-    "business_density_per_sq_mi": 2.631
+    "business_density_per_sq_mi": 2.631,
+    "broad_mapped_provider_count": 16,
+    "direct_competitor_count": 7,
+    "relationship_breakdown": {
+      "direct_competitor": 7,
+      "close_substitute": 9,
+      "indirect_competitor": 0,
+      "adjacent_industry": 0,
+      "unclassified": 0
+    },
+    "direct_businesses_per_10k_residents": 1.636,
+    "data_quality": {
+      "record_count": 16,
+      "duplicate_candidate_count": 0,
+      "unknown_operating_status_count": 2,
+      "missing_coordinates_count": 0,
+      "classification_confidence_distribution": {
+        "high": 7,
+        "medium": 9,
+        "low": 0,
+        "unknown": 0
+      },
+      "relationship_distribution": {
+        "close_substitute": 9,
+        "direct_competitor": 7
+      },
+      "duplicate_rule": "normalized_name_and_proximity_0.05_miles"
+    },
+    "geographic_scope": {
+      "scope_type": "city",
+      "origin": {
+        "lat": 37.280244,
+        "lng": -121.953296
+      },
+      "origin_source": "gazetteer_or_tiger_centroid",
+      "radius_miles": null,
+      "boundary_id": "0610345",
+      "denominator_scope": "city",
+      "exact": true,
+      "estimation": null
+    }
   },
   {
     "city": "Los Gatos",
@@ -344,7 +1152,47 @@
     ],
     "naics_note": "NAICS 722515 also includes coffee and snack bars; CBP/ZBP cannot split dessert from coffee.",
     "businesses_per_10k_residents": 11.59,
-    "business_density_per_sq_mi": 3.289
+    "business_density_per_sq_mi": 3.289,
+    "broad_mapped_provider_count": 38,
+    "direct_competitor_count": 15,
+    "relationship_breakdown": {
+      "direct_competitor": 15,
+      "close_substitute": 23,
+      "indirect_competitor": 0,
+      "adjacent_industry": 0,
+      "unclassified": 0
+    },
+    "direct_businesses_per_10k_residents": 4.575,
+    "data_quality": {
+      "record_count": 38,
+      "duplicate_candidate_count": 0,
+      "unknown_operating_status_count": 14,
+      "missing_coordinates_count": 0,
+      "classification_confidence_distribution": {
+        "high": 34,
+        "medium": 4,
+        "low": 0,
+        "unknown": 0
+      },
+      "relationship_distribution": {
+        "close_substitute": 23,
+        "direct_competitor": 15
+      },
+      "duplicate_rule": "normalized_name_and_proximity_0.05_miles"
+    },
+    "geographic_scope": {
+      "scope_type": "city",
+      "origin": {
+        "lat": 37.229944,
+        "lng": -121.956874
+      },
+      "origin_source": "gazetteer_or_tiger_centroid",
+      "radius_miles": null,
+      "boundary_id": "0644112",
+      "denominator_scope": "city",
+      "exact": true,
+      "estimation": null
+    }
   },
   {
     "city": "Los Gatos",
@@ -359,7 +1207,47 @@
     ],
     "naics_note": "NAICS 722515 also includes ice cream and snack bars; CBP/ZBP cannot split coffee from dessert.",
     "businesses_per_10k_residents": 7.625,
-    "business_density_per_sq_mi": 2.164
+    "business_density_per_sq_mi": 2.164,
+    "broad_mapped_provider_count": 25,
+    "direct_competitor_count": 16,
+    "relationship_breakdown": {
+      "direct_competitor": 16,
+      "close_substitute": 9,
+      "indirect_competitor": 0,
+      "adjacent_industry": 0,
+      "unclassified": 0
+    },
+    "direct_businesses_per_10k_residents": 4.88,
+    "data_quality": {
+      "record_count": 25,
+      "duplicate_candidate_count": 2,
+      "unknown_operating_status_count": 6,
+      "missing_coordinates_count": 0,
+      "classification_confidence_distribution": {
+        "high": 16,
+        "medium": 9,
+        "low": 0,
+        "unknown": 0
+      },
+      "relationship_distribution": {
+        "close_substitute": 9,
+        "direct_competitor": 16
+      },
+      "duplicate_rule": "normalized_name_and_proximity_0.05_miles"
+    },
+    "geographic_scope": {
+      "scope_type": "city",
+      "origin": {
+        "lat": 37.229944,
+        "lng": -121.956874
+      },
+      "origin_source": "gazetteer_or_tiger_centroid",
+      "radius_miles": null,
+      "boundary_id": "0644112",
+      "denominator_scope": "city",
+      "exact": true,
+      "estimation": null
+    }
   },
   {
     "city": "Los Gatos",
@@ -381,7 +1269,47 @@
     ],
     "naics_note": null,
     "businesses_per_10k_residents": 9.455,
-    "business_density_per_sq_mi": 2.683
+    "business_density_per_sq_mi": 2.683,
+    "broad_mapped_provider_count": 31,
+    "direct_competitor_count": 21,
+    "relationship_breakdown": {
+      "direct_competitor": 21,
+      "close_substitute": 10,
+      "indirect_competitor": 0,
+      "adjacent_industry": 0,
+      "unclassified": 0
+    },
+    "direct_businesses_per_10k_residents": 6.405,
+    "data_quality": {
+      "record_count": 31,
+      "duplicate_candidate_count": 0,
+      "unknown_operating_status_count": 7,
+      "missing_coordinates_count": 0,
+      "classification_confidence_distribution": {
+        "high": 21,
+        "medium": 10,
+        "low": 0,
+        "unknown": 0
+      },
+      "relationship_distribution": {
+        "close_substitute": 10,
+        "direct_competitor": 21
+      },
+      "duplicate_rule": "normalized_name_and_proximity_0.05_miles"
+    },
+    "geographic_scope": {
+      "scope_type": "city",
+      "origin": {
+        "lat": 37.229944,
+        "lng": -121.956874
+      },
+      "origin_source": "gazetteer_or_tiger_centroid",
+      "radius_miles": null,
+      "boundary_id": "0644112",
+      "denominator_scope": "city",
+      "exact": true,
+      "estimation": null
+    }
   },
   {
     "city": "Los Gatos",
@@ -396,7 +1324,48 @@
     ],
     "naics_note": "NAICS 811192 is car washes; mobile detailing is not separately tabulated.",
     "businesses_per_10k_residents": 1.83,
-    "business_density_per_sq_mi": 0.519
+    "business_density_per_sq_mi": 0.519,
+    "broad_mapped_provider_count": 6,
+    "direct_competitor_count": 1,
+    "relationship_breakdown": {
+      "direct_competitor": 1,
+      "close_substitute": 2,
+      "indirect_competitor": 3,
+      "adjacent_industry": 0,
+      "unclassified": 0
+    },
+    "direct_businesses_per_10k_residents": 0.305,
+    "data_quality": {
+      "record_count": 6,
+      "duplicate_candidate_count": 0,
+      "unknown_operating_status_count": 2,
+      "missing_coordinates_count": 0,
+      "classification_confidence_distribution": {
+        "high": 1,
+        "medium": 5,
+        "low": 0,
+        "unknown": 0
+      },
+      "relationship_distribution": {
+        "close_substitute": 2,
+        "indirect_competitor": 3,
+        "direct_competitor": 1
+      },
+      "duplicate_rule": "normalized_name_and_proximity_0.05_miles"
+    },
+    "geographic_scope": {
+      "scope_type": "city",
+      "origin": {
+        "lat": 37.229944,
+        "lng": -121.956874
+      },
+      "origin_source": "gazetteer_or_tiger_centroid",
+      "radius_miles": null,
+      "boundary_id": "0644112",
+      "denominator_scope": "city",
+      "exact": true,
+      "estimation": null
+    }
   },
   {
     "city": "Los Gatos",
@@ -411,7 +1380,47 @@
     ],
     "naics_note": null,
     "businesses_per_10k_residents": 12.81,
-    "business_density_per_sq_mi": 3.635
+    "business_density_per_sq_mi": 3.635,
+    "broad_mapped_provider_count": 42,
+    "direct_competitor_count": 25,
+    "relationship_breakdown": {
+      "direct_competitor": 25,
+      "close_substitute": 17,
+      "indirect_competitor": 0,
+      "adjacent_industry": 0,
+      "unclassified": 0
+    },
+    "direct_businesses_per_10k_residents": 7.625,
+    "data_quality": {
+      "record_count": 42,
+      "duplicate_candidate_count": 0,
+      "unknown_operating_status_count": 9,
+      "missing_coordinates_count": 0,
+      "classification_confidence_distribution": {
+        "high": 25,
+        "medium": 17,
+        "low": 0,
+        "unknown": 0
+      },
+      "relationship_distribution": {
+        "direct_competitor": 25,
+        "close_substitute": 17
+      },
+      "duplicate_rule": "normalized_name_and_proximity_0.05_miles"
+    },
+    "geographic_scope": {
+      "scope_type": "city",
+      "origin": {
+        "lat": 37.229944,
+        "lng": -121.956874
+      },
+      "origin_source": "gazetteer_or_tiger_centroid",
+      "radius_miles": null,
+      "boundary_id": "0644112",
+      "denominator_scope": "city",
+      "exact": true,
+      "estimation": null
+    }
   },
   {
     "city": "Los Gatos",
@@ -430,7 +1439,47 @@
     ],
     "naics_note": "NAICS specialty-trade contractors; excludes some handyman sole proprietors without paid employees.",
     "businesses_per_10k_residents": 37.516,
-    "business_density_per_sq_mi": 10.645
+    "business_density_per_sq_mi": 10.645,
+    "broad_mapped_provider_count": 123,
+    "direct_competitor_count": 16,
+    "relationship_breakdown": {
+      "direct_competitor": 16,
+      "close_substitute": 107,
+      "indirect_competitor": 0,
+      "adjacent_industry": 0,
+      "unclassified": 0
+    },
+    "direct_businesses_per_10k_residents": 4.88,
+    "data_quality": {
+      "record_count": 123,
+      "duplicate_candidate_count": 0,
+      "unknown_operating_status_count": 20,
+      "missing_coordinates_count": 0,
+      "classification_confidence_distribution": {
+        "high": 16,
+        "medium": 107,
+        "low": 0,
+        "unknown": 0
+      },
+      "relationship_distribution": {
+        "direct_competitor": 16,
+        "close_substitute": 107
+      },
+      "duplicate_rule": "normalized_name_and_proximity_0.05_miles"
+    },
+    "geographic_scope": {
+      "scope_type": "city",
+      "origin": {
+        "lat": 37.229944,
+        "lng": -121.956874
+      },
+      "origin_source": "gazetteer_or_tiger_centroid",
+      "radius_miles": null,
+      "boundary_id": "0644112",
+      "denominator_scope": "city",
+      "exact": true,
+      "estimation": null
+    }
   },
   {
     "city": "Los Gatos",
@@ -445,7 +1494,46 @@
     ],
     "naics_note": "NAICS 812910 includes pet care services beyond grooming.",
     "businesses_per_10k_residents": 1.525,
-    "business_density_per_sq_mi": 0.433
+    "business_density_per_sq_mi": 0.433,
+    "broad_mapped_provider_count": 5,
+    "direct_competitor_count": 5,
+    "relationship_breakdown": {
+      "direct_competitor": 5,
+      "close_substitute": 0,
+      "indirect_competitor": 0,
+      "adjacent_industry": 0,
+      "unclassified": 0
+    },
+    "direct_businesses_per_10k_residents": 1.525,
+    "data_quality": {
+      "record_count": 5,
+      "duplicate_candidate_count": 0,
+      "unknown_operating_status_count": 0,
+      "missing_coordinates_count": 0,
+      "classification_confidence_distribution": {
+        "high": 5,
+        "medium": 0,
+        "low": 0,
+        "unknown": 0
+      },
+      "relationship_distribution": {
+        "direct_competitor": 5
+      },
+      "duplicate_rule": "normalized_name_and_proximity_0.05_miles"
+    },
+    "geographic_scope": {
+      "scope_type": "city",
+      "origin": {
+        "lat": 37.229944,
+        "lng": -121.956874
+      },
+      "origin_source": "gazetteer_or_tiger_centroid",
+      "radius_miles": null,
+      "boundary_id": "0644112",
+      "denominator_scope": "city",
+      "exact": true,
+      "estimation": null
+    }
   },
   {
     "city": "Los Gatos",
@@ -462,7 +1550,48 @@
     ],
     "naics_note": null,
     "businesses_per_10k_residents": 65.272,
-    "business_density_per_sq_mi": 18.52
+    "business_density_per_sq_mi": 18.52,
+    "broad_mapped_provider_count": 214,
+    "direct_competitor_count": 185,
+    "relationship_breakdown": {
+      "direct_competitor": 185,
+      "close_substitute": 27,
+      "indirect_competitor": 2,
+      "adjacent_industry": 0,
+      "unclassified": 0
+    },
+    "direct_businesses_per_10k_residents": 56.427,
+    "data_quality": {
+      "record_count": 214,
+      "duplicate_candidate_count": 0,
+      "unknown_operating_status_count": 68,
+      "missing_coordinates_count": 0,
+      "classification_confidence_distribution": {
+        "high": 185,
+        "medium": 29,
+        "low": 0,
+        "unknown": 0
+      },
+      "relationship_distribution": {
+        "direct_competitor": 185,
+        "close_substitute": 27,
+        "indirect_competitor": 2
+      },
+      "duplicate_rule": "normalized_name_and_proximity_0.05_miles"
+    },
+    "geographic_scope": {
+      "scope_type": "city",
+      "origin": {
+        "lat": 37.229944,
+        "lng": -121.956874
+      },
+      "origin_source": "gazetteer_or_tiger_centroid",
+      "radius_miles": null,
+      "boundary_id": "0644112",
+      "denominator_scope": "city",
+      "exact": true,
+      "estimation": null
+    }
   },
   {
     "city": "Los Gatos",
@@ -480,7 +1609,48 @@
     ],
     "naics_note": null,
     "businesses_per_10k_residents": 110.718,
-    "business_density_per_sq_mi": 31.415
+    "business_density_per_sq_mi": 31.415,
+    "broad_mapped_provider_count": 363,
+    "direct_competitor_count": 189,
+    "relationship_breakdown": {
+      "direct_competitor": 189,
+      "close_substitute": 99,
+      "indirect_competitor": 75,
+      "adjacent_industry": 0,
+      "unclassified": 0
+    },
+    "direct_businesses_per_10k_residents": 57.647,
+    "data_quality": {
+      "record_count": 363,
+      "duplicate_candidate_count": 6,
+      "unknown_operating_status_count": 88,
+      "missing_coordinates_count": 0,
+      "classification_confidence_distribution": {
+        "high": 189,
+        "medium": 174,
+        "low": 0,
+        "unknown": 0
+      },
+      "relationship_distribution": {
+        "direct_competitor": 189,
+        "indirect_competitor": 75,
+        "close_substitute": 99
+      },
+      "duplicate_rule": "normalized_name_and_proximity_0.05_miles"
+    },
+    "geographic_scope": {
+      "scope_type": "city",
+      "origin": {
+        "lat": 37.229944,
+        "lng": -121.956874
+      },
+      "origin_source": "gazetteer_or_tiger_centroid",
+      "radius_miles": null,
+      "boundary_id": "0644112",
+      "denominator_scope": "city",
+      "exact": true,
+      "estimation": null
+    }
   },
   {
     "city": "Los Gatos",
@@ -495,7 +1665,46 @@
     ],
     "naics_note": "NAICS 561720 is janitorial services and is broader than residential cleaning.",
     "businesses_per_10k_residents": 2.44,
-    "business_density_per_sq_mi": 0.692
+    "business_density_per_sq_mi": 0.692,
+    "broad_mapped_provider_count": 8,
+    "direct_competitor_count": 0,
+    "relationship_breakdown": {
+      "direct_competitor": 0,
+      "close_substitute": 8,
+      "indirect_competitor": 0,
+      "adjacent_industry": 0,
+      "unclassified": 0
+    },
+    "direct_businesses_per_10k_residents": 0.0,
+    "data_quality": {
+      "record_count": 8,
+      "duplicate_candidate_count": 0,
+      "unknown_operating_status_count": 3,
+      "missing_coordinates_count": 0,
+      "classification_confidence_distribution": {
+        "high": 0,
+        "medium": 8,
+        "low": 0,
+        "unknown": 0
+      },
+      "relationship_distribution": {
+        "close_substitute": 8
+      },
+      "duplicate_rule": "normalized_name_and_proximity_0.05_miles"
+    },
+    "geographic_scope": {
+      "scope_type": "city",
+      "origin": {
+        "lat": 37.229944,
+        "lng": -121.956874
+      },
+      "origin_source": "gazetteer_or_tiger_centroid",
+      "radius_miles": null,
+      "boundary_id": "0644112",
+      "denominator_scope": "city",
+      "exact": true,
+      "estimation": null
+    }
   },
   {
     "city": "Cupertino",
@@ -510,7 +1719,47 @@
     ],
     "naics_note": "NAICS 722515 also includes coffee and snack bars; CBP/ZBP cannot split dessert from coffee.",
     "businesses_per_10k_residents": 8.025,
-    "business_density_per_sq_mi": 4.145
+    "business_density_per_sq_mi": 4.145,
+    "broad_mapped_provider_count": 47,
+    "direct_competitor_count": 18,
+    "relationship_breakdown": {
+      "direct_competitor": 18,
+      "close_substitute": 29,
+      "indirect_competitor": 0,
+      "adjacent_industry": 0,
+      "unclassified": 0
+    },
+    "direct_businesses_per_10k_residents": 3.073,
+    "data_quality": {
+      "record_count": 47,
+      "duplicate_candidate_count": 0,
+      "unknown_operating_status_count": 18,
+      "missing_coordinates_count": 0,
+      "classification_confidence_distribution": {
+        "high": 36,
+        "medium": 11,
+        "low": 0,
+        "unknown": 0
+      },
+      "relationship_distribution": {
+        "close_substitute": 29,
+        "direct_competitor": 18
+      },
+      "duplicate_rule": "normalized_name_and_proximity_0.05_miles"
+    },
+    "geographic_scope": {
+      "scope_type": "city",
+      "origin": {
+        "lat": 37.3194,
+        "lng": -122.044957
+      },
+      "origin_source": "gazetteer_or_tiger_centroid",
+      "radius_miles": null,
+      "boundary_id": "0617610",
+      "denominator_scope": "city",
+      "exact": true,
+      "estimation": null
+    }
   },
   {
     "city": "Cupertino",
@@ -525,7 +1774,47 @@
     ],
     "naics_note": "NAICS 722515 also includes ice cream and snack bars; CBP/ZBP cannot split coffee from dessert.",
     "businesses_per_10k_residents": 9.05,
-    "business_density_per_sq_mi": 4.674
+    "business_density_per_sq_mi": 4.674,
+    "broad_mapped_provider_count": 53,
+    "direct_competitor_count": 35,
+    "relationship_breakdown": {
+      "direct_competitor": 35,
+      "close_substitute": 18,
+      "indirect_competitor": 0,
+      "adjacent_industry": 0,
+      "unclassified": 0
+    },
+    "direct_businesses_per_10k_residents": 5.976,
+    "data_quality": {
+      "record_count": 53,
+      "duplicate_candidate_count": 0,
+      "unknown_operating_status_count": 24,
+      "missing_coordinates_count": 0,
+      "classification_confidence_distribution": {
+        "high": 35,
+        "medium": 18,
+        "low": 0,
+        "unknown": 0
+      },
+      "relationship_distribution": {
+        "direct_competitor": 35,
+        "close_substitute": 18
+      },
+      "duplicate_rule": "normalized_name_and_proximity_0.05_miles"
+    },
+    "geographic_scope": {
+      "scope_type": "city",
+      "origin": {
+        "lat": 37.3194,
+        "lng": -122.044957
+      },
+      "origin_source": "gazetteer_or_tiger_centroid",
+      "radius_miles": null,
+      "boundary_id": "0617610",
+      "denominator_scope": "city",
+      "exact": true,
+      "estimation": null
+    }
   },
   {
     "city": "Cupertino",
@@ -547,7 +1836,47 @@
     ],
     "naics_note": null,
     "businesses_per_10k_residents": 3.415,
-    "business_density_per_sq_mi": 1.764
+    "business_density_per_sq_mi": 1.764,
+    "broad_mapped_provider_count": 20,
+    "direct_competitor_count": 14,
+    "relationship_breakdown": {
+      "direct_competitor": 14,
+      "close_substitute": 6,
+      "indirect_competitor": 0,
+      "adjacent_industry": 0,
+      "unclassified": 0
+    },
+    "direct_businesses_per_10k_residents": 2.39,
+    "data_quality": {
+      "record_count": 20,
+      "duplicate_candidate_count": 0,
+      "unknown_operating_status_count": 7,
+      "missing_coordinates_count": 0,
+      "classification_confidence_distribution": {
+        "high": 14,
+        "medium": 6,
+        "low": 0,
+        "unknown": 0
+      },
+      "relationship_distribution": {
+        "direct_competitor": 14,
+        "close_substitute": 6
+      },
+      "duplicate_rule": "normalized_name_and_proximity_0.05_miles"
+    },
+    "geographic_scope": {
+      "scope_type": "city",
+      "origin": {
+        "lat": 37.3194,
+        "lng": -122.044957
+      },
+      "origin_source": "gazetteer_or_tiger_centroid",
+      "radius_miles": null,
+      "boundary_id": "0617610",
+      "denominator_scope": "city",
+      "exact": true,
+      "estimation": null
+    }
   },
   {
     "city": "Cupertino",
@@ -562,7 +1891,47 @@
     ],
     "naics_note": "NAICS 811192 is car washes; mobile detailing is not separately tabulated.",
     "businesses_per_10k_residents": 0.683,
-    "business_density_per_sq_mi": 0.353
+    "business_density_per_sq_mi": 0.353,
+    "broad_mapped_provider_count": 4,
+    "direct_competitor_count": 0,
+    "relationship_breakdown": {
+      "direct_competitor": 0,
+      "close_substitute": 1,
+      "indirect_competitor": 3,
+      "adjacent_industry": 0,
+      "unclassified": 0
+    },
+    "direct_businesses_per_10k_residents": 0.0,
+    "data_quality": {
+      "record_count": 4,
+      "duplicate_candidate_count": 0,
+      "unknown_operating_status_count": 1,
+      "missing_coordinates_count": 0,
+      "classification_confidence_distribution": {
+        "high": 0,
+        "medium": 4,
+        "low": 0,
+        "unknown": 0
+      },
+      "relationship_distribution": {
+        "indirect_competitor": 3,
+        "close_substitute": 1
+      },
+      "duplicate_rule": "normalized_name_and_proximity_0.05_miles"
+    },
+    "geographic_scope": {
+      "scope_type": "city",
+      "origin": {
+        "lat": 37.3194,
+        "lng": -122.044957
+      },
+      "origin_source": "gazetteer_or_tiger_centroid",
+      "radius_miles": null,
+      "boundary_id": "0617610",
+      "denominator_scope": "city",
+      "exact": true,
+      "estimation": null
+    }
   },
   {
     "city": "Cupertino",
@@ -577,7 +1946,48 @@
     ],
     "naics_note": null,
     "businesses_per_10k_residents": 5.293,
-    "business_density_per_sq_mi": 2.734
+    "business_density_per_sq_mi": 2.734,
+    "broad_mapped_provider_count": 31,
+    "direct_competitor_count": 19,
+    "relationship_breakdown": {
+      "direct_competitor": 19,
+      "close_substitute": 11,
+      "indirect_competitor": 0,
+      "adjacent_industry": 1,
+      "unclassified": 0
+    },
+    "direct_businesses_per_10k_residents": 3.244,
+    "data_quality": {
+      "record_count": 31,
+      "duplicate_candidate_count": 2,
+      "unknown_operating_status_count": 15,
+      "missing_coordinates_count": 0,
+      "classification_confidence_distribution": {
+        "high": 19,
+        "medium": 12,
+        "low": 0,
+        "unknown": 0
+      },
+      "relationship_distribution": {
+        "direct_competitor": 19,
+        "close_substitute": 11,
+        "adjacent_industry": 1
+      },
+      "duplicate_rule": "normalized_name_and_proximity_0.05_miles"
+    },
+    "geographic_scope": {
+      "scope_type": "city",
+      "origin": {
+        "lat": 37.3194,
+        "lng": -122.044957
+      },
+      "origin_source": "gazetteer_or_tiger_centroid",
+      "radius_miles": null,
+      "boundary_id": "0617610",
+      "denominator_scope": "city",
+      "exact": true,
+      "estimation": null
+    }
   },
   {
     "city": "Cupertino",
@@ -596,7 +2006,47 @@
     ],
     "naics_note": "NAICS specialty-trade contractors; excludes some handyman sole proprietors without paid employees.",
     "businesses_per_10k_residents": 13.489,
-    "business_density_per_sq_mi": 6.966
+    "business_density_per_sq_mi": 6.966,
+    "broad_mapped_provider_count": 79,
+    "direct_competitor_count": 3,
+    "relationship_breakdown": {
+      "direct_competitor": 3,
+      "close_substitute": 76,
+      "indirect_competitor": 0,
+      "adjacent_industry": 0,
+      "unclassified": 0
+    },
+    "direct_businesses_per_10k_residents": 0.512,
+    "data_quality": {
+      "record_count": 79,
+      "duplicate_candidate_count": 0,
+      "unknown_operating_status_count": 21,
+      "missing_coordinates_count": 0,
+      "classification_confidence_distribution": {
+        "high": 3,
+        "medium": 76,
+        "low": 0,
+        "unknown": 0
+      },
+      "relationship_distribution": {
+        "close_substitute": 76,
+        "direct_competitor": 3
+      },
+      "duplicate_rule": "normalized_name_and_proximity_0.05_miles"
+    },
+    "geographic_scope": {
+      "scope_type": "city",
+      "origin": {
+        "lat": 37.3194,
+        "lng": -122.044957
+      },
+      "origin_source": "gazetteer_or_tiger_centroid",
+      "radius_miles": null,
+      "boundary_id": "0617610",
+      "denominator_scope": "city",
+      "exact": true,
+      "estimation": null
+    }
   },
   {
     "city": "Cupertino",
@@ -611,7 +2061,44 @@
     ],
     "naics_note": "NAICS 812910 includes pet care services beyond grooming.",
     "businesses_per_10k_residents": 0.0,
-    "business_density_per_sq_mi": 0.0
+    "business_density_per_sq_mi": 0.0,
+    "broad_mapped_provider_count": 0,
+    "direct_competitor_count": 0,
+    "relationship_breakdown": {
+      "direct_competitor": 0,
+      "close_substitute": 0,
+      "indirect_competitor": 0,
+      "adjacent_industry": 0,
+      "unclassified": 0
+    },
+    "direct_businesses_per_10k_residents": 0.0,
+    "data_quality": {
+      "record_count": 0,
+      "duplicate_candidate_count": 0,
+      "unknown_operating_status_count": 0,
+      "missing_coordinates_count": 0,
+      "classification_confidence_distribution": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "unknown": 0
+      },
+      "relationship_distribution": {},
+      "duplicate_rule": "normalized_name_and_proximity_0.05_miles"
+    },
+    "geographic_scope": {
+      "scope_type": "city",
+      "origin": {
+        "lat": 37.3194,
+        "lng": -122.044957
+      },
+      "origin_source": "gazetteer_or_tiger_centroid",
+      "radius_miles": null,
+      "boundary_id": "0617610",
+      "denominator_scope": "city",
+      "exact": true,
+      "estimation": null
+    }
   },
   {
     "city": "Cupertino",
@@ -628,7 +2115,48 @@
     ],
     "naics_note": null,
     "businesses_per_10k_residents": 64.03,
-    "business_density_per_sq_mi": 33.069
+    "business_density_per_sq_mi": 33.069,
+    "broad_mapped_provider_count": 375,
+    "direct_competitor_count": 333,
+    "relationship_breakdown": {
+      "direct_competitor": 333,
+      "close_substitute": 41,
+      "indirect_competitor": 0,
+      "adjacent_industry": 0,
+      "unclassified": 1
+    },
+    "direct_businesses_per_10k_residents": 56.859,
+    "data_quality": {
+      "record_count": 375,
+      "duplicate_candidate_count": 2,
+      "unknown_operating_status_count": 144,
+      "missing_coordinates_count": 0,
+      "classification_confidence_distribution": {
+        "high": 333,
+        "medium": 41,
+        "low": 1,
+        "unknown": 0
+      },
+      "relationship_distribution": {
+        "direct_competitor": 333,
+        "close_substitute": 41,
+        "unclassified": 1
+      },
+      "duplicate_rule": "normalized_name_and_proximity_0.05_miles"
+    },
+    "geographic_scope": {
+      "scope_type": "city",
+      "origin": {
+        "lat": 37.3194,
+        "lng": -122.044957
+      },
+      "origin_source": "gazetteer_or_tiger_centroid",
+      "radius_miles": null,
+      "boundary_id": "0617610",
+      "denominator_scope": "city",
+      "exact": true,
+      "estimation": null
+    }
   },
   {
     "city": "Cupertino",
@@ -646,7 +2174,48 @@
     ],
     "naics_note": null,
     "businesses_per_10k_residents": 24.417,
-    "business_density_per_sq_mi": 12.61
+    "business_density_per_sq_mi": 12.61,
+    "broad_mapped_provider_count": 143,
+    "direct_competitor_count": 76,
+    "relationship_breakdown": {
+      "direct_competitor": 76,
+      "close_substitute": 46,
+      "indirect_competitor": 21,
+      "adjacent_industry": 0,
+      "unclassified": 0
+    },
+    "direct_businesses_per_10k_residents": 12.977,
+    "data_quality": {
+      "record_count": 143,
+      "duplicate_candidate_count": 2,
+      "unknown_operating_status_count": 31,
+      "missing_coordinates_count": 0,
+      "classification_confidence_distribution": {
+        "high": 76,
+        "medium": 67,
+        "low": 0,
+        "unknown": 0
+      },
+      "relationship_distribution": {
+        "close_substitute": 46,
+        "indirect_competitor": 21,
+        "direct_competitor": 76
+      },
+      "duplicate_rule": "normalized_name_and_proximity_0.05_miles"
+    },
+    "geographic_scope": {
+      "scope_type": "city",
+      "origin": {
+        "lat": 37.3194,
+        "lng": -122.044957
+      },
+      "origin_source": "gazetteer_or_tiger_centroid",
+      "radius_miles": null,
+      "boundary_id": "0617610",
+      "denominator_scope": "city",
+      "exact": true,
+      "estimation": null
+    }
   },
   {
     "city": "Cupertino",
@@ -661,7 +2230,46 @@
     ],
     "naics_note": "NAICS 561720 is janitorial services and is broader than residential cleaning.",
     "businesses_per_10k_residents": 0.341,
-    "business_density_per_sq_mi": 0.176
+    "business_density_per_sq_mi": 0.176,
+    "broad_mapped_provider_count": 2,
+    "direct_competitor_count": 0,
+    "relationship_breakdown": {
+      "direct_competitor": 0,
+      "close_substitute": 2,
+      "indirect_competitor": 0,
+      "adjacent_industry": 0,
+      "unclassified": 0
+    },
+    "direct_businesses_per_10k_residents": 0.0,
+    "data_quality": {
+      "record_count": 2,
+      "duplicate_candidate_count": 0,
+      "unknown_operating_status_count": 0,
+      "missing_coordinates_count": 0,
+      "classification_confidence_distribution": {
+        "high": 0,
+        "medium": 2,
+        "low": 0,
+        "unknown": 0
+      },
+      "relationship_distribution": {
+        "close_substitute": 2
+      },
+      "duplicate_rule": "normalized_name_and_proximity_0.05_miles"
+    },
+    "geographic_scope": {
+      "scope_type": "city",
+      "origin": {
+        "lat": 37.3194,
+        "lng": -122.044957
+      },
+      "origin_source": "gazetteer_or_tiger_centroid",
+      "radius_miles": null,
+      "boundary_id": "0617610",
+      "denominator_scope": "city",
+      "exact": true,
+      "estimation": null
+    }
   },
   {
     "city": "Santa Clara",
@@ -676,7 +2284,47 @@
     ],
     "naics_note": "NAICS 722515 also includes coffee and snack bars; CBP/ZBP cannot split dessert from coffee.",
     "businesses_per_10k_residents": 6.449,
-    "business_density_per_sq_mi": 4.596
+    "business_density_per_sq_mi": 4.596,
+    "broad_mapped_provider_count": 84,
+    "direct_competitor_count": 16,
+    "relationship_breakdown": {
+      "direct_competitor": 16,
+      "close_substitute": 68,
+      "indirect_competitor": 0,
+      "adjacent_industry": 0,
+      "unclassified": 0
+    },
+    "direct_businesses_per_10k_residents": 1.228,
+    "data_quality": {
+      "record_count": 84,
+      "duplicate_candidate_count": 0,
+      "unknown_operating_status_count": 25,
+      "missing_coordinates_count": 0,
+      "classification_confidence_distribution": {
+        "high": 66,
+        "medium": 18,
+        "low": 0,
+        "unknown": 0
+      },
+      "relationship_distribution": {
+        "close_substitute": 68,
+        "direct_competitor": 16
+      },
+      "duplicate_rule": "normalized_name_and_proximity_0.05_miles"
+    },
+    "geographic_scope": {
+      "scope_type": "city",
+      "origin": {
+        "lat": 37.364621,
+        "lng": -121.967973
+      },
+      "origin_source": "gazetteer_or_tiger_centroid",
+      "radius_miles": null,
+      "boundary_id": "0669084",
+      "denominator_scope": "city",
+      "exact": true,
+      "estimation": null
+    }
   },
   {
     "city": "Santa Clara",
@@ -691,7 +2339,47 @@
     ],
     "naics_note": "NAICS 722515 also includes ice cream and snack bars; CBP/ZBP cannot split coffee from dessert.",
     "businesses_per_10k_residents": 7.754,
-    "business_density_per_sq_mi": 5.526
+    "business_density_per_sq_mi": 5.526,
+    "broad_mapped_provider_count": 101,
+    "direct_competitor_count": 63,
+    "relationship_breakdown": {
+      "direct_competitor": 63,
+      "close_substitute": 38,
+      "indirect_competitor": 0,
+      "adjacent_industry": 0,
+      "unclassified": 0
+    },
+    "direct_businesses_per_10k_residents": 4.837,
+    "data_quality": {
+      "record_count": 101,
+      "duplicate_candidate_count": 0,
+      "unknown_operating_status_count": 36,
+      "missing_coordinates_count": 0,
+      "classification_confidence_distribution": {
+        "high": 63,
+        "medium": 38,
+        "low": 0,
+        "unknown": 0
+      },
+      "relationship_distribution": {
+        "direct_competitor": 63,
+        "close_substitute": 38
+      },
+      "duplicate_rule": "normalized_name_and_proximity_0.05_miles"
+    },
+    "geographic_scope": {
+      "scope_type": "city",
+      "origin": {
+        "lat": 37.364621,
+        "lng": -121.967973
+      },
+      "origin_source": "gazetteer_or_tiger_centroid",
+      "radius_miles": null,
+      "boundary_id": "0669084",
+      "denominator_scope": "city",
+      "exact": true,
+      "estimation": null
+    }
   },
   {
     "city": "Santa Clara",
@@ -713,7 +2401,47 @@
     ],
     "naics_note": null,
     "businesses_per_10k_residents": 20.575,
-    "business_density_per_sq_mi": 14.663
+    "business_density_per_sq_mi": 14.663,
+    "broad_mapped_provider_count": 268,
+    "direct_competitor_count": 209,
+    "relationship_breakdown": {
+      "direct_competitor": 209,
+      "close_substitute": 59,
+      "indirect_competitor": 0,
+      "adjacent_industry": 0,
+      "unclassified": 0
+    },
+    "direct_businesses_per_10k_residents": 16.045,
+    "data_quality": {
+      "record_count": 268,
+      "duplicate_candidate_count": 6,
+      "unknown_operating_status_count": 73,
+      "missing_coordinates_count": 0,
+      "classification_confidence_distribution": {
+        "high": 209,
+        "medium": 59,
+        "low": 0,
+        "unknown": 0
+      },
+      "relationship_distribution": {
+        "direct_competitor": 209,
+        "close_substitute": 59
+      },
+      "duplicate_rule": "normalized_name_and_proximity_0.05_miles"
+    },
+    "geographic_scope": {
+      "scope_type": "city",
+      "origin": {
+        "lat": 37.364621,
+        "lng": -121.967973
+      },
+      "origin_source": "gazetteer_or_tiger_centroid",
+      "radius_miles": null,
+      "boundary_id": "0669084",
+      "denominator_scope": "city",
+      "exact": true,
+      "estimation": null
+    }
   },
   {
     "city": "Santa Clara",
@@ -728,7 +2456,48 @@
     ],
     "naics_note": "NAICS 811192 is car washes; mobile detailing is not separately tabulated.",
     "businesses_per_10k_residents": 3.148,
-    "business_density_per_sq_mi": 2.243
+    "business_density_per_sq_mi": 2.243,
+    "broad_mapped_provider_count": 41,
+    "direct_competitor_count": 2,
+    "relationship_breakdown": {
+      "direct_competitor": 2,
+      "close_substitute": 24,
+      "indirect_competitor": 15,
+      "adjacent_industry": 0,
+      "unclassified": 0
+    },
+    "direct_businesses_per_10k_residents": 0.154,
+    "data_quality": {
+      "record_count": 41,
+      "duplicate_candidate_count": 0,
+      "unknown_operating_status_count": 11,
+      "missing_coordinates_count": 0,
+      "classification_confidence_distribution": {
+        "high": 2,
+        "medium": 39,
+        "low": 0,
+        "unknown": 0
+      },
+      "relationship_distribution": {
+        "direct_competitor": 2,
+        "indirect_competitor": 15,
+        "close_substitute": 24
+      },
+      "duplicate_rule": "normalized_name_and_proximity_0.05_miles"
+    },
+    "geographic_scope": {
+      "scope_type": "city",
+      "origin": {
+        "lat": 37.364621,
+        "lng": -121.967973
+      },
+      "origin_source": "gazetteer_or_tiger_centroid",
+      "radius_miles": null,
+      "boundary_id": "0669084",
+      "denominator_scope": "city",
+      "exact": true,
+      "estimation": null
+    }
   },
   {
     "city": "Santa Clara",
@@ -743,7 +2512,47 @@
     ],
     "naics_note": null,
     "businesses_per_10k_residents": 5.988,
-    "business_density_per_sq_mi": 4.268
+    "business_density_per_sq_mi": 4.268,
+    "broad_mapped_provider_count": 78,
+    "direct_competitor_count": 64,
+    "relationship_breakdown": {
+      "direct_competitor": 64,
+      "close_substitute": 14,
+      "indirect_competitor": 0,
+      "adjacent_industry": 0,
+      "unclassified": 0
+    },
+    "direct_businesses_per_10k_residents": 4.913,
+    "data_quality": {
+      "record_count": 78,
+      "duplicate_candidate_count": 0,
+      "unknown_operating_status_count": 24,
+      "missing_coordinates_count": 0,
+      "classification_confidence_distribution": {
+        "high": 64,
+        "medium": 14,
+        "low": 0,
+        "unknown": 0
+      },
+      "relationship_distribution": {
+        "direct_competitor": 64,
+        "close_substitute": 14
+      },
+      "duplicate_rule": "normalized_name_and_proximity_0.05_miles"
+    },
+    "geographic_scope": {
+      "scope_type": "city",
+      "origin": {
+        "lat": 37.364621,
+        "lng": -121.967973
+      },
+      "origin_source": "gazetteer_or_tiger_centroid",
+      "radius_miles": null,
+      "boundary_id": "0669084",
+      "denominator_scope": "city",
+      "exact": true,
+      "estimation": null
+    }
   },
   {
     "city": "Santa Clara",
@@ -762,7 +2571,47 @@
     ],
     "naics_note": "NAICS specialty-trade contractors; excludes some handyman sole proprietors without paid employees.",
     "businesses_per_10k_residents": 40.766,
-    "business_density_per_sq_mi": 29.053
+    "business_density_per_sq_mi": 29.053,
+    "broad_mapped_provider_count": 531,
+    "direct_competitor_count": 99,
+    "relationship_breakdown": {
+      "direct_competitor": 99,
+      "close_substitute": 432,
+      "indirect_competitor": 0,
+      "adjacent_industry": 0,
+      "unclassified": 0
+    },
+    "direct_businesses_per_10k_residents": 7.6,
+    "data_quality": {
+      "record_count": 531,
+      "duplicate_candidate_count": 1,
+      "unknown_operating_status_count": 84,
+      "missing_coordinates_count": 0,
+      "classification_confidence_distribution": {
+        "high": 99,
+        "medium": 432,
+        "low": 0,
+        "unknown": 0
+      },
+      "relationship_distribution": {
+        "close_substitute": 432,
+        "direct_competitor": 99
+      },
+      "duplicate_rule": "normalized_name_and_proximity_0.05_miles"
+    },
+    "geographic_scope": {
+      "scope_type": "city",
+      "origin": {
+        "lat": 37.364621,
+        "lng": -121.967973
+      },
+      "origin_source": "gazetteer_or_tiger_centroid",
+      "radius_miles": null,
+      "boundary_id": "0669084",
+      "denominator_scope": "city",
+      "exact": true,
+      "estimation": null
+    }
   },
   {
     "city": "Santa Clara",
@@ -777,7 +2626,46 @@
     ],
     "naics_note": "NAICS 812910 includes pet care services beyond grooming.",
     "businesses_per_10k_residents": 0.537,
-    "business_density_per_sq_mi": 0.383
+    "business_density_per_sq_mi": 0.383,
+    "broad_mapped_provider_count": 7,
+    "direct_competitor_count": 7,
+    "relationship_breakdown": {
+      "direct_competitor": 7,
+      "close_substitute": 0,
+      "indirect_competitor": 0,
+      "adjacent_industry": 0,
+      "unclassified": 0
+    },
+    "direct_businesses_per_10k_residents": 0.537,
+    "data_quality": {
+      "record_count": 7,
+      "duplicate_candidate_count": 0,
+      "unknown_operating_status_count": 1,
+      "missing_coordinates_count": 0,
+      "classification_confidence_distribution": {
+        "high": 7,
+        "medium": 0,
+        "low": 0,
+        "unknown": 0
+      },
+      "relationship_distribution": {
+        "direct_competitor": 7
+      },
+      "duplicate_rule": "normalized_name_and_proximity_0.05_miles"
+    },
+    "geographic_scope": {
+      "scope_type": "city",
+      "origin": {
+        "lat": 37.364621,
+        "lng": -121.967973
+      },
+      "origin_source": "gazetteer_or_tiger_centroid",
+      "radius_miles": null,
+      "boundary_id": "0669084",
+      "denominator_scope": "city",
+      "exact": true,
+      "estimation": null
+    }
   },
   {
     "city": "Santa Clara",
@@ -794,7 +2682,49 @@
     ],
     "naics_note": null,
     "businesses_per_10k_residents": 60.343,
-    "business_density_per_sq_mi": 43.005
+    "business_density_per_sq_mi": 43.005,
+    "broad_mapped_provider_count": 786,
+    "direct_competitor_count": 678,
+    "relationship_breakdown": {
+      "direct_competitor": 678,
+      "close_substitute": 91,
+      "indirect_competitor": 16,
+      "adjacent_industry": 0,
+      "unclassified": 1
+    },
+    "direct_businesses_per_10k_residents": 52.051,
+    "data_quality": {
+      "record_count": 786,
+      "duplicate_candidate_count": 6,
+      "unknown_operating_status_count": 264,
+      "missing_coordinates_count": 0,
+      "classification_confidence_distribution": {
+        "high": 678,
+        "medium": 107,
+        "low": 1,
+        "unknown": 0
+      },
+      "relationship_distribution": {
+        "direct_competitor": 678,
+        "indirect_competitor": 16,
+        "close_substitute": 91,
+        "unclassified": 1
+      },
+      "duplicate_rule": "normalized_name_and_proximity_0.05_miles"
+    },
+    "geographic_scope": {
+      "scope_type": "city",
+      "origin": {
+        "lat": 37.364621,
+        "lng": -121.967973
+      },
+      "origin_source": "gazetteer_or_tiger_centroid",
+      "radius_miles": null,
+      "boundary_id": "0669084",
+      "denominator_scope": "city",
+      "exact": true,
+      "estimation": null
+    }
   },
   {
     "city": "Santa Clara",
@@ -812,7 +2742,48 @@
     ],
     "naics_note": null,
     "businesses_per_10k_residents": 25.258,
-    "business_density_per_sq_mi": 18.001
+    "business_density_per_sq_mi": 18.001,
+    "broad_mapped_provider_count": 329,
+    "direct_competitor_count": 201,
+    "relationship_breakdown": {
+      "direct_competitor": 201,
+      "close_substitute": 63,
+      "indirect_competitor": 65,
+      "adjacent_industry": 0,
+      "unclassified": 0
+    },
+    "direct_businesses_per_10k_residents": 15.431,
+    "data_quality": {
+      "record_count": 329,
+      "duplicate_candidate_count": 0,
+      "unknown_operating_status_count": 96,
+      "missing_coordinates_count": 0,
+      "classification_confidence_distribution": {
+        "high": 201,
+        "medium": 128,
+        "low": 0,
+        "unknown": 0
+      },
+      "relationship_distribution": {
+        "direct_competitor": 201,
+        "indirect_competitor": 65,
+        "close_substitute": 63
+      },
+      "duplicate_rule": "normalized_name_and_proximity_0.05_miles"
+    },
+    "geographic_scope": {
+      "scope_type": "city",
+      "origin": {
+        "lat": 37.364621,
+        "lng": -121.967973
+      },
+      "origin_source": "gazetteer_or_tiger_centroid",
+      "radius_miles": null,
+      "boundary_id": "0669084",
+      "denominator_scope": "city",
+      "exact": true,
+      "estimation": null
+    }
   },
   {
     "city": "Santa Clara",
@@ -827,7 +2798,49 @@
     ],
     "naics_note": "NAICS 561720 is janitorial services and is broader than residential cleaning.",
     "businesses_per_10k_residents": 3.608,
-    "business_density_per_sq_mi": 2.572
+    "business_density_per_sq_mi": 2.572,
+    "broad_mapped_provider_count": 47,
+    "direct_competitor_count": 18,
+    "relationship_breakdown": {
+      "direct_competitor": 18,
+      "close_substitute": 12,
+      "indirect_competitor": 15,
+      "adjacent_industry": 2,
+      "unclassified": 0
+    },
+    "direct_businesses_per_10k_residents": 1.382,
+    "data_quality": {
+      "record_count": 47,
+      "duplicate_candidate_count": 1,
+      "unknown_operating_status_count": 5,
+      "missing_coordinates_count": 0,
+      "classification_confidence_distribution": {
+        "high": 18,
+        "medium": 29,
+        "low": 0,
+        "unknown": 0
+      },
+      "relationship_distribution": {
+        "direct_competitor": 18,
+        "indirect_competitor": 15,
+        "close_substitute": 12,
+        "adjacent_industry": 2
+      },
+      "duplicate_rule": "normalized_name_and_proximity_0.05_miles"
+    },
+    "geographic_scope": {
+      "scope_type": "city",
+      "origin": {
+        "lat": 37.364621,
+        "lng": -121.967973
+      },
+      "origin_source": "gazetteer_or_tiger_centroid",
+      "radius_miles": null,
+      "boundary_id": "0669084",
+      "denominator_scope": "city",
+      "exact": true,
+      "estimation": null
+    }
   },
   {
     "city": "Saratoga",
@@ -842,7 +2855,47 @@
     ],
     "naics_note": "NAICS 722515 also includes coffee and snack bars; CBP/ZBP cannot split dessert from coffee.",
     "businesses_per_10k_residents": 2.309,
-    "business_density_per_sq_mi": 0.548
+    "business_density_per_sq_mi": 0.548,
+    "broad_mapped_provider_count": 7,
+    "direct_competitor_count": 2,
+    "relationship_breakdown": {
+      "direct_competitor": 2,
+      "close_substitute": 5,
+      "indirect_competitor": 0,
+      "adjacent_industry": 0,
+      "unclassified": 0
+    },
+    "direct_businesses_per_10k_residents": 0.66,
+    "data_quality": {
+      "record_count": 7,
+      "duplicate_candidate_count": 0,
+      "unknown_operating_status_count": 2,
+      "missing_coordinates_count": 0,
+      "classification_confidence_distribution": {
+        "high": 7,
+        "medium": 0,
+        "low": 0,
+        "unknown": 0
+      },
+      "relationship_distribution": {
+        "close_substitute": 5,
+        "direct_competitor": 2
+      },
+      "duplicate_rule": "normalized_name_and_proximity_0.05_miles"
+    },
+    "geographic_scope": {
+      "scope_type": "city",
+      "origin": {
+        "lat": 37.268326,
+        "lng": -122.02622
+      },
+      "origin_source": "gazetteer_or_tiger_centroid",
+      "radius_miles": null,
+      "boundary_id": "0670280",
+      "denominator_scope": "city",
+      "exact": true,
+      "estimation": null
+    }
   },
   {
     "city": "Saratoga",
@@ -857,7 +2910,47 @@
     ],
     "naics_note": "NAICS 722515 also includes ice cream and snack bars; CBP/ZBP cannot split coffee from dessert.",
     "businesses_per_10k_residents": 4.618,
-    "business_density_per_sq_mi": 1.096
+    "business_density_per_sq_mi": 1.096,
+    "broad_mapped_provider_count": 14,
+    "direct_competitor_count": 8,
+    "relationship_breakdown": {
+      "direct_competitor": 8,
+      "close_substitute": 6,
+      "indirect_competitor": 0,
+      "adjacent_industry": 0,
+      "unclassified": 0
+    },
+    "direct_businesses_per_10k_residents": 2.639,
+    "data_quality": {
+      "record_count": 14,
+      "duplicate_candidate_count": 0,
+      "unknown_operating_status_count": 3,
+      "missing_coordinates_count": 0,
+      "classification_confidence_distribution": {
+        "high": 8,
+        "medium": 6,
+        "low": 0,
+        "unknown": 0
+      },
+      "relationship_distribution": {
+        "direct_competitor": 8,
+        "close_substitute": 6
+      },
+      "duplicate_rule": "normalized_name_and_proximity_0.05_miles"
+    },
+    "geographic_scope": {
+      "scope_type": "city",
+      "origin": {
+        "lat": 37.268326,
+        "lng": -122.02622
+      },
+      "origin_source": "gazetteer_or_tiger_centroid",
+      "radius_miles": null,
+      "boundary_id": "0670280",
+      "denominator_scope": "city",
+      "exact": true,
+      "estimation": null
+    }
   },
   {
     "city": "Saratoga",
@@ -879,7 +2972,46 @@
     ],
     "naics_note": null,
     "businesses_per_10k_residents": 0.33,
-    "business_density_per_sq_mi": 0.078
+    "business_density_per_sq_mi": 0.078,
+    "broad_mapped_provider_count": 1,
+    "direct_competitor_count": 0,
+    "relationship_breakdown": {
+      "direct_competitor": 0,
+      "close_substitute": 1,
+      "indirect_competitor": 0,
+      "adjacent_industry": 0,
+      "unclassified": 0
+    },
+    "direct_businesses_per_10k_residents": 0.0,
+    "data_quality": {
+      "record_count": 1,
+      "duplicate_candidate_count": 0,
+      "unknown_operating_status_count": 0,
+      "missing_coordinates_count": 0,
+      "classification_confidence_distribution": {
+        "high": 0,
+        "medium": 1,
+        "low": 0,
+        "unknown": 0
+      },
+      "relationship_distribution": {
+        "close_substitute": 1
+      },
+      "duplicate_rule": "normalized_name_and_proximity_0.05_miles"
+    },
+    "geographic_scope": {
+      "scope_type": "city",
+      "origin": {
+        "lat": 37.268326,
+        "lng": -122.02622
+      },
+      "origin_source": "gazetteer_or_tiger_centroid",
+      "radius_miles": null,
+      "boundary_id": "0670280",
+      "denominator_scope": "city",
+      "exact": true,
+      "estimation": null
+    }
   },
   {
     "city": "Saratoga",
@@ -894,7 +3026,46 @@
     ],
     "naics_note": "NAICS 811192 is car washes; mobile detailing is not separately tabulated.",
     "businesses_per_10k_residents": 0.33,
-    "business_density_per_sq_mi": 0.078
+    "business_density_per_sq_mi": 0.078,
+    "broad_mapped_provider_count": 1,
+    "direct_competitor_count": 0,
+    "relationship_breakdown": {
+      "direct_competitor": 0,
+      "close_substitute": 0,
+      "indirect_competitor": 1,
+      "adjacent_industry": 0,
+      "unclassified": 0
+    },
+    "direct_businesses_per_10k_residents": 0.0,
+    "data_quality": {
+      "record_count": 1,
+      "duplicate_candidate_count": 0,
+      "unknown_operating_status_count": 0,
+      "missing_coordinates_count": 0,
+      "classification_confidence_distribution": {
+        "high": 0,
+        "medium": 1,
+        "low": 0,
+        "unknown": 0
+      },
+      "relationship_distribution": {
+        "indirect_competitor": 1
+      },
+      "duplicate_rule": "normalized_name_and_proximity_0.05_miles"
+    },
+    "geographic_scope": {
+      "scope_type": "city",
+      "origin": {
+        "lat": 37.268326,
+        "lng": -122.02622
+      },
+      "origin_source": "gazetteer_or_tiger_centroid",
+      "radius_miles": null,
+      "boundary_id": "0670280",
+      "denominator_scope": "city",
+      "exact": true,
+      "estimation": null
+    }
   },
   {
     "city": "Saratoga",
@@ -909,7 +3080,47 @@
     ],
     "naics_note": null,
     "businesses_per_10k_residents": 4.947,
-    "business_density_per_sq_mi": 1.174
+    "business_density_per_sq_mi": 1.174,
+    "broad_mapped_provider_count": 15,
+    "direct_competitor_count": 9,
+    "relationship_breakdown": {
+      "direct_competitor": 9,
+      "close_substitute": 6,
+      "indirect_competitor": 0,
+      "adjacent_industry": 0,
+      "unclassified": 0
+    },
+    "direct_businesses_per_10k_residents": 2.968,
+    "data_quality": {
+      "record_count": 15,
+      "duplicate_candidate_count": 0,
+      "unknown_operating_status_count": 3,
+      "missing_coordinates_count": 0,
+      "classification_confidence_distribution": {
+        "high": 9,
+        "medium": 6,
+        "low": 0,
+        "unknown": 0
+      },
+      "relationship_distribution": {
+        "close_substitute": 6,
+        "direct_competitor": 9
+      },
+      "duplicate_rule": "normalized_name_and_proximity_0.05_miles"
+    },
+    "geographic_scope": {
+      "scope_type": "city",
+      "origin": {
+        "lat": 37.268326,
+        "lng": -122.02622
+      },
+      "origin_source": "gazetteer_or_tiger_centroid",
+      "radius_miles": null,
+      "boundary_id": "0670280",
+      "denominator_scope": "city",
+      "exact": true,
+      "estimation": null
+    }
   },
   {
     "city": "Saratoga",
@@ -928,7 +3139,47 @@
     ],
     "naics_note": "NAICS specialty-trade contractors; excludes some handyman sole proprietors without paid employees.",
     "businesses_per_10k_residents": 12.204,
-    "business_density_per_sq_mi": 2.895
+    "business_density_per_sq_mi": 2.895,
+    "broad_mapped_provider_count": 37,
+    "direct_competitor_count": 3,
+    "relationship_breakdown": {
+      "direct_competitor": 3,
+      "close_substitute": 34,
+      "indirect_competitor": 0,
+      "adjacent_industry": 0,
+      "unclassified": 0
+    },
+    "direct_businesses_per_10k_residents": 0.989,
+    "data_quality": {
+      "record_count": 37,
+      "duplicate_candidate_count": 0,
+      "unknown_operating_status_count": 5,
+      "missing_coordinates_count": 0,
+      "classification_confidence_distribution": {
+        "high": 3,
+        "medium": 34,
+        "low": 0,
+        "unknown": 0
+      },
+      "relationship_distribution": {
+        "close_substitute": 34,
+        "direct_competitor": 3
+      },
+      "duplicate_rule": "normalized_name_and_proximity_0.05_miles"
+    },
+    "geographic_scope": {
+      "scope_type": "city",
+      "origin": {
+        "lat": 37.268326,
+        "lng": -122.02622
+      },
+      "origin_source": "gazetteer_or_tiger_centroid",
+      "radius_miles": null,
+      "boundary_id": "0670280",
+      "denominator_scope": "city",
+      "exact": true,
+      "estimation": null
+    }
   },
   {
     "city": "Saratoga",
@@ -943,7 +3194,44 @@
     ],
     "naics_note": "NAICS 812910 includes pet care services beyond grooming.",
     "businesses_per_10k_residents": 0.0,
-    "business_density_per_sq_mi": 0.0
+    "business_density_per_sq_mi": 0.0,
+    "broad_mapped_provider_count": 0,
+    "direct_competitor_count": 0,
+    "relationship_breakdown": {
+      "direct_competitor": 0,
+      "close_substitute": 0,
+      "indirect_competitor": 0,
+      "adjacent_industry": 0,
+      "unclassified": 0
+    },
+    "direct_businesses_per_10k_residents": 0.0,
+    "data_quality": {
+      "record_count": 0,
+      "duplicate_candidate_count": 0,
+      "unknown_operating_status_count": 0,
+      "missing_coordinates_count": 0,
+      "classification_confidence_distribution": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "unknown": 0
+      },
+      "relationship_distribution": {},
+      "duplicate_rule": "normalized_name_and_proximity_0.05_miles"
+    },
+    "geographic_scope": {
+      "scope_type": "city",
+      "origin": {
+        "lat": 37.268326,
+        "lng": -122.02622
+      },
+      "origin_source": "gazetteer_or_tiger_centroid",
+      "radius_miles": null,
+      "boundary_id": "0670280",
+      "denominator_scope": "city",
+      "exact": true,
+      "estimation": null
+    }
   },
   {
     "city": "Saratoga",
@@ -960,7 +3248,48 @@
     ],
     "naics_note": null,
     "businesses_per_10k_residents": 28.035,
-    "business_density_per_sq_mi": 6.652
+    "business_density_per_sq_mi": 6.652,
+    "broad_mapped_provider_count": 85,
+    "direct_competitor_count": 72,
+    "relationship_breakdown": {
+      "direct_competitor": 72,
+      "close_substitute": 12,
+      "indirect_competitor": 1,
+      "adjacent_industry": 0,
+      "unclassified": 0
+    },
+    "direct_businesses_per_10k_residents": 23.747,
+    "data_quality": {
+      "record_count": 85,
+      "duplicate_candidate_count": 0,
+      "unknown_operating_status_count": 23,
+      "missing_coordinates_count": 0,
+      "classification_confidence_distribution": {
+        "high": 72,
+        "medium": 13,
+        "low": 0,
+        "unknown": 0
+      },
+      "relationship_distribution": {
+        "direct_competitor": 72,
+        "close_substitute": 12,
+        "indirect_competitor": 1
+      },
+      "duplicate_rule": "normalized_name_and_proximity_0.05_miles"
+    },
+    "geographic_scope": {
+      "scope_type": "city",
+      "origin": {
+        "lat": 37.268326,
+        "lng": -122.02622
+      },
+      "origin_source": "gazetteer_or_tiger_centroid",
+      "radius_miles": null,
+      "boundary_id": "0670280",
+      "denominator_scope": "city",
+      "exact": true,
+      "estimation": null
+    }
   },
   {
     "city": "Saratoga",
@@ -978,7 +3307,48 @@
     ],
     "naics_note": null,
     "businesses_per_10k_residents": 24.737,
-    "business_density_per_sq_mi": 5.869
+    "business_density_per_sq_mi": 5.869,
+    "broad_mapped_provider_count": 75,
+    "direct_competitor_count": 53,
+    "relationship_breakdown": {
+      "direct_competitor": 53,
+      "close_substitute": 20,
+      "indirect_competitor": 2,
+      "adjacent_industry": 0,
+      "unclassified": 0
+    },
+    "direct_businesses_per_10k_residents": 17.481,
+    "data_quality": {
+      "record_count": 75,
+      "duplicate_candidate_count": 0,
+      "unknown_operating_status_count": 16,
+      "missing_coordinates_count": 0,
+      "classification_confidence_distribution": {
+        "high": 53,
+        "medium": 22,
+        "low": 0,
+        "unknown": 0
+      },
+      "relationship_distribution": {
+        "close_substitute": 20,
+        "direct_competitor": 53,
+        "indirect_competitor": 2
+      },
+      "duplicate_rule": "normalized_name_and_proximity_0.05_miles"
+    },
+    "geographic_scope": {
+      "scope_type": "city",
+      "origin": {
+        "lat": 37.268326,
+        "lng": -122.02622
+      },
+      "origin_source": "gazetteer_or_tiger_centroid",
+      "radius_miles": null,
+      "boundary_id": "0670280",
+      "denominator_scope": "city",
+      "exact": true,
+      "estimation": null
+    }
   },
   {
     "city": "Saratoga",
@@ -993,7 +3363,46 @@
     ],
     "naics_note": "NAICS 561720 is janitorial services and is broader than residential cleaning.",
     "businesses_per_10k_residents": 0.66,
-    "business_density_per_sq_mi": 0.157
+    "business_density_per_sq_mi": 0.157,
+    "broad_mapped_provider_count": 2,
+    "direct_competitor_count": 0,
+    "relationship_breakdown": {
+      "direct_competitor": 0,
+      "close_substitute": 2,
+      "indirect_competitor": 0,
+      "adjacent_industry": 0,
+      "unclassified": 0
+    },
+    "direct_businesses_per_10k_residents": 0.0,
+    "data_quality": {
+      "record_count": 2,
+      "duplicate_candidate_count": 0,
+      "unknown_operating_status_count": 1,
+      "missing_coordinates_count": 0,
+      "classification_confidence_distribution": {
+        "high": 0,
+        "medium": 2,
+        "low": 0,
+        "unknown": 0
+      },
+      "relationship_distribution": {
+        "close_substitute": 2
+      },
+      "duplicate_rule": "normalized_name_and_proximity_0.05_miles"
+    },
+    "geographic_scope": {
+      "scope_type": "city",
+      "origin": {
+        "lat": 37.268326,
+        "lng": -122.02622
+      },
+      "origin_source": "gazetteer_or_tiger_centroid",
+      "radius_miles": null,
+      "boundary_id": "0670280",
+      "denominator_scope": "city",
+      "exact": true,
+      "estimation": null
+    }
   },
   {
     "city": "Sunnyvale",
@@ -1008,7 +3417,47 @@
     ],
     "naics_note": "NAICS 722515 also includes coffee and snack bars; CBP/ZBP cannot split dessert from coffee.",
     "businesses_per_10k_residents": 3.566,
-    "business_density_per_sq_mi": 2.493
+    "business_density_per_sq_mi": 2.493,
+    "broad_mapped_provider_count": 55,
+    "direct_competitor_count": 18,
+    "relationship_breakdown": {
+      "direct_competitor": 18,
+      "close_substitute": 37,
+      "indirect_competitor": 0,
+      "adjacent_industry": 0,
+      "unclassified": 0
+    },
+    "direct_businesses_per_10k_residents": 1.167,
+    "data_quality": {
+      "record_count": 55,
+      "duplicate_candidate_count": 0,
+      "unknown_operating_status_count": 20,
+      "missing_coordinates_count": 0,
+      "classification_confidence_distribution": {
+        "high": 47,
+        "medium": 8,
+        "low": 0,
+        "unknown": 0
+      },
+      "relationship_distribution": {
+        "direct_competitor": 18,
+        "close_substitute": 37
+      },
+      "duplicate_rule": "normalized_name_and_proximity_0.05_miles"
+    },
+    "geographic_scope": {
+      "scope_type": "city",
+      "origin": {
+        "lat": 37.385797,
+        "lng": -122.026316
+      },
+      "origin_source": "gazetteer_or_tiger_centroid",
+      "radius_miles": null,
+      "boundary_id": "0677000",
+      "denominator_scope": "city",
+      "exact": true,
+      "estimation": null
+    }
   },
   {
     "city": "Sunnyvale",
@@ -1023,7 +3472,47 @@
     ],
     "naics_note": "NAICS 722515 also includes ice cream and snack bars; CBP/ZBP cannot split coffee from dessert.",
     "businesses_per_10k_residents": 3.501,
-    "business_density_per_sq_mi": 2.448
+    "business_density_per_sq_mi": 2.448,
+    "broad_mapped_provider_count": 54,
+    "direct_competitor_count": 34,
+    "relationship_breakdown": {
+      "direct_competitor": 34,
+      "close_substitute": 20,
+      "indirect_competitor": 0,
+      "adjacent_industry": 0,
+      "unclassified": 0
+    },
+    "direct_businesses_per_10k_residents": 2.204,
+    "data_quality": {
+      "record_count": 54,
+      "duplicate_candidate_count": 0,
+      "unknown_operating_status_count": 15,
+      "missing_coordinates_count": 0,
+      "classification_confidence_distribution": {
+        "high": 34,
+        "medium": 20,
+        "low": 0,
+        "unknown": 0
+      },
+      "relationship_distribution": {
+        "direct_competitor": 34,
+        "close_substitute": 20
+      },
+      "duplicate_rule": "normalized_name_and_proximity_0.05_miles"
+    },
+    "geographic_scope": {
+      "scope_type": "city",
+      "origin": {
+        "lat": 37.385797,
+        "lng": -122.026316
+      },
+      "origin_source": "gazetteer_or_tiger_centroid",
+      "radius_miles": null,
+      "boundary_id": "0677000",
+      "denominator_scope": "city",
+      "exact": true,
+      "estimation": null
+    }
   },
   {
     "city": "Sunnyvale",
@@ -1045,7 +3534,47 @@
     ],
     "naics_note": null,
     "businesses_per_10k_residents": 8.493,
-    "business_density_per_sq_mi": 5.938
+    "business_density_per_sq_mi": 5.938,
+    "broad_mapped_provider_count": 131,
+    "direct_competitor_count": 97,
+    "relationship_breakdown": {
+      "direct_competitor": 97,
+      "close_substitute": 34,
+      "indirect_competitor": 0,
+      "adjacent_industry": 0,
+      "unclassified": 0
+    },
+    "direct_businesses_per_10k_residents": 6.289,
+    "data_quality": {
+      "record_count": 131,
+      "duplicate_candidate_count": 0,
+      "unknown_operating_status_count": 27,
+      "missing_coordinates_count": 0,
+      "classification_confidence_distribution": {
+        "high": 97,
+        "medium": 34,
+        "low": 0,
+        "unknown": 0
+      },
+      "relationship_distribution": {
+        "close_substitute": 34,
+        "direct_competitor": 97
+      },
+      "duplicate_rule": "normalized_name_and_proximity_0.05_miles"
+    },
+    "geographic_scope": {
+      "scope_type": "city",
+      "origin": {
+        "lat": 37.385797,
+        "lng": -122.026316
+      },
+      "origin_source": "gazetteer_or_tiger_centroid",
+      "radius_miles": null,
+      "boundary_id": "0677000",
+      "denominator_scope": "city",
+      "exact": true,
+      "estimation": null
+    }
   },
   {
     "city": "Sunnyvale",
@@ -1060,7 +3589,47 @@
     ],
     "naics_note": "NAICS 811192 is car washes; mobile detailing is not separately tabulated.",
     "businesses_per_10k_residents": 0.713,
-    "business_density_per_sq_mi": 0.499
+    "business_density_per_sq_mi": 0.499,
+    "broad_mapped_provider_count": 11,
+    "direct_competitor_count": 0,
+    "relationship_breakdown": {
+      "direct_competitor": 0,
+      "close_substitute": 6,
+      "indirect_competitor": 5,
+      "adjacent_industry": 0,
+      "unclassified": 0
+    },
+    "direct_businesses_per_10k_residents": 0.0,
+    "data_quality": {
+      "record_count": 11,
+      "duplicate_candidate_count": 0,
+      "unknown_operating_status_count": 2,
+      "missing_coordinates_count": 0,
+      "classification_confidence_distribution": {
+        "high": 0,
+        "medium": 11,
+        "low": 0,
+        "unknown": 0
+      },
+      "relationship_distribution": {
+        "close_substitute": 6,
+        "indirect_competitor": 5
+      },
+      "duplicate_rule": "normalized_name_and_proximity_0.05_miles"
+    },
+    "geographic_scope": {
+      "scope_type": "city",
+      "origin": {
+        "lat": 37.385797,
+        "lng": -122.026316
+      },
+      "origin_source": "gazetteer_or_tiger_centroid",
+      "radius_miles": null,
+      "boundary_id": "0677000",
+      "denominator_scope": "city",
+      "exact": true,
+      "estimation": null
+    }
   },
   {
     "city": "Sunnyvale",
@@ -1075,7 +3644,48 @@
     ],
     "naics_note": null,
     "businesses_per_10k_residents": 5.187,
-    "business_density_per_sq_mi": 3.626
+    "business_density_per_sq_mi": 3.626,
+    "broad_mapped_provider_count": 80,
+    "direct_competitor_count": 58,
+    "relationship_breakdown": {
+      "direct_competitor": 58,
+      "close_substitute": 20,
+      "indirect_competitor": 0,
+      "adjacent_industry": 2,
+      "unclassified": 0
+    },
+    "direct_businesses_per_10k_residents": 3.76,
+    "data_quality": {
+      "record_count": 80,
+      "duplicate_candidate_count": 2,
+      "unknown_operating_status_count": 35,
+      "missing_coordinates_count": 0,
+      "classification_confidence_distribution": {
+        "high": 58,
+        "medium": 22,
+        "low": 0,
+        "unknown": 0
+      },
+      "relationship_distribution": {
+        "direct_competitor": 58,
+        "close_substitute": 20,
+        "adjacent_industry": 2
+      },
+      "duplicate_rule": "normalized_name_and_proximity_0.05_miles"
+    },
+    "geographic_scope": {
+      "scope_type": "city",
+      "origin": {
+        "lat": 37.385797,
+        "lng": -122.026316
+      },
+      "origin_source": "gazetteer_or_tiger_centroid",
+      "radius_miles": null,
+      "boundary_id": "0677000",
+      "denominator_scope": "city",
+      "exact": true,
+      "estimation": null
+    }
   },
   {
     "city": "Sunnyvale",
@@ -1094,7 +3704,47 @@
     ],
     "naics_note": "NAICS specialty-trade contractors; excludes some handyman sole proprietors without paid employees.",
     "businesses_per_10k_residents": 15.95,
-    "business_density_per_sq_mi": 11.151
+    "business_density_per_sq_mi": 11.151,
+    "broad_mapped_provider_count": 246,
+    "direct_competitor_count": 39,
+    "relationship_breakdown": {
+      "direct_competitor": 39,
+      "close_substitute": 207,
+      "indirect_competitor": 0,
+      "adjacent_industry": 0,
+      "unclassified": 0
+    },
+    "direct_businesses_per_10k_residents": 2.529,
+    "data_quality": {
+      "record_count": 246,
+      "duplicate_candidate_count": 2,
+      "unknown_operating_status_count": 36,
+      "missing_coordinates_count": 0,
+      "classification_confidence_distribution": {
+        "high": 39,
+        "medium": 207,
+        "low": 0,
+        "unknown": 0
+      },
+      "relationship_distribution": {
+        "close_substitute": 207,
+        "direct_competitor": 39
+      },
+      "duplicate_rule": "normalized_name_and_proximity_0.05_miles"
+    },
+    "geographic_scope": {
+      "scope_type": "city",
+      "origin": {
+        "lat": 37.385797,
+        "lng": -122.026316
+      },
+      "origin_source": "gazetteer_or_tiger_centroid",
+      "radius_miles": null,
+      "boundary_id": "0677000",
+      "denominator_scope": "city",
+      "exact": true,
+      "estimation": null
+    }
   },
   {
     "city": "Sunnyvale",
@@ -1109,7 +3759,46 @@
     ],
     "naics_note": "NAICS 812910 includes pet care services beyond grooming.",
     "businesses_per_10k_residents": 0.13,
-    "business_density_per_sq_mi": 0.091
+    "business_density_per_sq_mi": 0.091,
+    "broad_mapped_provider_count": 2,
+    "direct_competitor_count": 2,
+    "relationship_breakdown": {
+      "direct_competitor": 2,
+      "close_substitute": 0,
+      "indirect_competitor": 0,
+      "adjacent_industry": 0,
+      "unclassified": 0
+    },
+    "direct_businesses_per_10k_residents": 0.13,
+    "data_quality": {
+      "record_count": 2,
+      "duplicate_candidate_count": 0,
+      "unknown_operating_status_count": 0,
+      "missing_coordinates_count": 0,
+      "classification_confidence_distribution": {
+        "high": 2,
+        "medium": 0,
+        "low": 0,
+        "unknown": 0
+      },
+      "relationship_distribution": {
+        "direct_competitor": 2
+      },
+      "duplicate_rule": "normalized_name_and_proximity_0.05_miles"
+    },
+    "geographic_scope": {
+      "scope_type": "city",
+      "origin": {
+        "lat": 37.385797,
+        "lng": -122.026316
+      },
+      "origin_source": "gazetteer_or_tiger_centroid",
+      "radius_miles": null,
+      "boundary_id": "0677000",
+      "denominator_scope": "city",
+      "exact": true,
+      "estimation": null
+    }
   },
   {
     "city": "Sunnyvale",
@@ -1126,7 +3815,49 @@
     ],
     "naics_note": null,
     "businesses_per_10k_residents": 48.886,
-    "business_density_per_sq_mi": 34.18
+    "business_density_per_sq_mi": 34.18,
+    "broad_mapped_provider_count": 754,
+    "direct_competitor_count": 628,
+    "relationship_breakdown": {
+      "direct_competitor": 628,
+      "close_substitute": 77,
+      "indirect_competitor": 47,
+      "adjacent_industry": 0,
+      "unclassified": 2
+    },
+    "direct_businesses_per_10k_residents": 40.717,
+    "data_quality": {
+      "record_count": 754,
+      "duplicate_candidate_count": 12,
+      "unknown_operating_status_count": 271,
+      "missing_coordinates_count": 0,
+      "classification_confidence_distribution": {
+        "high": 628,
+        "medium": 124,
+        "low": 2,
+        "unknown": 0
+      },
+      "relationship_distribution": {
+        "direct_competitor": 628,
+        "close_substitute": 77,
+        "indirect_competitor": 47,
+        "unclassified": 2
+      },
+      "duplicate_rule": "normalized_name_and_proximity_0.05_miles"
+    },
+    "geographic_scope": {
+      "scope_type": "city",
+      "origin": {
+        "lat": 37.385797,
+        "lng": -122.026316
+      },
+      "origin_source": "gazetteer_or_tiger_centroid",
+      "radius_miles": null,
+      "boundary_id": "0677000",
+      "denominator_scope": "city",
+      "exact": true,
+      "estimation": null
+    }
   },
   {
     "city": "Sunnyvale",
@@ -1144,7 +3875,48 @@
     ],
     "naics_note": null,
     "businesses_per_10k_residents": 23.146,
-    "business_density_per_sq_mi": 16.183
+    "business_density_per_sq_mi": 16.183,
+    "broad_mapped_provider_count": 357,
+    "direct_competitor_count": 204,
+    "relationship_breakdown": {
+      "direct_competitor": 204,
+      "close_substitute": 80,
+      "indirect_competitor": 73,
+      "adjacent_industry": 0,
+      "unclassified": 0
+    },
+    "direct_businesses_per_10k_residents": 13.226,
+    "data_quality": {
+      "record_count": 357,
+      "duplicate_candidate_count": 4,
+      "unknown_operating_status_count": 95,
+      "missing_coordinates_count": 0,
+      "classification_confidence_distribution": {
+        "high": 204,
+        "medium": 153,
+        "low": 0,
+        "unknown": 0
+      },
+      "relationship_distribution": {
+        "indirect_competitor": 73,
+        "direct_competitor": 204,
+        "close_substitute": 80
+      },
+      "duplicate_rule": "normalized_name_and_proximity_0.05_miles"
+    },
+    "geographic_scope": {
+      "scope_type": "city",
+      "origin": {
+        "lat": 37.385797,
+        "lng": -122.026316
+      },
+      "origin_source": "gazetteer_or_tiger_centroid",
+      "radius_miles": null,
+      "boundary_id": "0677000",
+      "denominator_scope": "city",
+      "exact": true,
+      "estimation": null
+    }
   },
   {
     "city": "Sunnyvale",
@@ -1159,7 +3931,49 @@
     ],
     "naics_note": "NAICS 561720 is janitorial services and is broader than residential cleaning.",
     "businesses_per_10k_residents": 1.297,
-    "business_density_per_sq_mi": 0.907
+    "business_density_per_sq_mi": 0.907,
+    "broad_mapped_provider_count": 20,
+    "direct_competitor_count": 6,
+    "relationship_breakdown": {
+      "direct_competitor": 6,
+      "close_substitute": 11,
+      "indirect_competitor": 1,
+      "adjacent_industry": 2,
+      "unclassified": 0
+    },
+    "direct_businesses_per_10k_residents": 0.389,
+    "data_quality": {
+      "record_count": 20,
+      "duplicate_candidate_count": 0,
+      "unknown_operating_status_count": 2,
+      "missing_coordinates_count": 0,
+      "classification_confidence_distribution": {
+        "high": 6,
+        "medium": 14,
+        "low": 0,
+        "unknown": 0
+      },
+      "relationship_distribution": {
+        "close_substitute": 11,
+        "direct_competitor": 6,
+        "indirect_competitor": 1,
+        "adjacent_industry": 2
+      },
+      "duplicate_rule": "normalized_name_and_proximity_0.05_miles"
+    },
+    "geographic_scope": {
+      "scope_type": "city",
+      "origin": {
+        "lat": 37.385797,
+        "lng": -122.026316
+      },
+      "origin_source": "gazetteer_or_tiger_centroid",
+      "radius_miles": null,
+      "boundary_id": "0677000",
+      "denominator_scope": "city",
+      "exact": true,
+      "estimation": null
+    }
   },
   {
     "city": "Santa Cruz",
@@ -1174,7 +3988,48 @@
     ],
     "naics_note": "NAICS 722515 also includes coffee and snack bars; CBP/ZBP cannot split dessert from coffee.",
     "businesses_per_10k_residents": 8.928,
-    "business_density_per_sq_mi": 4.317
+    "business_density_per_sq_mi": 4.317,
+    "broad_mapped_provider_count": 55,
+    "direct_competitor_count": 22,
+    "relationship_breakdown": {
+      "direct_competitor": 22,
+      "close_substitute": 32,
+      "indirect_competitor": 1,
+      "adjacent_industry": 0,
+      "unclassified": 0
+    },
+    "direct_businesses_per_10k_residents": 3.571,
+    "data_quality": {
+      "record_count": 55,
+      "duplicate_candidate_count": 0,
+      "unknown_operating_status_count": 18,
+      "missing_coordinates_count": 0,
+      "classification_confidence_distribution": {
+        "high": 48,
+        "medium": 7,
+        "low": 0,
+        "unknown": 0
+      },
+      "relationship_distribution": {
+        "close_substitute": 32,
+        "direct_competitor": 22,
+        "indirect_competitor": 1
+      },
+      "duplicate_rule": "normalized_name_and_proximity_0.05_miles"
+    },
+    "geographic_scope": {
+      "scope_type": "city",
+      "origin": {
+        "lat": 36.974385,
+        "lng": -122.035268
+      },
+      "origin_source": "gazetteer_or_tiger_centroid",
+      "radius_miles": null,
+      "boundary_id": "0669112",
+      "denominator_scope": "city",
+      "exact": true,
+      "estimation": null
+    }
   },
   {
     "city": "Santa Cruz",
@@ -1189,7 +4044,47 @@
     ],
     "naics_note": "NAICS 722515 also includes ice cream and snack bars; CBP/ZBP cannot split coffee from dessert.",
     "businesses_per_10k_residents": 13.148,
-    "business_density_per_sq_mi": 6.357
+    "business_density_per_sq_mi": 6.357,
+    "broad_mapped_provider_count": 81,
+    "direct_competitor_count": 47,
+    "relationship_breakdown": {
+      "direct_competitor": 47,
+      "close_substitute": 34,
+      "indirect_competitor": 0,
+      "adjacent_industry": 0,
+      "unclassified": 0
+    },
+    "direct_businesses_per_10k_residents": 7.629,
+    "data_quality": {
+      "record_count": 81,
+      "duplicate_candidate_count": 0,
+      "unknown_operating_status_count": 33,
+      "missing_coordinates_count": 0,
+      "classification_confidence_distribution": {
+        "high": 47,
+        "medium": 34,
+        "low": 0,
+        "unknown": 0
+      },
+      "relationship_distribution": {
+        "direct_competitor": 47,
+        "close_substitute": 34
+      },
+      "duplicate_rule": "normalized_name_and_proximity_0.05_miles"
+    },
+    "geographic_scope": {
+      "scope_type": "city",
+      "origin": {
+        "lat": 36.974385,
+        "lng": -122.035268
+      },
+      "origin_source": "gazetteer_or_tiger_centroid",
+      "radius_miles": null,
+      "boundary_id": "0669112",
+      "denominator_scope": "city",
+      "exact": true,
+      "estimation": null
+    }
   },
   {
     "city": "Santa Cruz",
@@ -1211,7 +4106,47 @@
     ],
     "naics_note": null,
     "businesses_per_10k_residents": 9.901,
-    "business_density_per_sq_mi": 4.788
+    "business_density_per_sq_mi": 4.788,
+    "broad_mapped_provider_count": 61,
+    "direct_competitor_count": 42,
+    "relationship_breakdown": {
+      "direct_competitor": 42,
+      "close_substitute": 19,
+      "indirect_competitor": 0,
+      "adjacent_industry": 0,
+      "unclassified": 0
+    },
+    "direct_businesses_per_10k_residents": 6.817,
+    "data_quality": {
+      "record_count": 61,
+      "duplicate_candidate_count": 0,
+      "unknown_operating_status_count": 13,
+      "missing_coordinates_count": 0,
+      "classification_confidence_distribution": {
+        "high": 42,
+        "medium": 19,
+        "low": 0,
+        "unknown": 0
+      },
+      "relationship_distribution": {
+        "direct_competitor": 42,
+        "close_substitute": 19
+      },
+      "duplicate_rule": "normalized_name_and_proximity_0.05_miles"
+    },
+    "geographic_scope": {
+      "scope_type": "city",
+      "origin": {
+        "lat": 36.974385,
+        "lng": -122.035268
+      },
+      "origin_source": "gazetteer_or_tiger_centroid",
+      "radius_miles": null,
+      "boundary_id": "0669112",
+      "denominator_scope": "city",
+      "exact": true,
+      "estimation": null
+    }
   },
   {
     "city": "Santa Cruz",
@@ -1226,7 +4161,47 @@
     ],
     "naics_note": "NAICS 811192 is car washes; mobile detailing is not separately tabulated.",
     "businesses_per_10k_residents": 0.812,
-    "business_density_per_sq_mi": 0.392
+    "business_density_per_sq_mi": 0.392,
+    "broad_mapped_provider_count": 5,
+    "direct_competitor_count": 0,
+    "relationship_breakdown": {
+      "direct_competitor": 0,
+      "close_substitute": 2,
+      "indirect_competitor": 3,
+      "adjacent_industry": 0,
+      "unclassified": 0
+    },
+    "direct_businesses_per_10k_residents": 0.0,
+    "data_quality": {
+      "record_count": 5,
+      "duplicate_candidate_count": 0,
+      "unknown_operating_status_count": 2,
+      "missing_coordinates_count": 0,
+      "classification_confidence_distribution": {
+        "high": 0,
+        "medium": 5,
+        "low": 0,
+        "unknown": 0
+      },
+      "relationship_distribution": {
+        "indirect_competitor": 3,
+        "close_substitute": 2
+      },
+      "duplicate_rule": "normalized_name_and_proximity_0.05_miles"
+    },
+    "geographic_scope": {
+      "scope_type": "city",
+      "origin": {
+        "lat": 36.974385,
+        "lng": -122.035268
+      },
+      "origin_source": "gazetteer_or_tiger_centroid",
+      "radius_miles": null,
+      "boundary_id": "0669112",
+      "denominator_scope": "city",
+      "exact": true,
+      "estimation": null
+    }
   },
   {
     "city": "Santa Cruz",
@@ -1241,7 +4216,48 @@
     ],
     "naics_note": null,
     "businesses_per_10k_residents": 8.928,
-    "business_density_per_sq_mi": 4.317
+    "business_density_per_sq_mi": 4.317,
+    "broad_mapped_provider_count": 55,
+    "direct_competitor_count": 31,
+    "relationship_breakdown": {
+      "direct_competitor": 31,
+      "close_substitute": 23,
+      "indirect_competitor": 0,
+      "adjacent_industry": 1,
+      "unclassified": 0
+    },
+    "direct_businesses_per_10k_residents": 5.032,
+    "data_quality": {
+      "record_count": 55,
+      "duplicate_candidate_count": 2,
+      "unknown_operating_status_count": 10,
+      "missing_coordinates_count": 0,
+      "classification_confidence_distribution": {
+        "high": 31,
+        "medium": 24,
+        "low": 0,
+        "unknown": 0
+      },
+      "relationship_distribution": {
+        "direct_competitor": 31,
+        "close_substitute": 23,
+        "adjacent_industry": 1
+      },
+      "duplicate_rule": "normalized_name_and_proximity_0.05_miles"
+    },
+    "geographic_scope": {
+      "scope_type": "city",
+      "origin": {
+        "lat": 36.974385,
+        "lng": -122.035268
+      },
+      "origin_source": "gazetteer_or_tiger_centroid",
+      "radius_miles": null,
+      "boundary_id": "0669112",
+      "denominator_scope": "city",
+      "exact": true,
+      "estimation": null
+    }
   },
   {
     "city": "Santa Cruz",
@@ -1260,7 +4276,47 @@
     ],
     "naics_note": "NAICS specialty-trade contractors; excludes some handyman sole proprietors without paid employees.",
     "businesses_per_10k_residents": 24.673,
-    "business_density_per_sq_mi": 11.93
+    "business_density_per_sq_mi": 11.93,
+    "broad_mapped_provider_count": 152,
+    "direct_competitor_count": 20,
+    "relationship_breakdown": {
+      "direct_competitor": 20,
+      "close_substitute": 132,
+      "indirect_competitor": 0,
+      "adjacent_industry": 0,
+      "unclassified": 0
+    },
+    "direct_businesses_per_10k_residents": 3.246,
+    "data_quality": {
+      "record_count": 152,
+      "duplicate_candidate_count": 2,
+      "unknown_operating_status_count": 23,
+      "missing_coordinates_count": 0,
+      "classification_confidence_distribution": {
+        "high": 20,
+        "medium": 132,
+        "low": 0,
+        "unknown": 0
+      },
+      "relationship_distribution": {
+        "close_substitute": 132,
+        "direct_competitor": 20
+      },
+      "duplicate_rule": "normalized_name_and_proximity_0.05_miles"
+    },
+    "geographic_scope": {
+      "scope_type": "city",
+      "origin": {
+        "lat": 36.974385,
+        "lng": -122.035268
+      },
+      "origin_source": "gazetteer_or_tiger_centroid",
+      "radius_miles": null,
+      "boundary_id": "0669112",
+      "denominator_scope": "city",
+      "exact": true,
+      "estimation": null
+    }
   },
   {
     "city": "Santa Cruz",
@@ -1275,7 +4331,46 @@
     ],
     "naics_note": "NAICS 812910 includes pet care services beyond grooming.",
     "businesses_per_10k_residents": 0.487,
-    "business_density_per_sq_mi": 0.235
+    "business_density_per_sq_mi": 0.235,
+    "broad_mapped_provider_count": 3,
+    "direct_competitor_count": 3,
+    "relationship_breakdown": {
+      "direct_competitor": 3,
+      "close_substitute": 0,
+      "indirect_competitor": 0,
+      "adjacent_industry": 0,
+      "unclassified": 0
+    },
+    "direct_businesses_per_10k_residents": 0.487,
+    "data_quality": {
+      "record_count": 3,
+      "duplicate_candidate_count": 0,
+      "unknown_operating_status_count": 0,
+      "missing_coordinates_count": 0,
+      "classification_confidence_distribution": {
+        "high": 3,
+        "medium": 0,
+        "low": 0,
+        "unknown": 0
+      },
+      "relationship_distribution": {
+        "direct_competitor": 3
+      },
+      "duplicate_rule": "normalized_name_and_proximity_0.05_miles"
+    },
+    "geographic_scope": {
+      "scope_type": "city",
+      "origin": {
+        "lat": 36.974385,
+        "lng": -122.035268
+      },
+      "origin_source": "gazetteer_or_tiger_centroid",
+      "radius_miles": null,
+      "boundary_id": "0669112",
+      "denominator_scope": "city",
+      "exact": true,
+      "estimation": null
+    }
   },
   {
     "city": "Santa Cruz",
@@ -1292,7 +4387,49 @@
     ],
     "naics_note": null,
     "businesses_per_10k_residents": 67.849,
-    "business_density_per_sq_mi": 32.807
+    "business_density_per_sq_mi": 32.807,
+    "broad_mapped_provider_count": 418,
+    "direct_competitor_count": 342,
+    "relationship_breakdown": {
+      "direct_competitor": 342,
+      "close_substitute": 67,
+      "indirect_competitor": 8,
+      "adjacent_industry": 0,
+      "unclassified": 1
+    },
+    "direct_businesses_per_10k_residents": 55.513,
+    "data_quality": {
+      "record_count": 418,
+      "duplicate_candidate_count": 2,
+      "unknown_operating_status_count": 116,
+      "missing_coordinates_count": 0,
+      "classification_confidence_distribution": {
+        "high": 342,
+        "medium": 75,
+        "low": 1,
+        "unknown": 0
+      },
+      "relationship_distribution": {
+        "direct_competitor": 342,
+        "close_substitute": 67,
+        "indirect_competitor": 8,
+        "unclassified": 1
+      },
+      "duplicate_rule": "normalized_name_and_proximity_0.05_miles"
+    },
+    "geographic_scope": {
+      "scope_type": "city",
+      "origin": {
+        "lat": 36.974385,
+        "lng": -122.035268
+      },
+      "origin_source": "gazetteer_or_tiger_centroid",
+      "radius_miles": null,
+      "boundary_id": "0669112",
+      "denominator_scope": "city",
+      "exact": true,
+      "estimation": null
+    }
   },
   {
     "city": "Santa Cruz",
@@ -1310,7 +4447,48 @@
     ],
     "naics_note": null,
     "businesses_per_10k_residents": 35.873,
-    "business_density_per_sq_mi": 17.346
+    "business_density_per_sq_mi": 17.346,
+    "broad_mapped_provider_count": 221,
+    "direct_competitor_count": 73,
+    "relationship_breakdown": {
+      "direct_competitor": 73,
+      "close_substitute": 88,
+      "indirect_competitor": 60,
+      "adjacent_industry": 0,
+      "unclassified": 0
+    },
+    "direct_businesses_per_10k_residents": 11.849,
+    "data_quality": {
+      "record_count": 221,
+      "duplicate_candidate_count": 0,
+      "unknown_operating_status_count": 57,
+      "missing_coordinates_count": 0,
+      "classification_confidence_distribution": {
+        "high": 73,
+        "medium": 148,
+        "low": 0,
+        "unknown": 0
+      },
+      "relationship_distribution": {
+        "indirect_competitor": 60,
+        "direct_competitor": 73,
+        "close_substitute": 88
+      },
+      "duplicate_rule": "normalized_name_and_proximity_0.05_miles"
+    },
+    "geographic_scope": {
+      "scope_type": "city",
+      "origin": {
+        "lat": 36.974385,
+        "lng": -122.035268
+      },
+      "origin_source": "gazetteer_or_tiger_centroid",
+      "radius_miles": null,
+      "boundary_id": "0669112",
+      "denominator_scope": "city",
+      "exact": true,
+      "estimation": null
+    }
   },
   {
     "city": "Santa Cruz",
@@ -1325,6 +4503,47 @@
     ],
     "naics_note": "NAICS 561720 is janitorial services and is broader than residential cleaning.",
     "businesses_per_10k_residents": 1.299,
-    "business_density_per_sq_mi": 0.628
+    "business_density_per_sq_mi": 0.628,
+    "broad_mapped_provider_count": 8,
+    "direct_competitor_count": 4,
+    "relationship_breakdown": {
+      "direct_competitor": 4,
+      "close_substitute": 3,
+      "indirect_competitor": 1,
+      "adjacent_industry": 0,
+      "unclassified": 0
+    },
+    "direct_businesses_per_10k_residents": 0.649,
+    "data_quality": {
+      "record_count": 8,
+      "duplicate_candidate_count": 0,
+      "unknown_operating_status_count": 1,
+      "missing_coordinates_count": 0,
+      "classification_confidence_distribution": {
+        "high": 4,
+        "medium": 4,
+        "low": 0,
+        "unknown": 0
+      },
+      "relationship_distribution": {
+        "close_substitute": 3,
+        "direct_competitor": 4,
+        "indirect_competitor": 1
+      },
+      "duplicate_rule": "normalized_name_and_proximity_0.05_miles"
+    },
+    "geographic_scope": {
+      "scope_type": "city",
+      "origin": {
+        "lat": 36.974385,
+        "lng": -122.035268
+      },
+      "origin_source": "gazetteer_or_tiger_centroid",
+      "radius_miles": null,
+      "boundary_id": "0669112",
+      "denominator_scope": "city",
+      "exact": true,
+      "estimation": null
+    }
   }
 ]

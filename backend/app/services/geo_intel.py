@@ -12,6 +12,14 @@ from sqlalchemy.orm import Session
 
 from app.geo import CITIES, INDUSTRIES, city_from_zip, normalize_city, normalize_industry, normalize_zip
 from app.geo_live.licenses import DATA_ORIGIN_REAL_PUBLIC, attribution_footer
+from app.geo_live.quality import quality_summary
+from app.geo_live.relevance import mapping_tables_payload, relationship_breakdown
+from app.geo_live.scope import (
+    filter_competitors_for_scope,
+    population_for_scope,
+    resolve_geographic_scope,
+    scoped_density,
+)
 from app.geo_live.snapshot import SnapshotMissing, load_snapshot
 from app.models import GeoBoundary, GeoCompetitor, GeoIndustryStat, GeoMarket, GeoSnapshot, new_id
 
@@ -44,6 +52,10 @@ def geographic_status() -> dict[str, Any]:
         "limitations": manifest.get("limitations"),
         "attribution_footer": snap["attribution_footer"],
         "separation_rule": manifest.get("separation_rule"),
+        "data_quality": manifest.get("data_quality"),
+        "source_release": manifest.get("source_release"),
+        "geographic_coverage_limitations": manifest.get("geographic_coverage_limitations"),
+        "category_mapping_tables": manifest.get("category_mapping_tables") or mapping_tables_payload(),
     }
 
 
@@ -77,7 +89,7 @@ def get_market(city: str | None = None, zip_code: str | None = None) -> dict[str
         (f for f in snap["boundaries"]["features"] if f["properties"].get("city") == resolved),
         None,
     )
-    return {
+    payload = {
         "data_origin": DATA_ORIGIN_REAL_PUBLIC,
         "market": _origin_guard(dict(market)),
         "industry_stats": [_origin_guard(dict(s)) for s in stats],
@@ -86,7 +98,24 @@ def get_market(city: str | None = None, zip_code: str | None = None) -> dict[str
         "provenance": geographic_status(),
         "disclaimer": "Real public geographic statistics. These figures are not consumer reviews.",
         "unavailable_metrics": _unavailable_metrics(market),
+        "geographic_scope": market.get("geographic_scope"),
+        "data_quality": market.get("data_quality"),
     }
+    if z:
+        # A ZIP request must not silently reuse citywide denominators.
+        scoped = geographic_intelligence(city=resolved, zip_code=z, industry="any")
+        payload["citywide_reference"] = {
+            "city": market["city"],
+            "population": market.get("population"),
+            "note": "Citywide ACS figures are reference only and are not the ZIP denominator.",
+        }
+        payload["market"] = {**scoped["market"], "data_origin": DATA_ORIGIN_REAL_PUBLIC}
+        payload["geographic_scope"] = scoped["geographic_scope"]
+        payload["population_methodology"] = scoped["population_methodology"]
+        payload["unavailable_metrics"] = scoped["unavailable_metrics"]
+        payload["data_quality"] = scoped["data_quality"]
+        payload["zip_intelligence"] = scoped
+    return payload
 
 
 def list_competitors(
@@ -94,30 +123,50 @@ def list_competitors(
     city: str | None = None,
     zip_code: str | None = None,
     industry: str | None = None,
+    radius_miles: float | None = None,
+    lat: float | None = None,
+    lng: float | None = None,
+    relationship: str | None = None,
     limit: int = 400,
 ) -> dict[str, Any]:
     snap = load_snapshot()
-    resolved = normalize_city(city) or city_from_zip(zip_code) or city
     slug = normalize_industry(industry) if industry else "any"
-    z = normalize_zip(zip_code)
+    scope = resolve_geographic_scope(
+        city=city,
+        zip_code=zip_code,
+        radius_miles=radius_miles,
+        lat=lat,
+        lng=lng,
+        zip_features=snap["zip_boundaries"]["features"],
+        city_features=snap["boundaries"]["features"],
+    )
     rows = []
-    for rec in snap["competitors"]:
+    scoped = filter_competitors_for_scope(
+        snap["competitors"],
+        scope,
+        zip_features=snap["zip_boundaries"]["features"],
+        city_features=snap["boundaries"]["features"],
+    )
+    for rec in scoped:
         _origin_guard(rec)
-        if resolved and rec.get("city") != resolved:
-            continue
-        if z and rec.get("zip_code") != z:
-            continue
         if slug and slug != "any" and rec.get("industry") != slug:
+            continue
+        if relationship and rec.get("relationship") != relationship:
             continue
         rows.append(rec)
     total = len(rows)
     clipped = _spatial_sample(rows, max(1, min(limit, 2000)))
     return {
         "data_origin": DATA_ORIGIN_REAL_PUBLIC,
-        "city": resolved,
-        "zip_code": z,
+        "city": scope.get("city"),
+        "zip_code": scope.get("zip_code"),
         "industry": slug or "any",
+        "geographic_scope": scope,
         "total": total,
+        "broad_mapped_provider_count": total if not relationship else None,
+        "direct_competitor_count": sum(1 for rec in rows if rec.get("relationship") == "direct_competitor"),
+        "relationship_breakdown": relationship_breakdown(rows),
+        "data_quality": quality_summary(rows),
         "returned": len(clipped),
         "truncated": total > len(clipped),
         "competitors": clipped,
@@ -126,6 +175,138 @@ def list_competitors(
             "They are not synthetic demonstration businesses."
         ),
         "provenance": geographic_status(),
+    }
+
+
+def geographic_intelligence(
+    *,
+    city: str | None = None,
+    zip_code: str | None = None,
+    industry: str | None = None,
+    radius_miles: float | None = None,
+    lat: float | None = None,
+    lng: float | None = None,
+) -> dict[str, Any]:
+    snap = load_snapshot()
+    slug = normalize_industry(industry) if industry else "any"
+    scope = resolve_geographic_scope(
+        city=city,
+        zip_code=zip_code,
+        radius_miles=radius_miles,
+        lat=lat,
+        lng=lng,
+        zip_features=snap["zip_boundaries"]["features"],
+        city_features=snap["boundaries"]["features"],
+    )
+    competitors = filter_competitors_for_scope(
+        snap["competitors"],
+        scope,
+        zip_features=snap["zip_boundaries"]["features"],
+        city_features=snap["boundaries"]["features"],
+    )
+    if slug and slug != "any":
+        industry_rows = [c for c in competitors if c.get("industry") == slug]
+    else:
+        industry_rows = competitors
+    denom = population_for_scope(
+        scope,
+        markets=snap["markets"],
+        zip_features=snap["zip_boundaries"]["features"],
+    )
+    scope = {
+        **scope,
+        "denominator_scope": denom.get("denominator_scope"),
+        "exact": bool(denom.get("exact")) and scope["scope_type"] in {"city", "zip"},
+        "estimation": None
+        if denom.get("exact")
+        else {
+            "methodology": denom.get("methodology"),
+            "uncertainty_note": denom.get("uncertainty_note"),
+        },
+    }
+    broad = len(industry_rows)
+    direct = sum(1 for c in industry_rows if c.get("relationship") == "direct_competitor")
+    density = scoped_density(denom.get("population"), broad, denom.get("area_sq_mi"))
+    city_market = next((m for m in snap["markets"] if m["city"] == scope.get("city")), None)
+    # Citywide ACS fields are returned only for city scope.
+    market_view = {
+        "city": scope.get("city"),
+        "data_origin": DATA_ORIGIN_REAL_PUBLIC,
+        "population": denom.get("population"),
+        "median_household_income": denom.get("median_household_income")
+        if scope["scope_type"] == "city"
+        else None,
+        "median_age": denom.get("median_age") if scope["scope_type"] == "city" else None,
+        "population_growth_pct": denom.get("population_growth_pct") if scope["scope_type"] == "city" else None,
+        "area_sq_mi": denom.get("area_sq_mi"),
+        "overture_business_count": len(competitors),
+        "broad_mapped_provider_count": broad,
+        "direct_competitor_count": direct,
+        "relationship_breakdown": relationship_breakdown(industry_rows),
+        **density,
+        "direct_businesses_per_10k_residents": scoped_density(denom.get("population"), direct, denom.get("area_sq_mi"))[
+            "businesses_per_10k_residents"
+        ],
+    }
+    if scope["scope_type"] == "city" and city_market:
+        market_view["population_growth_vintages"] = city_market.get("population_growth_vintages")
+        market_view["median_household_income_topcoded"] = city_market.get("median_household_income_topcoded")
+        market_view["age_distribution"] = city_market.get("age_distribution")
+    unavailable = []
+    for key in ("population", "median_household_income", "median_age", "population_growth_pct", "area_sq_mi"):
+        if market_view.get(key) is None:
+            unavailable.append(
+                {
+                    "metric": key,
+                    "available": False,
+                    "value": None,
+                    "reason": denom.get("uncertainty_note") or "Metric unavailable for this geographic scope.",
+                }
+            )
+    boundary = None
+    if scope["scope_type"] == "zip":
+        boundary = next(
+            (f for f in snap["zip_boundaries"]["features"] if f["properties"].get("zip_code") == scope.get("zip_code")),
+            None,
+        )
+    elif scope.get("city"):
+        boundary = next(
+            (f for f in snap["boundaries"]["features"] if f["properties"].get("city") == scope.get("city")),
+            None,
+        )
+    return {
+        "available": True,
+        "data_origin": DATA_ORIGIN_REAL_PUBLIC,
+        "review_signals_are_separate": True,
+        "geographic_scope": scope,
+        "population_methodology": {
+            "methodology": denom.get("methodology"),
+            "exact": denom.get("exact"),
+            "uncertainty_note": denom.get("uncertainty_note"),
+            "zcta_ids": denom.get("zcta_ids"),
+        },
+        "market": market_view,
+        "industry": slug or "any",
+        "competitor_total": broad,
+        "direct_competitor_count": direct,
+        "relationship_breakdown": relationship_breakdown(industry_rows),
+        "competitor_preview": _spatial_sample(industry_rows, 25),
+        "boundary": boundary,
+        "data_quality": quality_summary(industry_rows),
+        "unavailable_metrics": unavailable,
+        "category_mapping_tables": mapping_tables_payload(),
+        "attribution_footer": attribution_footer(),
+        "disclaimer": (
+            "Geographic intelligence is real public data. Opportunity scores on this analysis still come from "
+            "the selected review dataset and are labeled separately."
+        ),
+        "scoring_note": (
+            "The original scoring engine is unchanged in this release. Real population and provider density "
+            "are displayed as context and are not silently mixed into review-derived scores."
+        ),
+        "citywide_reference": city_market
+        if scope["scope_type"] != "city"
+        else None,
     }
 
 
@@ -174,42 +355,26 @@ def boundaries_payload(include_zips: bool = True) -> dict[str, Any]:
     return payload
 
 
-def market_intelligence_for_analysis(city: str | None, zip_code: str | None, industry: str | None) -> dict[str, Any]:
+def market_intelligence_for_analysis(
+    city: str | None,
+    zip_code: str | None,
+    industry: str | None,
+    radius_miles: float | None = None,
+) -> dict[str, Any]:
     try:
-        market = get_market(city=city, zip_code=zip_code)
+        # Analysis always carries a radius. Use that scope instead of citywide substitution.
+        return geographic_intelligence(
+            city=city,
+            zip_code=zip_code,
+            industry=industry,
+            radius_miles=radius_miles,
+        )
     except (SnapshotMissing, KeyError, StopIteration):
         return {
             "available": False,
             "data_origin": DATA_ORIGIN_REAL_PUBLIC,
             "reason": "Live geographic snapshot is unavailable or the selected market is outside the cached catalog.",
         }
-    slug = normalize_industry(industry) if industry else "any"
-    stats = market["industry_stats"]
-    selected = None
-    if slug and slug != "any":
-        selected = next((s for s in stats if s["industry"] == slug), None)
-    competitors = list_competitors(city=market["market"]["city"], zip_code=zip_code, industry=slug, limit=250)
-    return {
-        "available": True,
-        "data_origin": DATA_ORIGIN_REAL_PUBLIC,
-        "review_signals_are_separate": True,
-        "market": market["market"],
-        "industry_stat": selected,
-        "industry_stats": stats if slug == "any" else ([selected] if selected else []),
-        "competitor_total": competitors["total"],
-        "competitor_preview": competitors["competitors"][:25],
-        "boundary": market["boundary"],
-        "unavailable_metrics": market["unavailable_metrics"],
-        "attribution_footer": attribution_footer(),
-        "disclaimer": (
-            "Geographic intelligence is real public data. Opportunity scores on this analysis still come from "
-            "the selected review dataset and are labeled separately."
-        ),
-        "scoring_note": (
-            "The original scoring engine is unchanged in this release. Real population and provider density "
-            "are displayed as context and are not silently mixed into review-derived scores."
-        ),
-    }
 
 
 def _unavailable_metrics(market: dict[str, Any]) -> list[dict[str, Any]]:

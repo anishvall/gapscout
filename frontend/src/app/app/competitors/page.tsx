@@ -70,7 +70,7 @@ export default function CompetitorsPage() {
         <p className="mt-1 text-sm text-[var(--muted)]">{realTotal} Overture places in {city}. These locations have no review text attached and are not the synthetic comparison set below.</p>
         <ul className="mt-3 space-y-1 text-sm">
           {realCompetitors.map((b) => (
-            <li key={b.overture_id}>{b.name} · {b.city} · {b.taxonomy_primary || b.basic_category}</li>
+            <li key={b.overture_id}>{b.name} · {b.city} · {b.taxonomy_primary || b.basic_category} · {b.relationship || "unclassified"}</li>
           ))}
         </ul>
       </div>
