@@ -30,6 +30,24 @@ NEXT_PUBLIC_API_URL=http://localhost:8000 npm run dev
 
 Open http://localhost:3000, create an account, load the synthetic dataset, and run an analysis.
 
+## Research CLI (zero paid APIs)
+
+```bash
+pip install -e .
+gapscout research \
+  --location "San Jose, CA" \
+  --radius 15 \
+  --industry any \
+  --budget 100000 \
+  --opportunities 5 \
+  --output pdf \
+  --allow-synthetic
+```
+
+Commercial/default research mode keeps only records with established commercial processing rights. Synthetic and unknown-origin records are excluded unless `--allow-synthetic` or `--allow-unknown` is set for demo or test runs.
+
+`python -m gapscout research ...` is equivalent when `backend` is on `PYTHONPATH`. Each skill can also run alone: `gapscout skill market-discovery --input skills/market-discovery/examples/input.json`.
+
 ## Docker Compose (PostgreSQL + PostGIS/pgvector + Redis)
 
 ```bash

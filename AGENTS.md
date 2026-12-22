@@ -10,4 +10,4 @@ This repository was built by a Cursor cloud agent. Subagents were used for UI wa
 | QA | pytest, evaluation script, smoke tests | Active |
 | Research (competitors, licensing, GTM) | Separate docs to be merged later | Planned |
 
-Do not represent simulated agents as real independently running agents.
+Operational research roles in `backend/app/orchestration/roles.py` are deterministic coordinators over reusable skills. They are separate from software-engineering workstreams. Do not represent simulated agents as real independently running agents.

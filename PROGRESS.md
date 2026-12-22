@@ -2,7 +2,7 @@
 
 ## Current phase
 
-Private GitHub synchronization and shared development with ChatGPT.
+Agent-first architecture on `feature/agent-orchestration`, branched from `develop`.
 
 Central private repository: `https://github.com/anishvall/gapscout`
 
@@ -20,22 +20,26 @@ Central private repository: `https://github.com/anishvall/gapscout`
 - Saved analyses
 - NLP provider interface
 - Automated tests and classifier evaluation
-- Phase 1 research documents added at repository root:
-  - `COMPETITORS.md`
-  - `BRAND_AND_CRITIC.md`
-  - `DATA_SOURCES.md`
-  - `DATA_LICENSING.md`
-  - `BUSINESS_MODEL.md`
-  - `FINANCIAL_PROJECTIONS.md`
-  - `GO_TO_MARKET.md`
-- Shared workflow established: `main` + `develop`, feature branches, and GitHub pull requests for significant changes requiring independent review by ChatGPT
+- Phase 1 research documents added at repository root
+- Shared workflow established: `main` + `develop`, feature branches, and GitHub pull requests
+- Standalone intelligence engine (`backend/app/engine`) wrapping existing scoring, classification, and geography
+- Ten reusable research skills under `skills/`
+- Lean research orchestration with ten operational roles, persistent jobs, DAG/parallel stages, and guardrails
+- `gapscout research` CLI and FastAPI research-job endpoints
+- Zero-paid-API development mode preserved (`cost_usd = 0`, scheduler disabled)
+- PR #1 review fixes: record-level provenance, commercial synthetic exclusion, strict geography, numeric guardrails, capability transparency
+- Backend pytest after review fixes: 85 passed
+- PR #1 commercial eligibility refinement: unknown-origin and unlicensed public records excluded by default, with exclusion counts and demo opt-in flags
+- Backend pytest after commercial eligibility refinement: 89 passed
 
 ## In progress / follow-up
 
+- Independent re-review of PR #1 after commercial evidence eligibility refinement
+- Parallel branches: `feature/scoring-v2`, `feature/live-market-data`
 - Founder review
-- Independent ChatGPT review of significant changes via pull requests
 - Real-world labeled validation set
+- Dashboard UI for submitting and monitoring research jobs
 
 ## Not started (planned)
 
-Billing, alerts, live data APIs, acquisition analyzer, nationwide coverage.
+Billing, alerts, licensed live review APIs, nationwide coverage, public deployment.
