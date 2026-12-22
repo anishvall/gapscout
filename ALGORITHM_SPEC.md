@@ -257,12 +257,19 @@ If \(n=0\), rates and measured scores are unavailable.
 | 2 | `explicit_customer_requests` | Measured from extracted requests |
 | 3 | `active_purchasing_searches` | Measured from `unmet_search` requests |
 | 4 | `stated_willingness_to_pay` | Measured from explicit WTP language |
-| 5 | `quote_requests` | Unavailable unless quote fields are supplied |
-| 6 | `financial_commitments` | Unavailable unless commitment fields are supplied |
-| 7 | `verified_transactions` | Unavailable unless transaction fields are supplied |
-| 8 | `repeat_transactions` | Unavailable unless repeat-transaction fields are supplied |
+| 5 | `quote_requests` | Unavailable unless a structured, provenance-backed quote record is supplied |
+| 6 | `financial_commitments` | Unavailable unless a structured, provenance-backed commitment record is supplied |
+| 7 | `verified_transactions` | Unavailable unless a structured, provenance-backed transaction record is supplied |
+| 8 | `repeat_transactions` | Unavailable unless a structured repeat-transaction record with `repeat_count >= 2` is supplied |
 
-Unavailable tiers are `null` / `unavailable`, never `0` pretending to be a measured absence. Purchasing is transaction-validated only when verified or repeat transactions are present. Statements of intent or WTP never become completed purchases.
+Unavailable tiers are `null` / `unavailable`, never `0` pretending to be a measured absence. Purchasing is transaction-validated only when a structured verified or repeat transaction record is present.
+
+A qualifying transaction record must contain:
+- `verified is True` (the actual boolean, not a string or integer)
+- a non-empty `provenance_source` that is not a rejected token such as `"false"`, `"0"`, `"no"`, `"null"`, or whitespace
+- a non-empty `transaction_id`
+
+Bare booleans, string-encoded flags (`"false"`, `"False"`, `"0"`, `"no"`, `"yes"`, `"true"`), missing values, and NLP classification fields cannot establish a verified purchase. Ordinary review text is never treated as transaction evidence. Repeat transactions additionally require an integer `repeat_count >= 2`.
 
 `validated_purchasing_demand` remains as a deprecated alias of `stated_willingness_to_pay`.
 

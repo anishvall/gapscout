@@ -62,6 +62,7 @@ Status: **Fully implemented and tested** unless noted.
     - Scoring v1 is preserved for side-by-side comparison
     - Observed rates drive measured scores; continuous shrinkage is reported separately
     - Stated willingness-to-pay is distinct from transaction-validated purchasing evidence
+    - Verified purchases require structured provenance-backed transaction records, not truthy flags or review text
 9. Evidence traceability to source reviews
 10. Confidence, sample size, and limitations
 11. HTML / PDF / JSON / Markdown report export
@@ -131,8 +132,8 @@ If later authorized, a small VM + managed Postgres is estimated at about **$10â€
 
 ```
 cd backend && source .venv/bin/activate && pytest -q
-....................................                                     [100%]
-36 passed in 21.77s
+.....................................                                    [100%]
+37 passed in 21.28s
 ```
 
 ### Classifier evaluation

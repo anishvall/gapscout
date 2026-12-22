@@ -554,11 +554,27 @@ def test_evidence_tiers_and_unavailable_transaction_categories():
     assert "uncalibrated planning assumption" in scored["explanations"]["insufficient_supply"]["inputs"]["scarcity_threshold_note"]
 
 
+def _valid_transaction(**overrides):
+    record = {
+        "verified": True,
+        "provenance_source": "pos_export",
+        "transaction_id": "txn-100",
+    }
+    record.update(overrides)
+    return record
+
+
+def _valid_repeat(**overrides):
+    record = _valid_transaction(transaction_id="txn-200", repeat_count=3)
+    record.update(overrides)
+    return record
+
+
 def test_transaction_fields_can_validate_purchasing_when_present():
     start = datetime(2025, 5, 1, tzinfo=timezone.utc)
     reviews = [_review(i, reviewed_at=start + timedelta(days=i)) for i in range(20)]
-    reviews[0]["verified_transaction"] = True
-    reviews[1]["repeat_transaction"] = True
+    reviews[0]["verified_transaction"] = _valid_transaction()
+    reviews[1]["repeat_transaction"] = _valid_repeat()
     scored = score_slice_v2(
         industry="coffee_shops",
         reviews=reviews,
@@ -580,3 +596,70 @@ def test_transaction_fields_can_validate_purchasing_when_present():
     )
     assert stated["transaction_validated_purchasing"]["validated"] is False
     assert stated["stated_willingness_to_pay"]["review_count"] == 20
+
+
+def test_malformed_and_string_encoded_transaction_evidence_is_rejected():
+    start = datetime(2025, 6, 1, tzinfo=timezone.utc)
+    rejected_values = [
+        "false",
+        "False",
+        "0",
+        "no",
+        "No",
+        "",
+        "null",
+        "none",
+        "   ",
+        "yes",
+        "true",
+        "True",
+        0,
+        1,
+        False,
+        True,
+        None,
+        [],
+        {"verified": True},
+        {"verified": "true", "provenance_source": "pos_export", "transaction_id": "txn-1"},
+        {"verified": True, "provenance_source": "false", "transaction_id": "txn-1"},
+        {"verified": True, "provenance_source": "pos_export", "transaction_id": ""},
+        {"verified": True, "provenance_source": "   ", "transaction_id": "txn-1"},
+    ]
+    for value in rejected_values:
+        reviews = [_review(i, reviewed_at=start + timedelta(days=i)) for i in range(12)]
+        reviews[0]["verified_transaction"] = value
+        reviews[1]["repeat_transaction"] = value
+        reviews[2]["financial_commitment"] = value
+        reviews[3]["quote_request"] = value
+        reviews[4]["classification"]["verified_transaction"] = True
+        reviews[4]["classification"]["repeat_transaction"] = True
+        reviews[4]["text"] = "I bought this twice and paid in full."
+        scored = score_slice_v2(
+            industry="coffee_shops",
+            reviews=reviews,
+            businesses=_businesses(3),
+            is_synthetic=False,
+        )
+        tiers = {row["key"]: row for row in scored["evidence_tiers"]}
+        assert scored["transaction_validated_purchasing"]["validated"] is False
+        for key in ["quote_requests", "financial_commitments", "verified_transactions", "repeat_transactions"]:
+            if isinstance(value, dict):
+                # A structured but incomplete record can mark the tier collected,
+                # but it still must not count as validated evidence.
+                assert tiers[key]["review_count"] in {0, None}
+            else:
+                assert tiers[key]["status"] == "unavailable"
+                assert tiers[key]["review_count"] is None
+            assert tiers[key]["observed_rate"] in {0, 0.0, None}
+
+    # Repeat records also need an integer repeat_count >= 2.
+    reviews = [_review(i, reviewed_at=start + timedelta(days=i)) for i in range(12)]
+    reviews[0]["repeat_transaction"] = _valid_transaction(repeat_count="3")
+    scored = score_slice_v2(
+        industry="coffee_shops",
+        reviews=reviews,
+        businesses=_businesses(3),
+        is_synthetic=False,
+    )
+    assert scored["transaction_validated_purchasing"]["validated"] is False
+    assert {row["key"]: row for row in scored["evidence_tiers"]}["repeat_transactions"]["review_count"] == 0

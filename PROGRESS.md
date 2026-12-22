@@ -47,6 +47,7 @@ Public deployment is not authorized. Paid APIs are not used. The Scoring v2 pull
   - removed the n=30 shrinkage cliff; observed and estimated rates are both reported
   - renamed validated purchasing demand to stated willingness-to-pay and added the 8-tier evidence taxonomy
   - documented the 8/10k scarcity threshold as an uncalibrated planning assumption
+  - transaction validation now requires structured provenance-backed records; truthy strings and bare booleans are rejected
 
 ## In progress / follow-up
 

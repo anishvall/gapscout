@@ -67,6 +67,18 @@ UNCOLLECTED_TIER_KEYS = (
     "verified_transactions",
     "repeat_transactions",
 )
+REJECTED_EVIDENCE_STRINGS = {
+    "",
+    "false",
+    "0",
+    "no",
+    "null",
+    "none",
+    "n",
+    "off",
+    "undefined",
+    "nil",
+}
 
 
 def _clamp(value: float, lo: float = 0.0, hi: float = 100.0) -> float:
@@ -105,6 +117,58 @@ def _estimated_rate(hits: int, n: int, prior: float) -> float | None:
     return (hits + prior * PRIOR_STRENGTH) / (n + PRIOR_STRENGTH)
 
 
+def _clean_evidence_token(value: Any) -> str | None:
+    if not isinstance(value, str):
+        return None
+    text = value.strip()
+    if not text or text.lower() in REJECTED_EVIDENCE_STRINGS:
+        return None
+    return text
+
+
+def _structured_evidence_record(value: Any) -> dict[str, Any] | None:
+    return value if isinstance(value, dict) else None
+
+
+def _positive_verified_flag(record: dict[str, Any]) -> bool:
+    # Only the actual boolean True qualifies. Strings, ints, and truthy objects do not.
+    return record.get("verified") is True or record.get("confirmed") is True
+
+
+def _valid_quote_or_commitment(value: Any) -> bool:
+    record = _structured_evidence_record(value)
+    if record is None:
+        return False
+    if not _positive_verified_flag(record):
+        return False
+    if _clean_evidence_token(record.get("provenance_source")) is None:
+        return False
+    evidence_id = _clean_evidence_token(record.get("evidence_id") or record.get("quote_id") or record.get("commitment_id"))
+    return evidence_id is not None
+
+
+def _valid_transaction_record(value: Any, *, repeat: bool = False) -> bool:
+    record = _structured_evidence_record(value)
+    if record is None:
+        return False
+    if record.get("verified") is not True:
+        return False
+    if _clean_evidence_token(record.get("provenance_source")) is None:
+        return False
+    if _clean_evidence_token(record.get("transaction_id")) is None:
+        return False
+    if repeat:
+        count = record.get("repeat_count")
+        if not isinstance(count, int) or isinstance(count, bool) or count < 2:
+            return False
+    return True
+
+
+def _review_evidence_value(review: dict[str, Any], key: str) -> Any:
+    # NLP classification alone cannot establish purchasing or transaction evidence.
+    return review.get(key)
+
+
 def _rate_pair(hits: int, n: int, prior: float) -> dict[str, float | None]:
     observed = _observed_rate(hits, n)
     estimated = _estimated_rate(hits, n, prior)
@@ -130,10 +194,10 @@ def _review_signals(review: dict[str, Any]) -> dict[str, Any]:
     purchasing = wtp  # stated WTP only; never treated as a completed purchase
     search = "unmet_search" in request_kinds
     dissatisfaction = negative or bool(complaints)
-    quote_request = bool(review.get("quote_request") or clf.get("quote_request"))
-    financial_commitment = bool(review.get("financial_commitment") or clf.get("financial_commitment"))
-    verified_transaction = bool(review.get("verified_transaction") or clf.get("verified_transaction"))
-    repeat_transaction = bool(review.get("repeat_transaction") or clf.get("repeat_transaction"))
+    quote_request = _valid_quote_or_commitment(_review_evidence_value(review, "quote_request"))
+    financial_commitment = _valid_quote_or_commitment(_review_evidence_value(review, "financial_commitment"))
+    verified_transaction = _valid_transaction_record(_review_evidence_value(review, "verified_transaction"))
+    repeat_transaction = _valid_transaction_record(_review_evidence_value(review, "repeat_transaction"), repeat=True)
     labels = []
     if requests:
         labels.append("request")
@@ -456,16 +520,10 @@ def score_slice_v2(
     verified_n = sum(1 for s in signals if s["verified_transaction"])
     repeat_n = sum(1 for s in signals if s["repeat_transaction"])
     collected_uncollected = {
-        "quote_requests": any("quote_request" in (r.get("classification") or {}) or "quote_request" in r for r in reviews),
-        "financial_commitments": any(
-            "financial_commitment" in (r.get("classification") or {}) or "financial_commitment" in r for r in reviews
-        ),
-        "verified_transactions": any(
-            "verified_transaction" in (r.get("classification") or {}) or "verified_transaction" in r for r in reviews
-        ),
-        "repeat_transactions": any(
-            "repeat_transaction" in (r.get("classification") or {}) or "repeat_transaction" in r for r in reviews
-        ),
+        "quote_requests": any(isinstance(r.get("quote_request"), dict) for r in reviews),
+        "financial_commitments": any(isinstance(r.get("financial_commitment"), dict) for r in reviews),
+        "verified_transactions": any(isinstance(r.get("verified_transaction"), dict) for r in reviews),
+        "repeat_transactions": any(isinstance(r.get("repeat_transaction"), dict) for r in reviews),
     }
     dissat_n = len(dissat_ids)
     raw_label_sum = sum(s["raw_label_count"] for s in signals)
