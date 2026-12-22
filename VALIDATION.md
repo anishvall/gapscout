@@ -1,0 +1,66 @@
+# Validation
+
+## Rule
+
+Metrics below were produced by running:
+
+```bash
+cd backend
+PYTHONPATH=. python scripts/evaluate_classifier.py
+```
+
+They are **measured**, not estimated. They apply only to the synthetic holdout described here.
+
+## Test dataset methodology
+
+- File: `backend/data/holdout_labeled.json`
+- 40 hand-labeled review snippets
+- Labels: complaint, request, willingness to pay, travel gap (`travel_minutes >= 20`), negative sentiment
+- Written independently of the seed generator
+- Synthetic benchmark, not real consumer reviews
+- Provider under test: `deterministic-lexicon-v1`
+
+This holdout is small. It is a development check, not a claim of real-world accuracy.
+
+## Measured results (40 examples)
+
+Command output metrics:
+
+| Label | TP | FP | FN | TN | Precision | Recall | FPR | Accuracy | F1 |
+|-------|----|----|----|----|-----------|--------|-----|----------|----|
+| complaint | 15 | 0 | 2 | 23 | 1.0000 | 0.8824 | 0.0000 | 0.9500 | 0.9375 |
+| request | 9 | 1 | 0 | 30 | 0.9000 | 1.0000 | 0.0323 | 0.9750 | 0.9474 |
+| wtp | 5 | 0 | 0 | 35 | 1.0000 | 1.0000 | 0.0000 | 1.0000 | 1.0000 |
+| travel_gap | 3 | 0 | 0 | 37 | 1.0000 | 1.0000 | 0.0000 | 1.0000 | 1.0000 |
+| negative | 19 | 3 | 0 | 18 | 0.8636 | 1.0000 | 0.1429 | 0.9250 | 0.9268 |
+
+## Known failure cases (observed on this holdout)
+
+| ID | Text | Error |
+|----|------|-------|
+| h01 | "I have to drive 30 minutes every weekend just to find a decent late-night dessert place." | Request false positive: `late-night` matches the hours-request pattern. |
+| h03 | "I wish they stayed open late. I would pay extra for evening hours." | Negative false positive: rating 3 plus request language scored as negative. |
+| h08 | "Please stay open later. Families here need a late-night dessert option." | Negative false positive. |
+| h10 | "It was fine. Nothing special but nothing terrible either." | Negative false positive: token `terrible` fires even in a negated phrase. |
+| h17 | "Happy to pay a bit more if they actually call back." | Complaint false negative: `call back` is not the same pattern as `never called` / `didn't call back`. |
+| h34 | "Hard to find anyone nearby who does HVAC repair." | Complaint false negative: availability patterns match `couldn't find` / `have to drive` / `no … nearby`, but not the phrase `hard to find`. |
+
+## Statistical limitations
+
+- n=40 is too small for tight confidence intervals.
+- Labels were created by the development agent, not by independent annotators.
+- Holdout language overlaps the lexicon domain, so scores are optimistic relative to messy real reviews.
+- No inter-annotator agreement was measured.
+- Opportunity scores have not been validated against business openings, revenue, or survival.
+- WTP and travel-gap perfect scores reflect a tiny positive class (5 and 3 examples).
+
+## Plans for real-world validation
+
+1. Obtain a licensed or first-party review sample with founder authorization.
+2. Have two humans label a 200+ review holdout.
+3. Re-run `scripts/evaluate_classifier.py` without changing labels after seeing predictions.
+4. Compare opportunity ranks with a pre-registered set of local outcomes.
+5. Benchmark deterministic vs OpenAI/xAI providers only after credentials and evaluation budget are authorized.
+6. Track calibration of confidence scores against later human review.
+
+Until those steps happen, treat classifier metrics as development measurements on synthetic text.

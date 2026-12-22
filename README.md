@@ -1,3 +1,51 @@
-# New repo
+# GapScout MVP
 
-This repo was created by a Cursor cloud agent.
+GapScout is a local-first market intelligence SaaS that helps users find underserved demand, competitor weaknesses, and ranked local business opportunities from authorized review datasets.
+
+**Status:** MVP for private development. Not publicly deployed. Founder authorization is required before any public deployment or paid external service.
+
+## What currently uses synthetic data
+
+The default demonstration dataset (`backend/data/synthetic_bay_area_reviews.json`) contains **1,640 unique synthetic reviews** (1,652 rows before deduplication) across 8 Bay Area cities and 10 industries. The UI, API, and reports label this as **Synthetic data**.
+
+## Quick start (SQLite, no Docker required)
+
+```bash
+# Backend
+cd backend
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+export DATABASE_URL=sqlite:///./gapscout.db
+export SECRET_KEY=dev-only-change-me-gapscout-local
+uvicorn app.main:app --reload --port 8000
+
+# Frontend (second terminal)
+cd frontend
+npm install
+NEXT_PUBLIC_API_URL=http://localhost:8000 npm run dev
+```
+
+Open http://localhost:3000, create an account, load the synthetic dataset, and run an analysis.
+
+## Docker Compose (PostgreSQL + PostGIS/pgvector + Redis)
+
+```bash
+docker compose up --build
+```
+
+This stack is for local use. It is not a public deployment.
+
+## Tests
+
+```bash
+cd backend && source .venv/bin/activate && pytest -q
+PYTHONPATH=. python scripts/evaluate_classifier.py
+cd ../frontend && npx tsc --noEmit && npm run build
+```
+
+## Documentation
+
+See `PRODUCT_REQUIREMENTS.md`, `ARCHITECTURE.md`, `ALGORITHM_SPEC.md`, `DATA_PIPELINE.md`, `VALIDATION.md`, `FOUNDER_HANDOFF.md`, and the other root markdown files.
+
+Research files `COMPETITORS.md`, `DATA_SOURCES.md`, `DATA_LICENSING.md`, `BUSINESS_MODEL.md`, `FINANCIAL_PROJECTIONS.md`, and `GO_TO_MARKET.md` are authored by separate workstreams and are not part of this MVP code drop.

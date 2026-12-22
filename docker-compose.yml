@@ -1,0 +1,50 @@
+services:
+  db:
+    build: ./docker/postgres
+    environment:
+      POSTGRES_USER: gapscout
+      POSTGRES_PASSWORD: gapscout
+      POSTGRES_DB: gapscout
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U gapscout"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+  backend:
+    build: ./backend
+    environment:
+      DATABASE_URL: postgresql+psycopg2://gapscout:gapscout@db:5432/gapscout
+      REDIS_URL: redis://redis:6379/0
+      SECRET_KEY: ${SECRET_KEY:-dev-only-change-me-gapscout-local}
+      CORS_ORIGINS: http://localhost:3000,http://127.0.0.1:3000
+      GAPSCOUT_NLP_PROVIDER: deterministic
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:8000
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:
