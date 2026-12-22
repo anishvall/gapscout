@@ -1,7 +1,8 @@
 # Founder handoff — GapScout MVP
 
 Date: 2026-12-22  
-Public deployment: **not authorized and not performed**.
+Public deployment: **not authorized and not performed**.  
+Current feature branch: `feature/agent-orchestration` (targets `develop`).
 
 ## Shared GitHub workspace
 
@@ -21,6 +22,8 @@ Verified MVP Git history is preserved through commit `1c8ad97d5cdbbfec17a97267f3
 
 GapScout identifies underserved geographic markets, unmet consumer demand, competitor weaknesses, and ranked local business opportunities from authorized review datasets. The MVP question is: “What does this market need that existing businesses are failing to provide?”
 
+The product is now structured for three commercialization models: reusable AI research skills, an autonomous market research agent team, and the customer-facing SaaS platform. The existing MVP remains the SaaS surface.
+
 ## Current architecture
 
 - FastAPI backend with SQLAlchemy models, Alembic migration `001_initial`, JWT auth, tenant isolation, rate limiting, structured logging
@@ -28,6 +31,7 @@ GapScout identifies underserved geographic markets, unmet consumer demand, compe
 - Docker Compose stack: PostgreSQL + PostGIS/pgvector, Redis, backend, frontend
 - Next.js App Router frontend with Tailwind, Recharts, Leaflet/OpenStreetMap
 - Deterministic NLP behind `NLPProvider`, with OpenAI and xAI adapter stubs that do not make remote calls
+- Standalone intelligence engine, ten research skills, lean orchestration, and `gapscout research` CLI
 
 ## Technology stack
 
@@ -37,8 +41,10 @@ Next.js 15.5.9, React 19, TypeScript, Tailwind CSS, Recharts, Leaflet, react-lea
 ## Repository structure
 
 ```
-backend/          FastAPI app, tests, seed data, Alembic
+backend/          FastAPI app, tests, seed data, Alembic, engine, skills runtime, orchestration
 frontend/         Next.js UI
+skills/           ten reusable research skills
+gapscout/         installable CLI package (`gapscout` / `python -m gapscout`)
 docker/           Postgres image with PostGIS + pgvector
 scripts/          local dev and test helpers
 docs at repo root PRODUCT_REQUIREMENTS, ARCHITECTURE, ALGORITHM_SPEC, DATA_PIPELINE, VALIDATION, etc.
@@ -61,6 +67,9 @@ Status: **Fully implemented and tested** unless noted.
 10. Confidence, sample size, and limitations
 11. HTML / PDF / JSON / Markdown report export
 12. Save and reopen analyses
+13. Independently executable research skills (Python, CLI, API, agent)
+14. End-to-end `gapscout research` assignment with a 12-section report
+15. Persistent research jobs with cost tracking, logs, and approval gates
 
 ## Partially implemented features
 
@@ -70,7 +79,9 @@ Status: **Fully implemented and tested** unless noted.
 
 ## Remaining features
 
-**Planned functionality:** live licensed data APIs, billing, alerts, acquisition analyzer, agency white-label, nationwide coverage, drive-time isochrones, real OpenAI/xAI inference.
+**Planned functionality:** live licensed data APIs, billing, alerts, acquisition analyzer, agency white-label, nationwide coverage, drive-time isochrones, real OpenAI/xAI inference, dashboard UI for research jobs, founder-authorized scheduled monitoring.
+
+Scoring v2 and live Overture/Census geography are parallel branches. This branch wraps the current `score_slice` and catalog/haversine geography so those merges stay localized.
 
 ## Active workstreams
 
@@ -124,8 +135,8 @@ If later authorized, a small VM + managed Postgres is estimated at about **$10�
 
 ```
 cd backend && source .venv/bin/activate && pytest -q
-....................                                                     [100%]
-20 passed in 19.09s
+......................................................................   [100%]
+70 passed in 24.34s
 ```
 
 ### Classifier evaluation
@@ -172,3 +183,13 @@ Handoff document commit: `56563331517705d8451935883651041ffb2123c4`
 Verified MVP history tip before GitHub sync: `1c8ad97d5cdbbfec17a97267f30e2d4badd20454`
 
 A later commit records the GitHub sync, Phase 1 research documents, and this handoff update. Run `git rev-parse HEAD` on `main` or `develop` for the current tip.
+
+Agent-orchestration verification on this branch:
+
+```
+gapscout research --location "San Jose, CA" --radius 15 --industry any --budget 100000 --opportunities 5 --output pdf
+# status complete, cost_usd 0.0, sample_size 1436, data_origin synthetic_demo, PDF magic %PDF
+# 12 report sections present in JSON and Markdown
+```
+
+Frontend `npx tsc --noEmit` and `npm run build` succeeded with the existing 17 routes. No public deployment was performed.

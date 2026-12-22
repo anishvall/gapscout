@@ -31,4 +31,8 @@ FEATURE_STATUS = {
     "acquisition_analyzer": PLANNED,
     "drive_time_isochrones": PLANNED,
     "profitability_estimates": SIMULATED,
+    "research_skills": FULLY_IMPLEMENTED_AND_TESTED,
+    "research_orchestration": FULLY_IMPLEMENTED_AND_TESTED,
+    "research_cli": FULLY_IMPLEMENTED_AND_TESTED,
+    "scheduled_research_jobs": PLANNED,
 }

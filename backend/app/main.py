@@ -10,7 +10,7 @@ from slowapi.util import get_remote_address
 from app.config import get_settings
 from app.database import init_db
 from app.logging_config import configure_logging, log
-from app.routers import analyses, auth, catalog, datasets, demand, reports
+from app.routers import analyses, auth, catalog, datasets, demand, reports, research
 from app.status import FEATURE_STATUS
 
 settings = get_settings()
@@ -43,6 +43,7 @@ app.include_router(datasets.router)
 app.include_router(analyses.router)
 app.include_router(demand.router)
 app.include_router(reports.router)
+app.include_router(research.router)
 
 
 @app.get("/api/health")

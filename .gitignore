@@ -37,6 +37,10 @@ credentials.json
 # Data artifacts
 backend/data/generated/
 backend/data/evaluation_results.json
+backend/data/research_jobs.sqlite
+backend/data/research_cache/
+gapscout-research.*
+artifacts/
 uploads/
 tmp/
 *.tar.gz
