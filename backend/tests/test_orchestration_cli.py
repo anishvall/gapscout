@@ -46,6 +46,7 @@ def test_end_to_end_research_job_and_resume(tmp_path):
             "dataset_path": str(SEED),
             "provider": "deterministic",
             "max_cost_usd": 0,
+            "allow_synthetic": True,
         }
     )
     assert job["status"] == "complete", job.get("error")
@@ -83,6 +84,7 @@ def test_remote_provider_requires_human_approval(tmp_path):
             "dataset_path": str(SEED),
             "provider": "openai",
             "max_cost_usd": 0,
+            "allow_synthetic": True,
         }
     )
     assert job["status"] == "awaiting_approval"
@@ -111,6 +113,7 @@ def test_cli_research_writes_pdf_md_json(tmp_path):
             "deterministic",
             "--max-cost",
             "0",
+            "--allow-synthetic",
             "--out-dir",
             str(tmp_path),
             "--out-stem",
@@ -151,6 +154,7 @@ def test_research_api_job_and_skill_run(client: TestClient, tmp_path, monkeypatc
             "dataset_path": str(SEED),
             "provider": "deterministic",
             "max_cost_usd": 0,
+            "allow_synthetic": True,
         },
     )
     assert created.status_code == 200, created.text
@@ -171,6 +175,7 @@ def test_research_api_job_and_skill_run(client: TestClient, tmp_path, monkeypatc
                 "radius_miles": 15,
                 "industry": "any",
                 "dataset_path": str(SEED),
+                "allow_synthetic": True,
             }
         },
     )

@@ -8,29 +8,27 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from typing import Any
 
 from app.engine.errors import GuardrailError
+from app.engine.guardrails import first_present, resolve_guardrails
 from app.engine.market import prepare_market
 from app.engine.reports import render_research_report
 from app.engine.serialize import json_safe
 from app.orchestration.providers import get_research_provider
-from app.orchestration.roles import RESEARCH_ROLES, TASK_GRAPH
+from app.orchestration.roles import RESEARCH_ROLES, TASK_GRAPH, capability_matrix
 from app.orchestration.scheduler import scheduler_status
 from app.orchestration.store import ResearchStore
 from app.skills.registry import execute_skill
-
-DEFAULT_MAX_ITERATIONS = 12
-DEFAULT_RETRY_LIMIT = 2
-DEFAULT_MAX_COST = 0.0
 
 
 def _cache_key(request: dict[str, Any], dataset_path: str | None) -> str:
     raw = json.dumps(
         {
             "location": request.get("location"),
-            "radius": request.get("radius_miles") or request.get("radius"),
+            "radius": first_present(request, "radius_miles", "radius"),
             "industry": request.get("industry"),
             "budget": request.get("budget"),
             "dataset": dataset_path,
             "opportunities": request.get("opportunities"),
+            "allow_synthetic": bool(request.get("allow_synthetic")),
         },
         sort_keys=True,
     )
@@ -39,7 +37,7 @@ def _cache_key(request: dict[str, Any], dataset_path: str | None) -> str:
 
 class ResearchOrchestrator:
     def __init__(self, store: ResearchStore | None = None) -> None:
-        self.store = store or ResearchStore()
+        self.store = store if store is not None else ResearchStore()
 
     def submit(self, request: dict[str, Any], *, run: bool = True) -> dict[str, Any]:
         job = self.store.create_job(request)
@@ -58,10 +56,18 @@ class ResearchOrchestrator:
     def run_job(self, job_id: str) -> dict[str, Any]:
         job = self._require(job_id)
         request = dict(job["request"])
-        max_cost = float(request.get("max_cost_usd", request.get("max_cost", DEFAULT_MAX_COST)) or 0)
-        max_iterations = int(request.get("max_iterations") or DEFAULT_MAX_ITERATIONS)
-        retry_limit = int(request.get("retry_limit") or DEFAULT_RETRY_LIMIT)
-        provider_name = request.get("provider") or "deterministic"
+        state = job["state"]
+        try:
+            guards = resolve_guardrails(request)
+        except GuardrailError as exc:
+            self.store.update_job(job_id, status="failed", error=exc.message, state=state)
+            self.store.log(job_id, "error", "invalid_guardrail", exc.as_dict())
+            return self._require(job_id)
+
+        max_cost = float(guards["max_cost_usd"])
+        max_iterations = int(guards["max_iterations"])
+        retry_limit = int(guards["max_retries"])
+        provider_name = request.get("provider") if request.get("provider") is not None else "deterministic"
         provider = get_research_provider(provider_name)
 
         approval_reasons = []
@@ -72,7 +78,6 @@ class ResearchOrchestrator:
         if max_cost > 0:
             approval_reasons.append("positive_spending_limit")
 
-        state = job["state"]
         if approval_reasons and not state.get("approval", {}).get("granted"):
             state["approval"] = {"required": True, "granted": False, "reasons": approval_reasons}
             updated = self.store.update_job(job_id, status="awaiting_approval", state=state)
@@ -80,7 +85,6 @@ class ResearchOrchestrator:
             return updated
 
         if request.get("schedule"):
-            # Even after approval, recurring jobs stay disabled unless founder flags are set.
             sched = scheduler_status()
             if not sched["enabled"]:
                 err = "Scheduled execution is disabled without founder authorization."
@@ -92,25 +96,34 @@ class ResearchOrchestrator:
         try:
             if provider.remote:
                 provider.interpret("research assignment", max_cost_usd=max_cost)
-            dataset_path = request.get("dataset_path") or request.get("dataset")
+            dataset_path = first_present(request, "dataset_path", "dataset")
             market_payload = {
-                "location": request.get("location") or "San Jose, CA",
-                "radius_miles": float(request.get("radius_miles") or request.get("radius") or 15),
-                "industry": request.get("industry") or "any",
-                "budget": request.get("budget"),
-                "opportunities": int(request.get("opportunities") or 5),
+                "location": request.get("location") if request.get("location") is not None else "San Jose, CA",
+                "radius_miles": guards["radius_miles"],
+                "industry": request.get("industry") if request.get("industry") is not None else "any",
+                "budget": guards["budget"],
+                "opportunities": guards["opportunities"],
                 "dataset_path": dataset_path,
                 "reviews": request.get("reviews"),
                 "provider": "deterministic",
+                "allow_synthetic": bool(request.get("allow_synthetic")),
             }
             cache_key = _cache_key(request, dataset_path)
-            cached = self.store.cache_get(cache_key) if request.get("use_cache", True) else None
+            use_cache = request.get("use_cache")
+            if use_cache is None:
+                use_cache = True
+            cached = self.store.cache_get(cache_key) if use_cache else None
             if cached:
                 market = cached["payload"]
                 self.store.log(job_id, "info", "cache_hit", {"cache_key": cache_key, "data_origin": cached["data_origin"]})
             else:
                 market = json_safe(prepare_market(market_payload))
-                self.store.cache_put(cache_key, market, market.get("licensing") or {}, market.get("data_origin") or "unknown")
+                self.store.cache_put(
+                    cache_key,
+                    market,
+                    market.get("licensing") if market.get("licensing") is not None else {},
+                    market.get("data_origin") if market.get("data_origin") is not None else "unknown",
+                )
                 self.store.log(job_id, "info", "market_prepared", {"sample_size": market.get("sample_size")})
 
             outputs: dict[str, Any] = dict(state.get("outputs") or {})
@@ -127,7 +140,7 @@ class ResearchOrchestrator:
                     raise GuardrailError("unsatisfiable_dag", "No runnable tasks remain; dependency cycle or missing predecessor.")
                 parallel = [task for task in ready if task["id"] in {"demand", "compete", "geo"}]
                 serial = [task for task in ready if task not in parallel]
-                batch = parallel or serial[:1]
+                batch = parallel if parallel else serial[:1]
                 results = self._run_batch(
                     job_id,
                     batch,
@@ -169,11 +182,13 @@ class ResearchOrchestrator:
                 "query": market.get("query"),
                 "market": market,
                 "roles": RESEARCH_ROLES,
+                "capability_transparency": capability_matrix(),
                 "outputs": outputs,
                 "report": report,
                 "cost_usd": 0.0,
                 "provider": provider.name,
                 "scheduler": scheduler_status(),
+                "guardrails": guards,
                 "monitoring_baseline": {
                     "role": RESEARCH_ROLES["market_monitoring_agent"]["title"],
                     "status": "baseline_only",
@@ -182,7 +197,6 @@ class ResearchOrchestrator:
                     "data_origin": market.get("data_origin"),
                 },
             }
-            # Persist a compact result: drop bulky review text from stored market copy.
             stored = json_safe(research)
             self.store.update_job(job_id, status="complete", state=state, result=stored, cost_usd=0.0)
             self.store.log(job_id, "info", "job_complete", {"cost_usd": 0.0, "provider": provider.name})
@@ -206,7 +220,8 @@ class ResearchOrchestrator:
             retries = state.setdefault("retries", {})
             attempt = 0
             last: dict[str, Any] = {}
-            while attempt <= retry_limit:
+            max_attempts = retry_limit + 1
+            while attempt < max_attempts:
                 attempt += 1
                 payload = {
                     **market_payload,
@@ -217,6 +232,7 @@ class ResearchOrchestrator:
                 }
                 last = execute_skill(task["skill"], payload)
                 if last.get("status") == "ok":
+                    retries[task["id"]] = attempt - 1
                     return task, last
                 retries[task["id"]] = attempt
                 self.store.log(
@@ -249,7 +265,7 @@ def run_research_assignment(request: dict[str, Any], *, store: ResearchStore | N
     job = orchestrator.submit(request, run=True)
     if job["status"] != "complete":
         return job
-    fmt = request.get("output") or "json"
+    fmt = request.get("output") if request.get("output") is not None else "json"
     report = render_research_report(job["result"], fmt=fmt if fmt != "pdf" else "json")
     job["rendered"] = report if fmt != "pdf" else None
     if fmt == "pdf":

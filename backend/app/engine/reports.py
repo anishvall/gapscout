@@ -10,6 +10,7 @@ from typing import Any
 from fpdf import FPDF
 
 from app.engine.serialize import json_safe
+from app.orchestration.roles import capability_matrix
 
 SECTION_TITLES = [
     "Executive summary",
@@ -43,8 +44,10 @@ def build_report_payload(research: dict[str, Any]) -> dict[str, Any]:
     market = research.get("market") or {}
     query = market.get("query") or research.get("query") or {}
     opportunities = (research.get("opportunity_scoring") or {}).get("ranked") or market.get("opportunities") or []
-    top_n = int(query.get("opportunities") or 5)
-    ranked = opportunities[:top_n]
+    top_n = query.get("opportunities")
+    if top_n is None:
+        top_n = 5
+    ranked = opportunities[: int(top_n)]
     demand = research.get("consumer_demand") or {}
     competitors = research.get("competitor_intelligence") or {}
     geography = research.get("geographic_analysis") or market.get("geography") or {}
@@ -53,12 +56,26 @@ def build_report_payload(research: dict[str, Any]) -> dict[str, Any]:
     evidence = research.get("evidence_validation") or {}
     discovery = research.get("market_discovery") or {}
     dataset = market.get("dataset") or {}
-    is_synthetic = bool(market.get("is_synthetic") or dataset.get("is_synthetic"))
-    disclaimer = (
-        "SYNTHETIC DEMONSTRATION DATA — not real consumer reviews or verified market outcomes."
-        if is_synthetic
-        else "Imported authorized dataset. Findings are statistical summaries, not guarantees."
-    )
+    data_origin = market.get("data_origin") or dataset.get("data_origin") or "unknown"
+    is_synthetic = data_origin == "synthetic_demo" or bool(market.get("is_synthetic"))
+    if data_origin == "synthetic_demo":
+        disclaimer = "SYNTHETIC DEMONSTRATION DATA — not real consumer reviews or verified market outcomes."
+    elif data_origin == "mixed":
+        disclaimer = "MIXED DATA ORIGINS — record-level provenance is preserved; confidence is reduced."
+    elif data_origin == "unknown":
+        disclaimer = "UNKNOWN PROVENANCE — origin metadata is missing; findings are unverified."
+    elif data_origin == "real_public":
+        disclaimer = "Public-source records. Findings are statistical summaries, not guarantees."
+    else:
+        disclaimer = "Imported authorized dataset. Findings are statistical summaries, not guarantees."
+    provenance = {
+        "data_origin": data_origin,
+        "origin_counts": market.get("origin_counts") or dataset.get("origin_counts") or {},
+        "excluded_synthetic": market.get("excluded_synthetic") or 0,
+        "allow_synthetic": bool(market.get("allow_synthetic") or query.get("allow_synthetic")),
+        "warnings": market.get("warnings") or [],
+        "geo_exclusions": market.get("geo_exclusions") or geography.get("geo_exclusions") or {},
+    }
     citations = []
     for item in (evidence.get("citations") or [])[:40]:
         citations.append(item)
@@ -91,6 +108,7 @@ def build_report_payload(research: dict[str, Any]) -> dict[str, Any]:
             "confidence": market.get("confidence"),
             "limitations": (market.get("confidence") or {}).get("limitations") or [],
             "industries_scored": [o.get("industry_label") for o in opportunities],
+            "provenance": provenance,
         },
         "ranked_opportunities": {
             "title": SECTION_TITLES[2],
@@ -132,6 +150,7 @@ def build_report_payload(research: dict[str, Any]) -> dict[str, Any]:
                 "travel_gaps",
                 "travel_gap_interval",
                 "supply_density_per_city",
+                "geo_exclusions",
             )},
         },
         "estimated_startup_economics": {
@@ -174,6 +193,10 @@ def build_report_payload(research: dict[str, Any]) -> dict[str, Any]:
             "disclaimer": disclaimer,
             "citations": citations,
             "provenance_note": dataset.get("provenance_note"),
+            "origin_counts": provenance["origin_counts"],
+            "excluded_synthetic": provenance["excluded_synthetic"],
+            "warnings": provenance["warnings"],
+            "capability_transparency": capability_matrix(),
         },
         "validation_experiments": {
             "title": SECTION_TITLES[11],
@@ -193,10 +216,12 @@ def build_report_payload(research: dict[str, Any]) -> dict[str, Any]:
             "query": query,
             "disclaimer": disclaimer,
             "is_synthetic": is_synthetic,
-            "data_origin": market.get("data_origin") or dataset.get("data_origin"),
+            "data_origin": data_origin,
+            "provenance": provenance,
+            "capability_transparency": capability_matrix(),
             "job_id": research.get("job_id"),
-            "cost_usd": research.get("cost_usd", 0.0),
-            "provider": research.get("provider", "deterministic"),
+            "cost_usd": research.get("cost_usd") if research.get("cost_usd") is not None else 0.0,
+            "provider": research.get("provider") if research.get("provider") is not None else "deterministic",
             "sections": sections,
             "section_order": list(sections.keys()),
         }
@@ -214,8 +239,14 @@ def report_markdown(payload: dict[str, Any]) -> str:
         f"- Industry: {(payload.get('query') or {}).get('industry')}",
         f"- Data origin: {payload.get('data_origin')}",
         f"- Provider: {payload.get('provider')} · Cost USD: {payload.get('cost_usd')}",
+        f"- Origin counts: {(payload.get('provenance') or {}).get('origin_counts')}",
+        f"- Synthetic records excluded: {(payload.get('provenance') or {}).get('excluded_synthetic')}",
         "",
     ]
+    for warning in (payload.get("provenance") or {}).get("warnings") or []:
+        lines.append(f"- Warning: {warning}")
+    if (payload.get("provenance") or {}).get("warnings"):
+        lines.append("")
     sections = payload.get("sections") or {}
     exec_sum = sections.get("executive_summary") or {}
     lines += ["## 1. Executive summary", "", str(exec_sum.get("body") or ""), ""]
@@ -268,6 +299,7 @@ def report_markdown(payload: dict[str, Any]) -> str:
         f"- Note: {geo.get('geo_provider_note')}",
         f"- Cities: {geo.get('cities')}",
         f"- Travel-gap interval: {geo.get('travel_gap_interval')}",
+        f"- Geographic exclusions: {geo.get('geo_exclusions')}",
         "",
         "## 8. Estimated startup economics",
         "",
@@ -297,8 +329,20 @@ def report_markdown(payload: dict[str, Any]) -> str:
         f"- Data origin: {cites.get('data_origin')}",
         f"- Synthetic: {cites.get('is_synthetic')}",
         f"- Licensing: {json.dumps(cites.get('licensing'))}",
+        f"- Origin counts: {cites.get('origin_counts')}",
+        f"- Warnings: {cites.get('warnings')}",
         "",
+        "Capability transparency:",
     ]
+    for row in cites.get("capability_transparency") or payload.get("capability_transparency") or []:
+        caps = row.get("capabilities") or {}
+        lines.append(
+            f"- {row.get('title')}: deterministic={caps.get('deterministic_calculations')}, "
+            f"rule-based NLP={caps.get('rule_based_nlp')}, external data={caps.get('external_data_retrieval')}, "
+            f"LLM={caps.get('llm_reasoning')}, simulated/placeholder={caps.get('simulated_or_placeholder')}. "
+            f"{row.get('notes')}"
+        )
+    lines.append("")
     for cite in (cites.get("citations") or [])[:15]:
         lines.append(
             f"- {cite.get('review_id') or cite.get('id')}: {(cite.get('text') or cite.get('claim') or '')[:160]}"

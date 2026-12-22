@@ -1,6 +1,5 @@
 """Lean research-agent orchestration for GapScout assignments."""
 
-from app.orchestration.orchestrator import ResearchOrchestrator, run_research_assignment
-from app.orchestration.roles import RESEARCH_ROLES
+from app.orchestration.roles import RESEARCH_ROLES, capability_matrix
 
-__all__ = ["RESEARCH_ROLES", "ResearchOrchestrator", "run_research_assignment"]
+__all__ = ["RESEARCH_ROLES", "capability_matrix"]

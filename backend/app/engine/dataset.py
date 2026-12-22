@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from collections import Counter
 from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
@@ -10,7 +11,12 @@ from typing import Any
 
 from app.config import DATA_DIR
 from app.engine.errors import DatasetError
-from app.engine.licensing import licensing_for_origin, origin_for_dataset
+from app.engine.licensing import (
+    SYNTHETIC_DEMO,
+    classify_dataset_origin,
+    classify_record_origin,
+    licensing_for_origin,
+)
 from app.intelligence.provider import get_nlp_provider
 from app.services.ingestion import _normalize_record, content_hash, parse_csv, parse_json
 
@@ -30,6 +36,7 @@ class ClassifiedDataset:
     duplicate_count: int
     provenance_note: str
     record_count: int = 0
+    origin_counts: dict[str, int] = field(default_factory=dict)
     extras: dict[str, Any] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
@@ -61,7 +68,6 @@ def _business_key(name: str, city: str) -> str:
 def classify_records(
     records: list[dict[str, Any]],
     *,
-    is_synthetic: bool,
     provider_name: str | None = None,
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]], int]:
     provider = get_nlp_provider(provider_name)
@@ -74,7 +80,8 @@ def classify_records(
         rec = _normalize_record(raw)
         if rec is None:
             continue
-        rec["is_synthetic"] = bool(rec["is_synthetic"] or is_synthetic)
+        origin = classify_record_origin(raw)
+        rec_synthetic = origin == SYNTHETIC_DEMO
         digest = content_hash(rec["business_name"], rec["city"], rec["text"], rec["reviewed_at_raw"])
         if digest in seen:
             duplicates += 1
@@ -94,11 +101,11 @@ def classify_records(
             "industry": rec["industry"],
             "lat": rec["lat"],
             "lng": rec["lng"],
-            "is_synthetic": rec["is_synthetic"],
+            "is_synthetic": rec_synthetic,
             "business_id": _business_key(rec["business_name"], rec["city"]),
             "business_name": rec["business_name"],
             "classification": classification,
-            "data_origin": origin_for_dataset(is_synthetic=rec["is_synthetic"]),
+            "data_origin": origin,
         }
         reviews.append(review)
         bkey = review["business_id"]
@@ -111,8 +118,11 @@ def classify_records(
                 "zip_code": rec["zip_code"],
                 "lat": rec["lat"],
                 "lng": rec["lng"],
-                "is_synthetic": rec["is_synthetic"],
+                "is_synthetic": rec_synthetic,
+                "data_origin": origin,
             }
+        elif rec_synthetic:
+            businesses[bkey]["is_synthetic"] = True
     return reviews, list(businesses.values()), duplicates
 
 
@@ -125,26 +135,27 @@ def load_classified_dataset(
     meta: dict[str, Any] = {}
     dataset_path: Path | None = None
     if records is None:
-        dataset_path = Path(path) if path else DEFAULT_DATASET
+        dataset_path = Path(path) if path is not None else DEFAULT_DATASET
         if not dataset_path.exists():
             raise DatasetError("dataset_missing", f"Dataset not found: {dataset_path}", details={"path": str(dataset_path)})
         records, meta = _read_payload(dataset_path)
     if not records:
         raise DatasetError("dataset_empty", "Dataset contains no review records.")
 
-    is_synthetic = bool(meta.get("is_synthetic")) or all(bool(r.get("is_synthetic")) for r in records)
-    source_type = "synthetic_seed" if is_synthetic else (meta.get("source_type") or "authorized_import")
-    reviews, businesses, duplicates = classify_records(
-        records, is_synthetic=is_synthetic, provider_name=provider_name
-    )
+    reviews, businesses, duplicates = classify_records(records, provider_name=provider_name)
     if not reviews:
         raise DatasetError("dataset_unusable", "No records survived normalization.")
-    origin = origin_for_dataset(is_synthetic=is_synthetic, source_type=source_type)
+    origin_counts = dict(Counter(review["data_origin"] for review in reviews))
+    origin = classify_dataset_origin([review["data_origin"] for review in reviews])
     licensing = licensing_for_origin(origin)
-    name = meta.get("name") or (dataset_path.name if dataset_path else "inline-records")
+    is_synthetic = origin == SYNTHETIC_DEMO
+    source_type = meta.get("source_type") or (
+        "synthetic_seed" if origin == SYNTHETIC_DEMO else origin
+    )
+    name = meta.get("name") or (dataset_path.name if dataset_path is not None else "inline-records")
     provenance = meta.get("disclaimer") or licensing["attribution"]
     return ClassifiedDataset(
-        path=str(dataset_path) if dataset_path else None,
+        path=str(dataset_path) if dataset_path is not None else None,
         name=name,
         source_type=source_type,
         is_synthetic=is_synthetic,
@@ -154,7 +165,8 @@ def load_classified_dataset(
         businesses=businesses,
         duplicate_count=duplicates,
         provenance_note=provenance,
-        extras={"meta": meta, "provider": provider_name or "deterministic"},
+        origin_counts=origin_counts,
+        extras={"meta": meta, "provider": provider_name if provider_name is not None else "deterministic"},
     )
 
 

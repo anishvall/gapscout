@@ -90,5 +90,6 @@
       "is_synthetic": true,
       "source": "gapscout_skill_example"
     }
-  ]
+  ],
+  "allow_synthetic": true
 }

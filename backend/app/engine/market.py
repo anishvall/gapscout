@@ -7,10 +7,20 @@ can replace that module later without rewriting the skill wrappers.
 
 from __future__ import annotations
 
+from collections import Counter
 from typing import Any
 
 from app.engine.dataset import ClassifiedDataset, load_classified_dataset, load_classified_dataset_cached
-from app.engine.errors import LocationError
+from app.engine.errors import DatasetError, LocationError
+from app.engine.guardrails import parse_number
+from app.engine.licensing import (
+    MIXED,
+    SYNTHETIC_DEMO,
+    UNKNOWN,
+    classify_dataset_origin,
+    licensing_for_origin,
+    provenance_warnings,
+)
 from app.engine.stats import rate_block
 from app.geo import (
     CITIES,
@@ -29,11 +39,25 @@ from app.services.analysis import resolve_origin
 
 def parse_location(location: str | None, zip_code: str | None = None) -> dict[str, Any]:
     raw = (location or "").strip()
-    z = normalize_zip(zip_code) or normalize_zip(raw)
+    explicit_zip = normalize_zip(zip_code) if zip_code not in (None, "") else None
+    raw_zip = normalize_zip(raw) if raw and raw.replace("-", "").isdigit() else None
+    z = explicit_zip if explicit_zip is not None else raw_zip
     city_part = raw
     if "," in raw:
         city_part = raw.split(",", 1)[0].strip()
+    if z is not None and city_from_zip(z) is None:
+        raise LocationError(
+            "unsupported_zip",
+            f"ZIP code {z} is not in the current catalog.",
+            details={"location": location, "zip_code": z, "catalog_cities": list(CITIES)},
+        )
     city = normalize_city(city_part) or (city_from_zip(z) if z else None)
+    if city_part and city is None and z is None:
+        raise LocationError(
+            "unknown_location",
+            f"Could not resolve location {location!r} against the current catalog.",
+            details={"location": location, "zip_code": zip_code, "catalog_cities": list(CITIES)},
+        )
     if not city and not z:
         raise LocationError(
             "unknown_location",
@@ -45,11 +69,17 @@ def parse_location(location: str | None, zip_code: str | None = None) -> dict[st
         origin = city_centroid(resolved_city) if resolved_city in CITIES else None
     if origin is None and z:
         origin = zip_centroid(z)
+    if origin is None:
+        raise LocationError(
+            "unresolved_location",
+            f"Geographic resolution failed for {location!r}; refusing to include unrelated records.",
+            details={"location": location, "zip_code": z, "city": city},
+        )
     return {
         "raw": raw or zip_code,
         "city": resolved_city or city,
         "zip_code": z,
-        "origin": {"lat": origin[0], "lng": origin[1]} if origin else None,
+        "origin": {"lat": origin[0], "lng": origin[1]},
         "geo_provider": "catalog_haversine",
         "geo_provider_note": (
             "Uses the existing Bay Area city/ZIP catalog and haversine distance. "
@@ -58,12 +88,28 @@ def parse_location(location: str | None, zip_code: str | None = None) -> dict[st
     }
 
 
-def _in_radius(review: dict[str, Any], origin: dict[str, float] | None, city: str | None, radius_miles: float) -> bool:
-    if origin and review.get("lat") is not None and review.get("lng") is not None:
-        return haversine_miles(origin["lat"], origin["lng"], review["lat"], review["lng"]) <= radius_miles
-    if city:
-        return review.get("city") == city
-    return True
+def _coordinate_status(review: dict[str, Any]) -> str | None:
+    lat, lng = review.get("lat"), review.get("lng")
+    if lat is None or lng is None:
+        return "missing_coordinates"
+    try:
+        lat_f = float(lat)
+        lng_f = float(lng)
+    except (TypeError, ValueError):
+        return "insufficient_precision"
+    if not (-90.0 <= lat_f <= 90.0 and -180.0 <= lng_f <= 180.0):
+        return "insufficient_precision"
+    return None
+
+
+def _in_radius(review: dict[str, Any], origin: dict[str, float], radius_miles: float) -> tuple[bool, str | None]:
+    reason = _coordinate_status(review)
+    if reason:
+        return False, reason
+    distance = haversine_miles(origin["lat"], origin["lng"], float(review["lat"]), float(review["lng"]))
+    if distance <= radius_miles:
+        return True, None
+    return False, "outside_radius"
 
 
 def filter_slice(
@@ -73,25 +119,57 @@ def filter_slice(
     zip_code: str | None,
     radius_miles: float,
     industry: str | None,
+    allow_synthetic: bool = False,
 ) -> dict[str, Any]:
     parsed = parse_location(location, zip_code)
     industry_slug = normalize_industry(industry) if industry else "any"
     if industry and industry_slug is None:
         industry_slug = "any"
     reviews = []
+    geo_exclusions = Counter()
+    excluded_synthetic = 0
+    excluded_unknown_commercial = 0
     for review in dataset.reviews:
+        origin = review.get("data_origin") or UNKNOWN
+        if not allow_synthetic and origin == SYNTHETIC_DEMO:
+            excluded_synthetic += 1
+            continue
         if industry_slug and industry_slug != "any" and review["industry"] != industry_slug:
             continue
-        if _in_radius(review, parsed["origin"], parsed["city"], radius_miles):
-            reviews.append(review)
+        inside, reason = _in_radius(review, parsed["origin"], radius_miles)
+        if not inside:
+            geo_exclusions[reason or "unresolved_geography"] += 1
+            continue
+        reviews.append(review)
+    if not allow_synthetic and not reviews and excluded_synthetic:
+        raise DatasetError(
+            "no_commercial_records",
+            "No non-synthetic records remain after excluding synthetic demonstration data.",
+            details={
+                "excluded_synthetic": excluded_synthetic,
+                "allow_synthetic": False,
+                "hint": "Pass allow_synthetic=true or --allow-synthetic for demo/test runs.",
+            },
+        )
     biz_ids = {r["business_id"] for r in reviews}
     businesses = [b for b in dataset.businesses if b["id"] in biz_ids]
+    slice_origin = classify_dataset_origin([r.get("data_origin") or UNKNOWN for r in reviews]) if reviews else dataset.data_origin
     return {
         "location": parsed,
         "industry": industry_slug or "any",
         "radius_miles": radius_miles,
         "reviews": reviews,
         "businesses": businesses,
+        "excluded_synthetic": excluded_synthetic,
+        "excluded_unknown_commercial": excluded_unknown_commercial,
+        "geo_exclusions": {
+            "missing_coordinates": int(geo_exclusions.get("missing_coordinates", 0)),
+            "insufficient_precision": int(geo_exclusions.get("insufficient_precision", 0)),
+            "outside_radius": int(geo_exclusions.get("outside_radius", 0)),
+            "total": int(sum(geo_exclusions.values())),
+        },
+        "slice_origin": slice_origin,
+        "allow_synthetic": allow_synthetic,
     }
 
 
@@ -103,6 +181,7 @@ def score_industries(
     duplicate_rate: float,
     budget: float | None,
     industry: str,
+    data_origin: str,
 ) -> list[dict[str, Any]]:
     slugs = list(INDUSTRIES.keys()) if industry == "any" else [industry]
     opportunities = []
@@ -126,9 +205,20 @@ def score_industries(
             "negative_rate": rate_block(scored["negative_count"], n, "negative sentiment rate"),
             "wtp_rate": rate_block(scored["wtp_count"], n, "willingness-to-pay rate"),
         }
+        scored["data_origin"] = data_origin
+        scored["record_origins"] = dict(Counter(r.get("data_origin") or UNKNOWN for r in slice_reviews))
+        scored["confidence_score"] = _cap_confidence(scored["confidence_score"], data_origin)
         opportunities.append(scored)
     opportunities.sort(key=lambda o: o["opportunity_score"], reverse=True)
     return opportunities
+
+
+def _cap_confidence(score: float, data_origin: str) -> float:
+    if data_origin == MIXED:
+        return round(min(score * 0.85, 70.0), 1)
+    if data_origin == UNKNOWN:
+        return round(min(score * 0.60, 50.0), 1)
+    return score
 
 
 def competitor_rows(reviews: list[dict[str, Any]], businesses: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -150,6 +240,7 @@ def competitor_rows(reviews: list[dict[str, Any]], businesses: list[dict[str, An
                 weakness_counts[label] = weakness_counts.get(label, 0) + 1
             if review["classification"].get("complaints") or review["classification"].get("sentiment") == "negative":
                 evidence_ids.append(review["id"])
+        weakness_labels = [k for k, _ in sorted(weakness_counts.items(), key=lambda x: x[1], reverse=True)[:3]]
         rows.append(
             {
                 **business,
@@ -159,9 +250,10 @@ def competitor_rows(reviews: list[dict[str, Any]], businesses: list[dict[str, An
                 "complaint_mentions": sum(len(r["classification"].get("complaints") or []) for r in items),
                 "top_weaknesses": sorted(weakness_counts.items(), key=lambda x: x[1], reverse=True)[:5],
                 "evidence_review_ids": evidence_ids[:12],
+                "record_origins": dict(Counter(r.get("data_origin") or UNKNOWN for r in items)),
                 "observation": (
                     f"{neg} of {len(items)} sampled reviews are negative; "
-                    f"leading themes: {', '.join(k for k, _ in sorted(weakness_counts.items(), key=lambda x: x[1], reverse=True)[:3]) or 'none'}."
+                    f"leading themes: {', '.join(weakness_labels) if weakness_labels else 'none'}."
                 ),
             }
         )
@@ -174,13 +266,14 @@ def geographic_summary(
     businesses: list[dict[str, Any]],
     location: dict[str, Any],
     radius_miles: float,
+    geo_exclusions: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     city_counts: dict[str, int] = {}
     travel = []
     for review in reviews:
         city_counts[review.get("city") or "unknown"] = city_counts.get(review.get("city") or "unknown", 0) + 1
         minutes = review["classification"].get("travel_minutes")
-        if minutes and minutes >= 20:
+        if minutes is not None and minutes >= 20:
             travel.append({"review_id": review["id"], "minutes": minutes, "city": review.get("city")})
     origin = location.get("origin") or {}
     points = []
@@ -200,10 +293,17 @@ def geographic_summary(
                 "lng": business["lng"],
                 "distance_miles": distance,
                 "is_synthetic": business["is_synthetic"],
+                "data_origin": business.get("data_origin"),
             }
         )
     points.sort(key=lambda p: p["distance_miles"] if p["distance_miles"] is not None else 9999)
     n = len(reviews)
+    exclusions = geo_exclusions or {
+        "missing_coordinates": 0,
+        "insufficient_precision": 0,
+        "outside_radius": 0,
+        "total": 0,
+    }
     return {
         "geo_provider": location.get("geo_provider"),
         "geo_provider_note": location.get("geo_provider_note"),
@@ -215,6 +315,7 @@ def geographic_summary(
         "travel_gaps": travel[:40],
         "travel_gap_interval": rate_block(len(travel), n, "reviews mentioning 20+ minute travel"),
         "points": points[:80],
+        "geo_exclusions": exclusions,
         "supply_density_per_city": [
             {
                 "city": city,
@@ -231,9 +332,9 @@ def prepare_market(payload: dict[str, Any]) -> dict[str, Any]:
     if payload.get("prepared_market"):
         return payload["prepared_market"]
 
-    records = payload.get("reviews") or payload.get("records")
-    dataset_path = payload.get("dataset_path") or payload.get("dataset")
-    provider_name = payload.get("provider") or "deterministic"
+    records = payload.get("reviews") if payload.get("reviews") is not None else payload.get("records")
+    dataset_path = payload.get("dataset_path") if payload.get("dataset_path") is not None else payload.get("dataset")
+    provider_name = payload.get("provider") if payload.get("provider") is not None else "deterministic"
     if records:
         dataset = load_classified_dataset(records=records, provider_name=provider_name)
     elif dataset_path:
@@ -241,15 +342,23 @@ def prepare_market(payload: dict[str, Any]) -> dict[str, Any]:
     else:
         dataset = load_classified_dataset_cached(str(load_default_path()), provider_name)
 
-    location = payload.get("location") or payload.get("city") or "San Jose, CA"
-    radius = float(payload.get("radius_miles") or payload.get("radius") or 15)
-    industry = payload.get("industry") or "any"
+    location = payload.get("location") if payload.get("location") is not None else payload.get("city")
+    if location is None:
+        location = "San Jose, CA"
+    radius = parse_number(
+        payload.get("radius_miles") if payload.get("radius_miles") is not None else payload.get("radius"),
+        name="radius_miles",
+        default=15.0,
+    )
+    industry = payload.get("industry") if payload.get("industry") is not None else "any"
+    allow_synthetic = bool(payload.get("allow_synthetic"))
     sliced = filter_slice(
         dataset,
         location=location,
         zip_code=payload.get("zip_code"),
-        radius_miles=radius,
+        radius_miles=float(radius),
         industry=industry,
+        allow_synthetic=allow_synthetic,
     )
     reviews = sliced["reviews"]
     businesses = sliced["businesses"]
@@ -257,32 +366,52 @@ def prepare_market(payload: dict[str, Any]) -> dict[str, Any]:
     total = dataset.record_count + dataset.duplicate_count
     if total:
         dup_rate = dataset.duplicate_count / total
-    budget = payload.get("budget")
-    budget_f = float(budget) if budget not in (None, "") else None
+    budget = parse_number(payload.get("budget"), name="budget", default=None)
+    slice_origin = sliced["slice_origin"]
+    licensing = licensing_for_origin(slice_origin)
+    is_synthetic_slice = slice_origin == SYNTHETIC_DEMO
     opportunities = score_industries(
         reviews,
         businesses,
-        is_synthetic=dataset.is_synthetic,
+        is_synthetic=is_synthetic_slice,
         duplicate_rate=dup_rate,
-        budget=budget_f,
+        budget=budget,
         industry=sliced["industry"],
+        data_origin=slice_origin,
     )
     newest = None
     for review in reviews:
         ts = review.get("reviewed_at")
-        if ts and (newest is None or ts > newest):
+        if ts is not None and (newest is None or ts > newest):
             newest = ts
     confidence = data_confidence(
         sample_size=len(reviews),
         business_count=len(businesses),
-        is_synthetic=dataset.is_synthetic,
+        is_synthetic=is_synthetic_slice,
         duplicate_rate=dup_rate,
         newest=newest,
     )
-    if not reviews:
-        confidence["limitations"] = ["No reviews matched this market and industry selection."] + list(
-            confidence.get("limitations") or []
+    confidence["score"] = _cap_confidence(confidence["score"], slice_origin)
+    warnings = provenance_warnings(
+        slice_origin,
+        excluded_synthetic=sliced["excluded_synthetic"],
+        allow_synthetic=allow_synthetic,
+    )
+    geo_exclusions = sliced["geo_exclusions"]
+    if geo_exclusions["missing_coordinates"] or geo_exclusions["insufficient_precision"]:
+        warnings.append(
+            "Records missing coordinates or geographic precision were excluded: "
+            f"{geo_exclusions['missing_coordinates']} missing coordinates, "
+            f"{geo_exclusions['insufficient_precision']} insufficient precision."
         )
+    limitations = list(confidence.get("limitations") or [])
+    limitations.extend(warnings)
+    if not reviews:
+        limitations = ["No reviews matched this market and industry selection."] + limitations
+    confidence["limitations"] = limitations
+    confidence["data_origin"] = slice_origin
+    opportunities_n = parse_number(payload.get("opportunities") if payload.get("opportunities") is not None else payload.get("top_n"), name="opportunities", default=5, as_int=True)
+    origin_counts = dict(Counter(r.get("data_origin") or UNKNOWN for r in reviews))
     return {
         "dataset": {
             "path": dataset.path,
@@ -294,13 +423,15 @@ def prepare_market(payload: dict[str, Any]) -> dict[str, Any]:
             "record_count": dataset.record_count,
             "duplicate_count": dataset.duplicate_count,
             "provenance_note": dataset.provenance_note,
+            "origin_counts": dataset.origin_counts,
         },
         "query": {
             "location": location,
-            "radius_miles": radius,
+            "radius_miles": float(radius),
             "industry": sliced["industry"],
-            "budget": budget_f,
-            "opportunities": int(payload.get("opportunities") or payload.get("top_n") or 5),
+            "budget": budget,
+            "opportunities": int(opportunities_n),
+            "allow_synthetic": allow_synthetic,
         },
         "location": sliced["location"],
         "reviews": reviews,
@@ -309,13 +440,20 @@ def prepare_market(payload: dict[str, Any]) -> dict[str, Any]:
         "complaints": cluster_complaints(reviews),
         "requests": cluster_requests(reviews),
         "competitors": competitor_rows(reviews, businesses),
-        "geography": geographic_summary(reviews, businesses, sliced["location"], radius),
+        "geography": geographic_summary(
+            reviews, businesses, sliced["location"], float(radius), geo_exclusions
+        ),
         "confidence": confidence,
         "sample_size": len(reviews),
         "business_count": len(businesses),
-        "is_synthetic": dataset.is_synthetic,
-        "data_origin": dataset.data_origin,
-        "licensing": dataset.licensing,
+        "is_synthetic": is_synthetic_slice,
+        "data_origin": slice_origin,
+        "licensing": licensing,
+        "origin_counts": origin_counts,
+        "excluded_synthetic": sliced["excluded_synthetic"],
+        "geo_exclusions": geo_exclusions,
+        "warnings": warnings,
+        "allow_synthetic": allow_synthetic,
     }
 
 
@@ -341,7 +479,7 @@ def evidence_records(market: dict[str, Any], review_ids: list[str], limit: int =
                 "text": review.get("text"),
                 "source": review.get("source"),
                 "source_url": review.get("source_url"),
-                "data_origin": review.get("data_origin") or market.get("data_origin"),
+                "data_origin": review.get("data_origin") if review.get("data_origin") is not None else market.get("data_origin"),
                 "explicit_statements": (review.get("classification") or {}).get("explicit_statements") or [],
                 "inferred_conclusions": (review.get("classification") or {}).get("inferred_conclusions") or [],
             }

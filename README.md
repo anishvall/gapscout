@@ -40,8 +40,11 @@ gapscout research \
   --industry any \
   --budget 100000 \
   --opportunities 5 \
-  --output pdf
+  --output pdf \
+  --allow-synthetic
 ```
+
+Commercial/default research mode excludes synthetic records. Use `--allow-synthetic` only for demo or test runs against the synthetic seed.
 
 `python -m gapscout research ...` is equivalent when `backend` is on `PYTHONPATH`. Each skill can also run alone: `gapscout skill market-discovery --input skills/market-discovery/examples/input.json`.
 

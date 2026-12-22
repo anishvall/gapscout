@@ -26,7 +26,7 @@ def _write(path: Path, data: Any) -> None:
 
 
 def cmd_research(args: argparse.Namespace) -> int:
-    dataset = args.dataset or str(default_dataset_path())
+    dataset = args.dataset if args.dataset is not None else str(default_dataset_path())
     request = {
         "location": args.location,
         "radius_miles": args.radius,
@@ -36,8 +36,12 @@ def cmd_research(args: argparse.Namespace) -> int:
         "dataset_path": dataset,
         "provider": args.provider,
         "max_cost_usd": args.max_cost,
+        "max_retries": args.max_retries,
+        "max_iterations": args.max_iterations,
+        "timeout_seconds": args.timeout,
         "output": args.output,
         "use_cache": not args.no_cache,
+        "allow_synthetic": bool(args.allow_synthetic),
     }
     store = ResearchStore(args.job_db) if args.job_db else ResearchStore()
     job = ResearchOrchestrator(store).submit(request, run=True)
@@ -62,6 +66,9 @@ def cmd_research(args: argparse.Namespace) -> int:
         "provider": request["provider"],
         "data_origin": (result.get("market") or {}).get("data_origin"),
         "sample_size": (result.get("market") or {}).get("sample_size"),
+        "allow_synthetic": bool(request.get("allow_synthetic")),
+        "excluded_synthetic": (result.get("market") or {}).get("excluded_synthetic"),
+        "warnings": (result.get("market") or {}).get("warnings"),
         "outputs": {
             "json": str(out_dir / f"{stem}.json"),
             "md": str(out_dir / f"{stem}.md"),
@@ -135,6 +142,10 @@ def build_parser() -> argparse.ArgumentParser:
     research.add_argument("--dataset", default=None)
     research.add_argument("--provider", default="deterministic")
     research.add_argument("--max-cost", dest="max_cost", type=float, default=0.0)
+    research.add_argument("--max-retries", dest="max_retries", type=int, default=2)
+    research.add_argument("--max-iterations", dest="max_iterations", type=int, default=12)
+    research.add_argument("--timeout", dest="timeout", type=float, default=None)
+    research.add_argument("--allow-synthetic", dest="allow_synthetic", action="store_true")
     research.add_argument("--out-dir", default=".")
     research.add_argument("--out-stem", default="gapscout-research")
     research.add_argument("--job-db", default=None)

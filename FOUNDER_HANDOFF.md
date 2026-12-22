@@ -135,8 +135,9 @@ If later authorized, a small VM + managed Postgres is estimated at about **$10�
 
 ```
 cd backend && source .venv/bin/activate && pytest -q
-......................................................................   [100%]
-70 passed in 24.34s
+........................................................................ [ 84%]
+.............                                                            [100%]
+85 passed in 25.18s
 ```
 
 ### Classifier evaluation
@@ -187,9 +188,41 @@ A later commit records the GitHub sync, Phase 1 research documents, and this han
 Agent-orchestration verification on this branch:
 
 ```
-gapscout research --location "San Jose, CA" --radius 15 --industry any --budget 100000 --opportunities 5 --output pdf
+# Commercial/default mode against the synthetic seed:
+gapscout research --location "San Jose, CA" --radius 15 --industry any --budget 100000 --opportunities 5 --output json
+# exit 1; error: No non-synthetic records remain after excluding synthetic demonstration data.
+
+# Demo/test mode:
+gapscout research --location "San Jose, CA" --radius 15 --industry any --budget 100000 --opportunities 5 --output pdf --allow-synthetic
 # status complete, cost_usd 0.0, sample_size 1436, data_origin synthetic_demo, PDF magic %PDF
 # 12 report sections present in JSON and Markdown
 ```
 
 Frontend `npx tsc --noEmit` and `npm run build` succeeded with the existing 17 routes. No public deployment was performed.
+
+## PR #1 review fixes
+
+Independent review of commit `6c5e5de` requested changes. This branch now:
+
+- Classifies record and dataset provenance as `synthetic_demo`, `authorized_import`, `real_public`, `mixed`, or `unknown`
+- Excludes synthetic records from commercial research unless `--allow-synthetic` is set
+- Rejects unresolved locations and discloses geographic exclusions
+- Preserves explicit `max_retries=0` and validates numeric guardrail bounds
+- Documents capability transparency for all ten research roles
+
+## Capability transparency matrix
+
+Zero-cost deterministic mode remains available. No role currently performs external data retrieval or LLM reasoning.
+
+| Role | Deterministic calculations | Rule-based NLP | External data retrieval | LLM reasoning | Simulated / placeholder |
+|------|----------------------------|----------------|-------------------------|---------------|-------------------------|
+| Research Director | Yes | Yes | No | No | No |
+| Consumer Intelligence Analyst | Yes | Yes | No | No | No |
+| Competitive Intelligence Analyst | Yes | Yes | No | No | No |
+| Geographic Intelligence Analyst | Yes | Yes | No | No | No |
+| Economic Analyst | Yes | No | No | No | Yes — ESTIMATE catalog ranges |
+| Opportunity Discovery Analyst | Yes | Yes | No | No | Yes — profitability estimates |
+| Skeptical Investment Analyst | Yes | Yes | No | No | Yes — screening aid, not a valuation |
+| Evidence Verification Analyst | Yes | No | No | No | No |
+| Report Generation Specialist | Yes | No | No | No | Yes — structured assembly, no LLM prose |
+| Market Monitoring Agent | Yes | Yes | No | No | Yes — baseline only; scheduling disabled |

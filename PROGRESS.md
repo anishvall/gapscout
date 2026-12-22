@@ -27,10 +27,12 @@ Central private repository: `https://github.com/anishvall/gapscout`
 - Lean research orchestration with ten operational roles, persistent jobs, DAG/parallel stages, and guardrails
 - `gapscout research` CLI and FastAPI research-job endpoints
 - Zero-paid-API development mode preserved (`cost_usd = 0`, scheduler disabled)
+- PR #1 review fixes: record-level provenance, commercial synthetic exclusion, strict geography, numeric guardrails, capability transparency
+- Backend pytest after review fixes: 85 passed
 
 ## In progress / follow-up
 
-- Independent review of the agent-orchestration pull request
+- Independent re-review of PR #1 after the requested changes
 - Parallel branches: `feature/scoring-v2`, `feature/live-market-data`
 - Founder review
 - Real-world labeled validation set

@@ -40,11 +40,9 @@ def handle_market_discovery(payload: dict[str, Any], market: dict[str, Any]) -> 
     for opp in ranked:
         evidence_ids.extend(opp.get("evidence_review_ids") or [])
     evidence = collect_evidence(market, evidence_ids[:20], "Market discovery ranking cites classified reviews.")
-    warnings = []
+    warnings = list(market.get("warnings") or [])
     if market["sample_size"] == 0:
         warnings.append("No reviews matched the requested market slice.")
-    if market.get("is_synthetic"):
-        warnings.append("SYNTHETIC DEMONSTRATION DATA is in use.")
     return envelope(
         skill="market-discovery",
         market=market,
@@ -65,6 +63,9 @@ def handle_market_discovery(payload: dict[str, Any], market: dict[str, Any]) -> 
                 for o in ranked
             ],
             "cities": market["geography"].get("cities"),
+            "geo_exclusions": market.get("geo_exclusions"),
+            "excluded_synthetic": market.get("excluded_synthetic"),
+            "origin_counts": market.get("origin_counts"),
         },
         evidence=evidence,
         warnings=warnings,

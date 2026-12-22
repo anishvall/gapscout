@@ -30,6 +30,7 @@ class SkillInput(BaseModel):
     prior_outputs: dict[str, Any] = Field(default_factory=dict)
     claims: list[dict[str, Any]] = Field(default_factory=list)
     zip_code: str | None = None
+    allow_synthetic: bool = False
 
     model_config = {"extra": "allow", "populate_by_name": True}
 
@@ -99,7 +100,7 @@ def parse_input(payload: dict[str, Any] | SkillInput) -> dict[str, Any]:
         data = SkillInput.model_validate(payload or {}).model_dump()
     if data.get("dataset") and not data.get("dataset_path"):
         data["dataset_path"] = data["dataset"]
-    if data.get("radius") and not data.get("radius_miles"):
+    if data.get("radius") is not None and data.get("radius_miles") is None:
         data["radius_miles"] = data["radius"]
     return data
 

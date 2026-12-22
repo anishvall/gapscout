@@ -31,6 +31,7 @@ def test_prepare_market_san_jose_slice():
             "industry": "any",
             "budget": 100000,
             "dataset_path": str(SEED),
+            "allow_synthetic": True,
         }
     )
     assert market["sample_size"] >= 100
@@ -66,6 +67,7 @@ def test_all_skills_listed_and_executable_on_seed_subset():
         "industry": "any",
         "budget": 100000,
         "reviews": reviews,
+        "allow_synthetic": True,
     }
     for name in SKILL_NAMES:
         result = execute_skill(name, payload)

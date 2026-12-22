@@ -7,6 +7,11 @@ from typing import Any
 SYNTHETIC_DEMO = "synthetic_demo"
 REAL_PUBLIC = "real_public"
 AUTHORIZED_IMPORT = "authorized_import"
+MIXED = "mixed"
+UNKNOWN = "unknown"
+
+RECORD_ORIGINS = {SYNTHETIC_DEMO, REAL_PUBLIC, AUTHORIZED_IMPORT, UNKNOWN}
+DATASET_ORIGINS = RECORD_ORIGINS | {MIXED}
 
 SYNTHETIC_LICENSE = {
     "data_origin": SYNTHETIC_DEMO,
@@ -19,6 +24,7 @@ SYNTHETIC_LICENSE = {
     "notes": [
         "Yelp, Google, Reddit, X, and TripAdvisor content are excluded from this development mode.",
         "Do not treat synthetic scores as real market research.",
+        "Commercial research excludes synthetic records unless allow_synthetic is set.",
     ],
 }
 
@@ -49,22 +55,120 @@ REAL_PUBLIC_LICENSE = {
     ],
 }
 
+MIXED_LICENSE = {
+    "data_origin": MIXED,
+    "license": "Mixed-origin dataset. Each record keeps its own provenance tag.",
+    "cache_permitted": True,
+    "cache_ttl_seconds": 86400,
+    "llm_ingestion_permitted": False,
+    "commercial_use": "restricted_until_origins_are_separated",
+    "attribution": "Mixed provenance: synthetic, authorized, public, and/or unknown records are present.",
+    "notes": [
+        "Confidence is reduced when mixed origins remain in the analyzed slice.",
+        "Commercial mode excludes synthetic records by default.",
+    ],
+}
+
+UNKNOWN_LICENSE = {
+    "data_origin": UNKNOWN,
+    "license": "Origin metadata is missing. Treat findings as unverified.",
+    "cache_permitted": False,
+    "cache_ttl_seconds": 0,
+    "llm_ingestion_permitted": False,
+    "commercial_use": "not_authorized",
+    "attribution": "Unknown provenance. Do not treat these records as authorized commercial research inputs.",
+    "notes": [
+        "Missing origin metadata caps confidence and is disclosed in reports.",
+    ],
+}
+
+
+def _truthy_flag(value: Any) -> bool:
+    if isinstance(value, bool):
+        return value
+    if value is None:
+        return False
+    return str(value).strip().lower() in {"1", "true", "yes", "y"}
+
+
+def classify_record_origin(raw: dict[str, Any]) -> str:
+    """Classify one raw record from explicit metadata. Missing metadata is unknown."""
+    explicit = raw.get("data_origin") or raw.get("record_origin")
+    if isinstance(explicit, str) and explicit.strip():
+        value = explicit.strip().lower()
+        if value in RECORD_ORIGINS:
+            return value
+        if value == MIXED:
+            return UNKNOWN
+    source = raw.get("source") or raw.get("source_type")
+    source_l = str(source).strip().lower() if source not in (None, "") else ""
+    synthetic_present = "is_synthetic" in raw and raw.get("is_synthetic") is not None
+
+    if synthetic_present and _truthy_flag(raw.get("is_synthetic")):
+        return SYNTHETIC_DEMO
+    if source_l in {"census", "overture", "public", "real_public", "us_census", "acs", "cbp"}:
+        return REAL_PUBLIC
+    if source_l.startswith("synthetic") or source_l in {"gapscout_synthetic_seed", "gapscout_skill_example"}:
+        return SYNTHETIC_DEMO
+    if synthetic_present and not _truthy_flag(raw.get("is_synthetic")):
+        return AUTHORIZED_IMPORT
+    if source_l in {"authorized_import", "csv", "json", "user_upload", "authorized"}:
+        return AUTHORIZED_IMPORT
+    if source_l:
+        return AUTHORIZED_IMPORT
+    return UNKNOWN
+
+
+def classify_dataset_origin(record_origins: list[str]) -> str:
+    origins = {origin for origin in record_origins if origin}
+    if not origins:
+        return UNKNOWN
+    if origins == {UNKNOWN}:
+        return UNKNOWN
+    if len(origins) == 1:
+        return next(iter(origins))
+    return MIXED
+
 
 def origin_for_dataset(*, is_synthetic: bool, source_type: str | None = None) -> str:
+    """Backward-compatible helper for callers that still pass a boolean flag."""
     if is_synthetic or (source_type or "").startswith("synthetic"):
         return SYNTHETIC_DEMO
     if source_type in {"census", "overture", "public", "real_public"}:
         return REAL_PUBLIC
+    if source_type in {None, "", "unknown"}:
+        return UNKNOWN
     return AUTHORIZED_IMPORT
 
 
 def licensing_for_origin(data_origin: str) -> dict[str, Any]:
-    if data_origin == SYNTHETIC_DEMO:
-        return dict(SYNTHETIC_LICENSE)
-    if data_origin == REAL_PUBLIC:
-        return dict(REAL_PUBLIC_LICENSE)
-    return dict(AUTHORIZED_IMPORT_LICENSE)
+    mapping = {
+        SYNTHETIC_DEMO: SYNTHETIC_LICENSE,
+        REAL_PUBLIC: REAL_PUBLIC_LICENSE,
+        AUTHORIZED_IMPORT: AUTHORIZED_IMPORT_LICENSE,
+        MIXED: MIXED_LICENSE,
+        UNKNOWN: UNKNOWN_LICENSE,
+    }
+    return dict(mapping.get(data_origin, UNKNOWN_LICENSE))
 
 
 def cache_allowed(licensing: dict[str, Any]) -> bool:
     return bool(licensing.get("cache_permitted"))
+
+
+def provenance_warnings(data_origin: str, *, excluded_synthetic: int = 0, allow_synthetic: bool = False) -> list[str]:
+    warnings: list[str] = []
+    if data_origin == SYNTHETIC_DEMO:
+        warnings.append("SYNTHETIC DEMONSTRATION DATA is in use.")
+    if data_origin == MIXED:
+        warnings.append("Mixed data origins are present. Record-level provenance is preserved and confidence is reduced.")
+    if data_origin == UNKNOWN:
+        warnings.append("Origin metadata is missing or unknown. Confidence is capped.")
+    if excluded_synthetic:
+        warnings.append(
+            f"{excluded_synthetic} synthetic records were excluded from commercial research. "
+            "Pass allow_synthetic=true to include them in demo mode."
+        )
+    if allow_synthetic and data_origin in {SYNTHETIC_DEMO, MIXED}:
+        warnings.append("allow_synthetic is enabled; synthetic records are included for demo or test use only.")
+    return warnings

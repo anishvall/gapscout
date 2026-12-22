@@ -77,6 +77,10 @@ Ten operational research roles share SQLite job state, execution logs, evidence 
 
 Scheduled execution is implemented as an interface and remains disabled unless both `GAPSCOUT_SCHEDULER_ENABLED=1` and `GAPSCOUT_FOUNDER_AUTHORIZED_SCHEDULES=1`.
 
+Commercial research excludes `synthetic_demo` records unless `allow_synthetic` / `--allow-synthetic` is set. Dataset origins are `synthetic_demo`, `authorized_import`, `real_public`, `mixed`, or `unknown`. Unresolved locations are rejected; records missing coordinates are excluded and counted.
+
+Each research role records whether it currently uses deterministic calculations, rule-based NLP, external data retrieval, LLM reasoning, or simulated/placeholder functionality. The `$0.00` development mode uses deterministic calculations and rule-based NLP only.
+
 ## Merge boundaries with parallel branches
 
 - `feature/scoring-v2` should change `app.intelligence.scoring` (and related tests/docs). The `opportunity-scoring` skill calls `score_slice` and does not copy the formula.

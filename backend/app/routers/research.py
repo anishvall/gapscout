@@ -29,6 +29,10 @@ class ResearchJobCreate(BaseModel):
     dataset_path: str | None = None
     provider: str = "deterministic"
     max_cost_usd: float = 0.0
+    max_retries: int = 2
+    max_iterations: int = 12
+    timeout_seconds: float | None = None
+    allow_synthetic: bool = False
     output: str = "json"
     schedule: bool = False
 
@@ -59,6 +63,11 @@ def _public_job(job: dict[str, Any]) -> dict[str, Any]:
         "sample_size": market.get("sample_size"),
         "data_origin": market.get("data_origin"),
         "is_synthetic": market.get("is_synthetic"),
+        "origin_counts": market.get("origin_counts"),
+        "excluded_synthetic": market.get("excluded_synthetic"),
+        "geo_exclusions": market.get("geo_exclusions"),
+        "warnings": market.get("warnings"),
+        "capability_transparency": result.get("capability_transparency"),
         "report_available": bool(result.get("report")),
     }
 
