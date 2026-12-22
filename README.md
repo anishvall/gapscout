@@ -4,6 +4,8 @@ GapScout is a local-first market intelligence SaaS that helps users find underse
 
 **Status:** MVP for private development. Not publicly deployed. Founder authorization is required before any public deployment or paid external service.
 
+**Shared repository:** `https://github.com/anishvall/gapscout` (private). Use `main` and `develop`, with feature branches and pull requests for significant changes.
+
 ## What currently uses synthetic data
 
 The default demonstration dataset (`backend/data/synthetic_bay_area_reviews.json`) contains **1,640 unique synthetic reviews** (1,652 rows before deduplication) across 8 Bay Area cities and 10 industries. The UI, API, and reports label this as **Synthetic data**.
@@ -48,4 +50,4 @@ cd ../frontend && npx tsc --noEmit && npm run build
 
 See `PRODUCT_REQUIREMENTS.md`, `ARCHITECTURE.md`, `ALGORITHM_SPEC.md`, `DATA_PIPELINE.md`, `VALIDATION.md`, `FOUNDER_HANDOFF.md`, and the other root markdown files.
 
-Research files `COMPETITORS.md`, `DATA_SOURCES.md`, `DATA_LICENSING.md`, `BUSINESS_MODEL.md`, `FINANCIAL_PROJECTIONS.md`, and `GO_TO_MARKET.md` are authored by separate workstreams and are not part of this MVP code drop.
+Phase 1 research documents in the repository root: `COMPETITORS.md`, `BRAND_AND_CRITIC.md`, `DATA_SOURCES.md`, `DATA_LICENSING.md`, `BUSINESS_MODEL.md`, `FINANCIAL_PROJECTIONS.md`, and `GO_TO_MARKET.md`.
