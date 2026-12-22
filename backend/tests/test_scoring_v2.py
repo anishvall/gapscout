@@ -280,12 +280,14 @@ def test_interest_and_purchasing_demand_are_separated():
         is_synthetic=False,
     )
     assert scored["consumer_interest"]["review_count"] == 8
-    assert scored["validated_purchasing_demand"]["review_count"] == 4
-    assert scored["consumer_interest"]["rate"] == 0.2
-    assert scored["validated_purchasing_demand"]["rate"] == 0.1
-    assert scored["consumer_interest"]["kind"] != scored["validated_purchasing_demand"]["kind"]
+    assert scored["stated_willingness_to_pay"]["review_count"] == 4
+    assert scored["consumer_interest"]["observed_rate"] == 0.2
+    assert scored["stated_willingness_to_pay"]["observed_rate"] == 0.1
+    assert scored["consumer_interest"]["kind"] != scored["stated_willingness_to_pay"]["kind"]
+    assert scored["validated_purchasing_demand"]["deprecated"] is True
+    assert scored["validated_purchasing_demand"]["alias_of"] == "stated_willingness_to_pay"
     explanation = scored["explanations"]["consumer_demand"]["notes"]
-    assert any("Willingness-to-pay is excluded" in note for note in explanation)
+    assert any("willingness-to-pay is excluded" in note.lower() for note in explanation)
 
 
 def test_profitability_is_estimate_and_excluded_from_measured_opportunity():
@@ -404,3 +406,177 @@ def test_analysis_api_defaults_to_v2_and_returns_comparison(client):
     v1_top = v1_res.json()["results"]["opportunities"][0]
     assert v1_res.json()["results"]["scoring_version"] == "v1"
     assert v1_top["opportunity_score"] == v1_top["scoring_v1"]["opportunity_score"]
+
+
+def _zero_signal_market(n: int, prefix: str = "z"):
+    start = datetime(2025, 1, 1, tzinfo=timezone.utc)
+    return [
+        _review(
+            i,
+            prefix=prefix,
+            reviewed_at=start + timedelta(days=i),
+            lat=37.33 + (i % 7) * 0.01,
+            lng=-121.88 - (i % 5) * 0.01,
+        )
+        for i in range(n)
+    ]
+
+
+SAMPLE_SIZES = [1, 5, 10, 20, 28, 29, 30, 31, 32, 50, 100, 500, 1000]
+
+
+def test_zero_signal_scores_have_no_n30_discontinuity():
+    scored = {
+        n: score_slice_v2(
+            industry="coffee_shops",
+            reviews=_zero_signal_market(n, prefix=f"z{n}"),
+            businesses=_businesses(4),
+            is_synthetic=False,
+        )
+        for n in SAMPLE_SIZES
+    }
+    # Observed zero-signal scores stay at the floor for every n, including 29 vs 30.
+    for n, row in scored.items():
+        assert row["components"]["consumer_demand"] == 0.0
+        assert row["components"]["insufficient_supply"] == 0.0
+        assert row["components"]["willingness_to_pay"] == 0.0
+        assert row["components"]["customer_dissatisfaction"] == 0.0
+        assert row["rate_estimates"]["interest"]["observed_rate"] == 0.0
+    assert scored[29]["opportunity_score"] == scored[30]["opportunity_score"]
+    # Estimated rates shrink continuously toward 0 and never jump at 30.
+    estimated = [scored[n]["rate_estimates"]["interest"]["estimated_rate"] for n in SAMPLE_SIZES]
+    assert estimated == sorted(estimated, reverse=True)
+    jump_29_30 = abs(scored[29]["rate_estimates"]["interest"]["estimated_rate"] - scored[30]["rate_estimates"]["interest"]["estimated_rate"])
+    jump_28_29 = abs(scored[28]["rate_estimates"]["interest"]["estimated_rate"] - scored[29]["rate_estimates"]["interest"]["estimated_rate"])
+    assert jump_29_30 < 0.01
+    assert jump_29_30 <= jump_28_29 + 1e-9
+    assert scored[1000]["rate_estimates"]["interest"]["estimated_rate"] < scored[30]["rate_estimates"]["interest"]["estimated_rate"]
+    assert scored[1000]["rate_estimates"]["interest"]["estimated_rate"] < 0.002
+
+
+def test_fixed_rate_observed_scores_are_volume_invariant_and_estimates_converge():
+    scored = {}
+    for n in SAMPLE_SIZES:
+        # Keep an exact 10% request rate at every listed size.
+        reviews = _market(n, request_rate=0.10, prefix=f"f{n}")
+        # _market rounds; rebuild exact counts for sizes not divisible by 10.
+        n_req = n // 10
+        if n_req / n != 0.10:
+            reviews = _zero_signal_market(n, prefix=f"f{n}")
+            for i in range(n_req):
+                reviews[i]["classification"]["requests"] = [{"kind": "unmet_search", "text": "need more options"}]
+        scored[n] = score_slice_v2(
+            industry="coffee_shops",
+            reviews=reviews,
+            businesses=_businesses(4),
+            is_synthetic=False,
+        )
+        assert scored[n]["interest_count"] == n_req
+        assert abs(scored[n]["consumer_interest"]["observed_rate"] - (n_req / n)) < 1e-6
+
+    # Observed demand/supply stay rate-normalized. Sizes with identical observed rates match.
+    assert scored[10]["components"]["consumer_demand"] == scored[100]["components"]["consumer_demand"]
+    assert scored[10]["components"]["insufficient_supply"] == scored[1000]["components"]["insufficient_supply"]
+    assert scored[50]["opportunity_score"] == scored[100]["opportunity_score"]
+
+    estimated = [scored[n]["rate_estimates"]["interest"]["estimated_rate"] for n in SAMPLE_SIZES]
+    observed = [scored[n]["rate_estimates"]["interest"]["observed_rate"] for n in SAMPLE_SIZES]
+    gaps = [abs(e - o) for e, o in zip(estimated, observed)]
+    # Larger samples converge toward the observed rate. Integer request counts keep
+    # some listed sizes from landing on exactly 10%, so compare shrinkage gaps rather
+    # than requiring identical estimated rates at n=29 vs n=30.
+    assert gaps[-1] < gaps[0]
+    assert gaps[-1] < 0.002
+    for n in (28, 29, 30, 31, 32):
+        assert abs(scored[n]["rate_estimates"]["interest"]["estimated_rate"] - scored[n]["rate_estimates"]["interest"]["observed_rate"]) < 0.03
+    # Exact 10% sizes have no estimated-rate cliff around the old n=30 cutoff.
+    exact = {}
+    for n in (20, 30, 50):
+        reviews = _zero_signal_market(n, prefix=f"exact{n}")
+        for i in range(n // 10):
+            reviews[i]["classification"]["requests"] = [{"kind": "unmet_search", "text": "need more options"}]
+        exact[n] = score_slice_v2(
+            industry="coffee_shops",
+            reviews=reviews,
+            businesses=_businesses(4),
+            is_synthetic=False,
+        )
+        assert exact[n]["consumer_interest"]["observed_rate"] == 0.1
+    assert abs(exact[20]["rate_estimates"]["interest"]["estimated_rate"] - exact[30]["rate_estimates"]["interest"]["estimated_rate"]) < 0.01
+    assert abs(exact[30]["rate_estimates"]["interest"]["estimated_rate"] - exact[50]["rate_estimates"]["interest"]["estimated_rate"]) < 0.01
+    assert scored[1000]["confidence_score"] > scored[10]["confidence_score"]
+
+
+def test_evidence_tiers_and_unavailable_transaction_categories():
+    start = datetime(2025, 4, 1, tzinfo=timezone.utc)
+    reviews = []
+    for i in range(40):
+        reviews.append(
+            _review(
+                i,
+                request=i < 8,
+                wtp=8 <= i < 12,
+                intent="high" if i < 8 else "low",
+                reviewed_at=start + timedelta(days=i),
+            )
+        )
+        if i < 8:
+            reviews[-1]["classification"]["requests"] = [{"kind": "unmet_search", "text": "looking for a late option"}]
+    scored = score_slice_v2(
+        industry="coffee_shops",
+        reviews=reviews,
+        businesses=_businesses(4),
+        is_synthetic=False,
+    )
+    tiers = {row["key"]: row for row in scored["evidence_tiers"]}
+    assert list(tiers) == [
+        "general_consumer_interest",
+        "explicit_customer_requests",
+        "active_purchasing_searches",
+        "stated_willingness_to_pay",
+        "quote_requests",
+        "financial_commitments",
+        "verified_transactions",
+        "repeat_transactions",
+    ]
+    assert tiers["general_consumer_interest"]["status"] == "measured"
+    assert tiers["explicit_customer_requests"]["review_count"] == 8
+    assert tiers["active_purchasing_searches"]["review_count"] == 8
+    assert tiers["stated_willingness_to_pay"]["review_count"] == 4
+    for key in ["quote_requests", "financial_commitments", "verified_transactions", "repeat_transactions"]:
+        assert tiers[key]["status"] == "unavailable"
+        assert tiers[key]["review_count"] is None
+        assert tiers[key]["observed_rate"] is None
+    assert scored["transaction_validated_purchasing"]["validated"] is False
+    assert scored["stated_willingness_to_pay"]["transaction_validated"] is False
+    assert scored["provider_density"]["scarcity_threshold_status"] == "uncalibrated_planning_assumption"
+    assert "uncalibrated planning assumption" in scored["provider_density"]["scarcity_threshold_note"]
+    assert "uncalibrated planning assumption" in scored["explanations"]["insufficient_supply"]["inputs"]["scarcity_threshold_note"]
+
+
+def test_transaction_fields_can_validate_purchasing_when_present():
+    start = datetime(2025, 5, 1, tzinfo=timezone.utc)
+    reviews = [_review(i, reviewed_at=start + timedelta(days=i)) for i in range(20)]
+    reviews[0]["verified_transaction"] = True
+    reviews[1]["repeat_transaction"] = True
+    scored = score_slice_v2(
+        industry="coffee_shops",
+        reviews=reviews,
+        businesses=_businesses(3),
+        is_synthetic=False,
+    )
+    tiers = {row["key"]: row for row in scored["evidence_tiers"]}
+    assert tiers["verified_transactions"]["status"] == "measured"
+    assert tiers["verified_transactions"]["review_count"] == 1
+    assert tiers["repeat_transactions"]["review_count"] == 1
+    assert scored["transaction_validated_purchasing"]["validated"] is True
+    # Intent/WTP alone still cannot validate a purchase.
+    wtp_only = [_review(i, wtp=True, intent="high", reviewed_at=start + timedelta(days=i)) for i in range(20)]
+    stated = score_slice_v2(
+        industry="coffee_shops",
+        reviews=wtp_only,
+        businesses=_businesses(3),
+        is_synthetic=False,
+    )
+    assert stated["transaction_validated_purchasing"]["validated"] is False
+    assert stated["stated_willingness_to_pay"]["review_count"] == 20

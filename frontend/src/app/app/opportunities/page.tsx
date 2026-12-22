@@ -32,7 +32,7 @@ export default function OpportunitiesPage() {
                 </div>
                 <p className="mt-2 text-sm text-[var(--muted)]">Scoring {o.scoring_version || r.scoring_version || "v2"} · Confidence {o.confidence_score} · n={o.sample_size} · {o.competitor_count} competitors</p>
                 <p className="mt-1 text-sm">Unmet demand {o.submetrics.unmet_demand_index ?? "unavailable"} · frustration {o.submetrics.customer_frustration_index ?? "unavailable"} · saturation {o.submetrics.market_saturation ?? "unavailable"}</p>
-                <p className="mt-1 text-sm">Interest rate {o.consumer_interest?.rate ?? "unavailable"} · purchasing rate {o.validated_purchasing_demand?.rate ?? "unavailable"} · v1 score {o.score_comparison?.opportunity_score?.v1 ?? "—"} · v2 score {o.score_comparison?.opportunity_score?.v2 ?? "—"}</p>
+                <p className="mt-1 text-sm">Observed interest {o.consumer_interest?.observed_rate ?? o.consumer_interest?.rate ?? "unavailable"} · estimated interest {o.consumer_interest?.estimated_rate ?? "unavailable"} · stated WTP {o.stated_willingness_to_pay?.observed_rate ?? o.stated_willingness_to_pay?.rate ?? "unavailable"} · v1 score {o.score_comparison?.opportunity_score?.v1 ?? "—"} · v2 score {o.score_comparison?.opportunity_score?.v2 ?? "—"}</p>
                 <p className="mt-2 text-xs text-[var(--muted)]">{o.estimates.estimate_label}: startup ${o.estimates.startup_cost_low}–${o.estimates.startup_cost_high}. Profitability {o.estimates.profitability_label || "ESTIMATE"} is excluded from the v2 measured score.</p>
                 <Link href={`/app/analyses/${analysis.id}`} className="mt-2 inline-block text-sm underline">Inspect evidence</Link>
               </div>

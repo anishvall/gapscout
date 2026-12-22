@@ -72,12 +72,25 @@ def report_markdown(analysis: Analysis) -> str:
         if unavailable:
             lines.append(f"  - Unavailable metrics: {', '.join(unavailable)}")
         interest = opp.get("consumer_interest") or {}
-        purchasing = opp.get("validated_purchasing_demand") or {}
+        purchasing = opp.get("stated_willingness_to_pay") or opp.get("validated_purchasing_demand") or {}
         if interest or purchasing:
             lines.append(
-                f"  - Consumer interest rate {interest.get('rate')} · "
-                f"validated purchasing rate {purchasing.get('rate')}"
+                f"  - Observed interest rate {interest.get('observed_rate', interest.get('rate'))} · "
+                f"estimated interest rate {interest.get('estimated_rate')} · "
+                f"stated willingness-to-pay rate {purchasing.get('observed_rate', purchasing.get('rate'))}"
             )
+        tiers = opp.get("evidence_tiers") or []
+        if tiers:
+            rendered = []
+            for tier in tiers:
+                if tier.get("status") == "unavailable":
+                    rendered.append(f"{tier.get('label')}=unavailable")
+                else:
+                    rendered.append(f"{tier.get('label')}={tier.get('observed_rate')}")
+            lines.append("  - Evidence tiers: " + "; ".join(rendered))
+        density = opp.get("provider_density") or {}
+        if density.get("scarcity_threshold_note"):
+            lines.append(f"  - {density.get('scarcity_threshold_note')}")
         est = opp.get("estimates") or {}
         lines.append(
             f"  - ESTIMATE startup ${est.get('startup_cost_low')}–${est.get('startup_cost_high')}; "

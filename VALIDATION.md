@@ -79,7 +79,10 @@ Additional automated checks in `test_scoring_v2.py`:
 - missing timestamps or coordinates reduce v2 confidence
 - missing growth/population stay `null` / unavailable; weights renormalize
 - supplied population changes providers-per-10k and insufficient supply
-- consumer interest is separated from validated WTP purchasing demand
+- consumer interest is separated from stated willingness-to-pay
+- continuous shrinkage has no n=30 cliff; estimated rates converge toward observed rates
+- eight evidence tiers are present; quote, commitment, and transaction tiers stay unavailable unless those fields exist
+- the 8/10k scarcity threshold is flagged as an uncalibrated planning assumption
 - profitability is labeled ESTIMATE and excluded from the measured opportunity score
 - every score returns a structured explanation
 - v1 remains callable and comparison deltas are returned
@@ -95,8 +98,12 @@ These tests verify internal consistency. They do not prove that a high opportuni
 - No inter-annotator agreement was measured.
 - Opportunity scores have not been validated against business openings, revenue, or survival.
 - WTP and travel-gap perfect scores reflect a tiny positive class (5 and 3 examples).
-- Scoring v2 Bayesian shrinkage uses documented priors; those priors are planning choices, not fitted posteriors from real markets.
+- Scoring v2 continuous shrinkage uses documented priors and strength 12; those priors are planning choices, not fitted posteriors from real markets.
+- Measured scores use observed rates. Estimated rates are reported separately and converge to observed rates as \(n\) grows.
+- The old `n < 30` switch created a score cliff at 30. That cutoff is removed.
 - Providers-per-10k requires a real population. Until live geographic data is integrated, density is usually unavailable and the flagged provider-count fallback is used.
+- The scarcity reference of 8 providers per 10,000 residents is an uncalibrated planning assumption pending industry-specific validation. Coffee shops, auto repair, and specialty wellness need different benchmarks.
+- Review text can support interest, requests, searches, and stated WTP. It cannot validate quotes, financial commitments, or completed transactions unless those evidence fields are supplied.
 - Calendar growth needs two populated 90-day windows. Sparse or undated imports correctly return unavailable growth rather than a guessed trend.
 - Review samples are not probability samples of residents. A 10% request rate in reviews is not a 10% population incidence rate.
 - Synthetic demonstration data cannot support real-world certainty; v2 retains a synthetic confidence discount.

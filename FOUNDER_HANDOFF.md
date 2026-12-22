@@ -60,6 +60,8 @@ Status: **Fully implemented and tested** unless noted.
 8. Ranked opportunities with budget/earnings/employee filters and demand queries
     - Scoring v2 is the default engine (rate-normalized, missing metrics explicit, profitability excluded from measured opportunity)
     - Scoring v1 is preserved for side-by-side comparison
+    - Observed rates drive measured scores; continuous shrinkage is reported separately
+    - Stated willingness-to-pay is distinct from transaction-validated purchasing evidence
 9. Evidence traceability to source reviews
 10. Confidence, sample size, and limitations
 11. HTML / PDF / JSON / Markdown report export
@@ -129,8 +131,8 @@ If later authorized, a small VM + managed Postgres is estimated at about **$10â€
 
 ```
 cd backend && source .venv/bin/activate && pytest -q
-................................                                         [100%]
-32 passed in 21.59s
+....................................                                     [100%]
+36 passed in 21.77s
 ```
 
 ### Classifier evaluation

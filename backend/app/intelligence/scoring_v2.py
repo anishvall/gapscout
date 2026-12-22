@@ -30,7 +30,7 @@ MEASURED_COMPONENT_KEYS = (
     "ease_of_market_entry",
 )
 
-TINY_SAMPLE_N = 30
+# Continuous Beta-style shrinkage for every n >= 1. There is no sample-size cutoff.
 PRIOR_STRENGTH = 12.0
 INTEREST_PRIOR = 0.08
 PURCHASING_PRIOR = 0.04
@@ -38,10 +38,35 @@ DISSATISFACTION_PRIOR = 0.20
 GROWTH_WINDOW_DAYS = 90
 GROWTH_MIN_PER_WINDOW = 8
 TIMESTAMP_COVERAGE_MIN = 0.50
-# Planning reference only: used when real population is supplied.
+# Uncalibrated planning assumption pending industry-specific validation.
 # 8 providers / 10k residents maps scarcity to 0. Not a census statistic.
+# Coffee shops, auto repair, and specialty wellness need different benchmarks.
 DENSITY_SCARCITY_ZERO_AT = 8.0
+DENSITY_SCARCITY_STATUS = "uncalibrated_planning_assumption"
+DENSITY_SCARCITY_NOTE = (
+    "8 providers per 10,000 residents is an uncalibrated planning assumption pending "
+    "industry-specific validation. Coffee shops, automotive repair, and specialty wellness "
+    "require different provider-density benchmarks."
+)
 PROVIDER_RELIEF_FULL_AT = 12.0
+
+EVIDENCE_TIER_DEFS = (
+    (1, "general_consumer_interest", "General consumer interest"),
+    (2, "explicit_customer_requests", "Explicit customer requests"),
+    (3, "active_purchasing_searches", "Active purchasing searches"),
+    (4, "stated_willingness_to_pay", "Stated willingness to pay"),
+    (5, "quote_requests", "Quote requests"),
+    (6, "financial_commitments", "Financial commitments"),
+    (7, "verified_transactions", "Verified transactions"),
+    (8, "repeat_transactions", "Repeat transactions"),
+)
+TRANSACTION_TIER_KEYS = ("verified_transactions", "repeat_transactions")
+UNCOLLECTED_TIER_KEYS = (
+    "quote_requests",
+    "financial_commitments",
+    "verified_transactions",
+    "repeat_transactions",
+)
 
 
 def _clamp(value: float, lo: float = 0.0, hi: float = 100.0) -> float:
@@ -67,12 +92,29 @@ def _as_datetime(value: Any) -> datetime | None:
     return None
 
 
-def _smoothed_rate(hits: int, n: int, prior: float) -> float | None:
+def _observed_rate(hits: int, n: int) -> float | None:
     if n <= 0:
         return None
-    if n < TINY_SAMPLE_N:
-        return (hits + prior * PRIOR_STRENGTH) / (n + PRIOR_STRENGTH)
     return hits / n
+
+
+def _estimated_rate(hits: int, n: int, prior: float) -> float | None:
+    """Continuous posterior mean for all n >= 1. Converges to hits/n as n grows."""
+    if n <= 0:
+        return None
+    return (hits + prior * PRIOR_STRENGTH) / (n + PRIOR_STRENGTH)
+
+
+def _rate_pair(hits: int, n: int, prior: float) -> dict[str, float | None]:
+    observed = _observed_rate(hits, n)
+    estimated = _estimated_rate(hits, n, prior)
+    return {
+        "observed_rate": None if observed is None else round(observed, 6),
+        "estimated_rate": None if estimated is None else round(estimated, 6),
+        "prior": prior,
+        "prior_strength": PRIOR_STRENGTH,
+        "shrinkage_weight": None if n <= 0 else round(PRIOR_STRENGTH / (n + PRIOR_STRENGTH), 6),
+    }
 
 
 def _review_signals(review: dict[str, Any]) -> dict[str, Any]:
@@ -83,9 +125,15 @@ def _review_signals(review: dict[str, Any]) -> dict[str, Any]:
     intent = clf.get("purchase_intent") or "unknown"
     wtp = bool(clf.get("willingness_to_pay"))
     negative = clf.get("sentiment") == "negative"
+    request_kinds = {(req.get("kind") or "") for req in requests}
     interest = bool(requests) or travel >= 20 or intent == "high"
-    purchasing = wtp  # explicit WTP only; classifier intent is correlated with requests
+    purchasing = wtp  # stated WTP only; never treated as a completed purchase
+    search = "unmet_search" in request_kinds
     dissatisfaction = negative or bool(complaints)
+    quote_request = bool(review.get("quote_request") or clf.get("quote_request"))
+    financial_commitment = bool(review.get("financial_commitment") or clf.get("financial_commitment"))
+    verified_transaction = bool(review.get("verified_transaction") or clf.get("verified_transaction"))
+    repeat_transaction = bool(review.get("repeat_transaction") or clf.get("repeat_transaction"))
     labels = []
     if requests:
         labels.append("request")
@@ -107,6 +155,11 @@ def _review_signals(review: dict[str, Any]) -> dict[str, Any]:
         "negative": negative,
         "wtp": wtp,
         "request": bool(requests),
+        "search": search,
+        "quote_request": quote_request,
+        "financial_commitment": financial_commitment,
+        "verified_transaction": verified_transaction,
+        "repeat_transaction": repeat_transaction,
         "travel_gap": travel >= 20,
         "intent_high": intent == "high",
         "price_complaint": any(c.get("category") == "pricing" for c in complaints),
@@ -225,7 +278,8 @@ def data_confidence_v2(
             + "."
         )
     limitations.append("Complaint volume is not treated as proof of market demand.")
-    limitations.append("Consumer interest is reported separately from validated willingness-to-pay.")
+    limitations.append("Consumer interest is reported separately from stated willingness-to-pay.")
+    limitations.append("Stated intent is never treated as a completed or verified transaction.")
     limitations.append("Profitability and startup-cost figures are labeled ESTIMATE, not verified financials.")
     return {
         "score": round(_clamp(raw), 1),
@@ -396,6 +450,23 @@ def score_slice_v2(
     complaint_n = sum(1 for s in signals if s["complaint"])
     interest_n = len(interest_ids)
     purchasing_n = len(purchasing_ids)
+    search_n = sum(1 for s in signals if s["search"])
+    quote_n = sum(1 for s in signals if s["quote_request"])
+    commitment_n = sum(1 for s in signals if s["financial_commitment"])
+    verified_n = sum(1 for s in signals if s["verified_transaction"])
+    repeat_n = sum(1 for s in signals if s["repeat_transaction"])
+    collected_uncollected = {
+        "quote_requests": any("quote_request" in (r.get("classification") or {}) or "quote_request" in r for r in reviews),
+        "financial_commitments": any(
+            "financial_commitment" in (r.get("classification") or {}) or "financial_commitment" in r for r in reviews
+        ),
+        "verified_transactions": any(
+            "verified_transaction" in (r.get("classification") or {}) or "verified_transaction" in r for r in reviews
+        ),
+        "repeat_transactions": any(
+            "repeat_transaction" in (r.get("classification") or {}) or "repeat_transaction" in r for r in reviews
+        ),
+    }
     dissat_n = len(dissat_ids)
     raw_label_sum = sum(s["raw_label_count"] for s in signals)
     price_complaints = sum(1 for s in signals if s["price_complaint"])
@@ -408,10 +479,17 @@ def score_slice_v2(
     observation_span_days = (newest - oldest).total_seconds() / 86400.0 if newest and oldest else None
     geo_quality = _geo_quality(reviews)
 
-    interest_rate = _smoothed_rate(interest_n, n, INTEREST_PRIOR)
-    purchasing_rate = _smoothed_rate(purchasing_n, n, PURCHASING_PRIOR)
-    dissat_rate = _smoothed_rate(dissat_n, n, DISSATISFACTION_PRIOR)
-    request_rate = (request_n / n) if n else None
+    interest_rates = _rate_pair(interest_n, n, INTEREST_PRIOR)
+    purchasing_rates = _rate_pair(purchasing_n, n, PURCHASING_PRIOR)
+    dissat_rates = _rate_pair(dissat_n, n, DISSATISFACTION_PRIOR)
+    request_rates = _rate_pair(request_n, n, INTEREST_PRIOR)
+    search_rates = _rate_pair(search_n, n, INTEREST_PRIOR)
+    # Measured scores use observed rates so pure volume scaling cannot change them.
+    # Estimated rates are continuous posterior means reported separately.
+    interest_rate = None if interest_rates["observed_rate"] is None else float(interest_rates["observed_rate"])
+    purchasing_rate = None if purchasing_rates["observed_rate"] is None else float(purchasing_rates["observed_rate"])
+    dissat_rate = None if dissat_rates["observed_rate"] is None else float(dissat_rates["observed_rate"])
+    request_rate = None if request_rates["observed_rate"] is None else float(request_rates["observed_rate"])
 
     unavailable: list[str] = []
     unavailable_fields: list[str] = []
@@ -423,7 +501,7 @@ def score_slice_v2(
     else:
         consumer_demand = round(_clamp(interest_rate * 140.0), 1)
 
-    # --- Validated purchasing demand (WTP), separate from interest ---
+    # --- Stated willingness to pay, separate from interest and from transactions ---
     if purchasing_rate is None:
         wtp_score = None
         unavailable.append("willingness_to_pay")
@@ -461,8 +539,9 @@ def score_slice_v2(
         interest_points = _clamp(interest_rate * 200.0)
         insufficient_supply = round(_clamp(0.65 * interest_points + 0.35 * scarcity), 1)
         supply_formula = (
-            "S = clamp(0.65 * clamp(interest_rate * 200) + 0.35 * scarcity); "
-            "scarcity = clamp(100 * max(0, 1 - providers_per_10k / 8))"
+            "S = clamp(0.65 * clamp(observed_interest_rate * 200) + 0.35 * scarcity); "
+            "scarcity = clamp(100 * max(0, 1 - providers_per_10k / 8)); "
+            "8/10k is an uncalibrated planning assumption pending industry-specific validation"
         )
         provider_relief = None
     else:
@@ -572,17 +651,100 @@ def score_slice_v2(
             evidence_ids.append(review["id"])
 
     smoothing_note = (
-        f"Bayesian shrinkage toward priors is applied only when n < {TINY_SAMPLE_N}."
-        if n < TINY_SAMPLE_N
-        else "Sample is large enough for unsmoothed per-review rates."
+        "Measured scores use observed per-review rates. "
+        "Estimated rates use continuous shrinkage (k + prior*12) / (n + 12) for every n >= 1 "
+        "and converge toward the observed rate as n grows."
     )
+
+    def _tier_payload(key: str, label: str, tier: int, hits: int | None, rates: dict[str, Any] | None, collected: bool) -> dict[str, Any]:
+        if not collected:
+            return {
+                "tier": tier,
+                "key": key,
+                "label": label,
+                "status": "unavailable",
+                "review_count": None,
+                "observed_rate": None,
+                "estimated_rate": None,
+                "transaction_validated": False,
+                "note": "This evidence category is not collected in the current review pipeline.",
+            }
+        return {
+            "tier": tier,
+            "key": key,
+            "label": label,
+            "status": "measured",
+            "review_count": hits,
+            "observed_rate": None if not rates else rates.get("observed_rate"),
+            "estimated_rate": None if not rates else rates.get("estimated_rate"),
+            "transaction_validated": key in TRANSACTION_TIER_KEYS,
+            "note": (
+                "Transaction-validated purchasing evidence."
+                if key in TRANSACTION_TIER_KEYS
+                else "Review-derived statement or search signal. Not a completed purchase."
+            ),
+        }
+
+    evidence_tiers = [
+        _tier_payload("general_consumer_interest", "General consumer interest", 1, interest_n, interest_rates, n > 0),
+        _tier_payload("explicit_customer_requests", "Explicit customer requests", 2, request_n, request_rates, n > 0),
+        _tier_payload("active_purchasing_searches", "Active purchasing searches", 3, search_n, search_rates, n > 0),
+        _tier_payload("stated_willingness_to_pay", "Stated willingness to pay", 4, purchasing_n, purchasing_rates, n > 0),
+        _tier_payload(
+            "quote_requests",
+            "Quote requests",
+            5,
+            quote_n,
+            _rate_pair(quote_n, n, PURCHASING_PRIOR),
+            collected_uncollected["quote_requests"],
+        ),
+        _tier_payload(
+            "financial_commitments",
+            "Financial commitments",
+            6,
+            commitment_n,
+            _rate_pair(commitment_n, n, PURCHASING_PRIOR),
+            collected_uncollected["financial_commitments"],
+        ),
+        _tier_payload(
+            "verified_transactions",
+            "Verified transactions",
+            7,
+            verified_n,
+            _rate_pair(verified_n, n, PURCHASING_PRIOR),
+            collected_uncollected["verified_transactions"],
+        ),
+        _tier_payload(
+            "repeat_transactions",
+            "Repeat transactions",
+            8,
+            repeat_n,
+            _rate_pair(repeat_n, n, PURCHASING_PRIOR),
+            collected_uncollected["repeat_transactions"],
+        ),
+    ]
+    transaction_validated = any(
+        tier["status"] == "measured" and tier["key"] in TRANSACTION_TIER_KEYS and (tier["review_count"] or 0) > 0
+        for tier in evidence_tiers
+    )
+    stated_wtp = {
+        "kind": "stated_willingness_to_pay",
+        "review_count": purchasing_n,
+        "rate": None if purchasing_rate is None else round(purchasing_rate, 4),
+        "observed_rate": purchasing_rates["observed_rate"],
+        "estimated_rate": purchasing_rates["estimated_rate"],
+        "score": wtp_score,
+        "includes": ["explicit_willingness_to_pay"],
+        "transaction_validated": False,
+        "note": "Stated willingness-to-pay language. Distinct from requests, complaints, and completed purchases.",
+    }
 
     explanations = {
         "consumer_demand": _explanation(
             name="consumer_demand",
             score=consumer_demand,
             available=consumer_demand is not None,
-            formula="D = clamp(interest_rate * 140); interest_rate is the share of reviews with a request, 20+ minute travel, or high stated intent, capped at one unit per review.",
+            formula="D = clamp(observed_interest_rate * 140); observed interest is the share of reviews with a request, 20+ minute travel, or high stated intent, capped at one unit per review. Estimated interest uses continuous shrinkage.",
             inputs={
                 "n": n,
                 "interest_reviews": interest_n,
@@ -592,12 +754,15 @@ def score_slice_v2(
                 "raw_label_sum_before_dedup": raw_label_sum,
                 "overlapping_multi_label_reviews": len(overlap_ids),
             },
-            normalized_rates={"interest_rate": None if interest_rate is None else round(interest_rate, 4)},
+            normalized_rates={
+                "observed_interest_rate": interest_rates["observed_rate"],
+                "estimated_interest_rate": interest_rates["estimated_rate"],
+            },
             supporting_review_ids=interest_ids,
             notes=[
                 smoothing_note,
                 "Overlapping labels on one review contribute at most one interest unit.",
-                "Willingness-to-pay is excluded from consumer interest and scored separately.",
+                "Stated willingness-to-pay is excluded from consumer interest and scored separately.",
             ],
         ),
         "insufficient_supply": _explanation(
@@ -613,26 +778,37 @@ def score_slice_v2(
                 "density_basis": density_basis,
                 "scarcity": None if scarcity is None else round(scarcity, 2),
                 "provider_relief": None if provider_relief is None else round(provider_relief, 4),
+                "scarcity_zero_at_providers_per_10k": DENSITY_SCARCITY_ZERO_AT,
+                "scarcity_threshold_status": DENSITY_SCARCITY_STATUS,
+                "scarcity_threshold_note": DENSITY_SCARCITY_NOTE,
             },
-            normalized_rates={"interest_rate": None if interest_rate is None else round(interest_rate, 4)},
+            normalized_rates={
+                "observed_interest_rate": interest_rates["observed_rate"],
+                "estimated_interest_rate": interest_rates["estimated_rate"],
+            },
             unavailable_fields=[] if population_available else ["population", "providers_per_10k"],
             supporting_review_ids=interest_ids,
             notes=[
-                "Insufficient supply uses interest RATE and provider density, not raw request counts.",
+                "Insufficient supply uses observed interest RATE and provider density, not raw request counts.",
                 "Multiplying review volume while holding rates and providers constant does not change S.",
+                DENSITY_SCARCITY_NOTE,
             ],
         ),
         "willingness_to_pay": _explanation(
             name="willingness_to_pay",
             score=wtp_score,
             available=wtp_score is not None,
-            formula="W = clamp(purchasing_rate * 220); purchasing_rate is the share of reviews with explicit willingness-to-pay language.",
+            formula="W = clamp(observed_stated_wtp_rate * 220); the observed rate is the share of reviews with explicit willingness-to-pay language.",
             inputs={"n": n, "wtp_reviews": purchasing_n, "high_intent_reviews": intent_n},
-            normalized_rates={"purchasing_rate": None if purchasing_rate is None else round(purchasing_rate, 4)},
+            normalized_rates={
+                "observed_stated_wtp_rate": purchasing_rates["observed_rate"],
+                "estimated_stated_wtp_rate": purchasing_rates["estimated_rate"],
+            },
             supporting_review_ids=purchasing_ids,
             notes=[
-                "Validated purchasing demand requires explicit WTP language.",
+                "Stated willingness-to-pay is not a verified transaction.",
                 "Classifier purchase_intent is reported with consumer interest because it is correlated with requests.",
+                "Completed purchases are never inferred from statements of intent.",
             ],
         ),
         "customer_dissatisfaction": _explanation(
@@ -641,7 +817,10 @@ def score_slice_v2(
             available=dissatisfaction is not None,
             formula="U = clamp(dissatisfaction_rate * 140); a review counts once if it is negative or contains a complaint.",
             inputs={"n": n, "dissatisfied_reviews": dissat_n, "negative_reviews": neg_n, "complaint_reviews": complaint_n},
-            normalized_rates={"dissatisfaction_rate": None if dissat_rate is None else round(dissat_rate, 4)},
+            normalized_rates={
+                "observed_dissatisfaction_rate": dissat_rates["observed_rate"],
+                "estimated_dissatisfaction_rate": dissat_rates["estimated_rate"],
+            },
             supporting_review_ids=dissat_ids,
             notes=["Negative sentiment and complaints on the same review are not double-counted."],
         ),
@@ -750,21 +929,39 @@ def score_slice_v2(
         "request_rate": None if request_rate is None else round(request_rate, 4),
         "interest_rate": None if interest_rate is None else round(interest_rate, 4),
         "purchasing_rate": None if purchasing_rate is None else round(purchasing_rate, 4),
+        "rate_estimates": {
+            "interest": interest_rates,
+            "requests": request_rates,
+            "active_purchasing_searches": search_rates,
+            "stated_willingness_to_pay": purchasing_rates,
+            "dissatisfaction": dissat_rates,
+            "methodology": "continuous_shrinkage",
+            "formula": "(hits + prior * 12) / (n + 12)",
+            "measured_scores_use": "observed_rate",
+        },
         "consumer_interest": {
-            "kind": "consumer_interest",
+            "kind": "general_consumer_interest",
             "review_count": interest_n,
             "rate": None if interest_rate is None else round(interest_rate, 4),
+            "observed_rate": interest_rates["observed_rate"],
+            "estimated_rate": interest_rates["estimated_rate"],
             "score": consumer_demand,
             "includes": ["requests", "travel_gap_20_plus", "stated_high_intent"],
-            "note": "Soft interest and requests. Not validated purchasing demand.",
+            "note": "Soft interest and requests. Not stated willingness-to-pay and not a completed purchase.",
         },
+        "stated_willingness_to_pay": stated_wtp,
         "validated_purchasing_demand": {
+            **stated_wtp,
             "kind": "validated_purchasing_demand",
-            "review_count": purchasing_n,
-            "rate": None if purchasing_rate is None else round(purchasing_rate, 4),
-            "score": wtp_score,
-            "includes": ["explicit_willingness_to_pay"],
-            "note": "Explicit willingness-to-pay language. Distinct from requests and complaints.",
+            "deprecated": True,
+            "alias_of": "stated_willingness_to_pay",
+            "note": "Deprecated alias for stated_willingness_to_pay. WTP language is not transaction-validated demand.",
+        },
+        "evidence_tiers": evidence_tiers,
+        "transaction_validated_purchasing": {
+            "available": any(tier["status"] == "measured" for tier in evidence_tiers if tier["key"] in TRANSACTION_TIER_KEYS),
+            "validated": transaction_validated,
+            "note": "Purchasing is transaction-validated only when verified_transactions or repeat_transactions are available.",
         },
         "provider_density": {
             "provider_count": bcount,
@@ -773,6 +970,9 @@ def score_slice_v2(
             "population_source": density_basis,
             "providers_per_10k": None if providers_per_10k is None else round(providers_per_10k, 4),
             "status": density_status,
+            "scarcity_zero_at_providers_per_10k": DENSITY_SCARCITY_ZERO_AT,
+            "scarcity_threshold_status": DENSITY_SCARCITY_STATUS,
+            "scarcity_threshold_note": DENSITY_SCARCITY_NOTE,
         },
         "observation": {
             "timestamp_coverage": round(timestamp_coverage, 4),

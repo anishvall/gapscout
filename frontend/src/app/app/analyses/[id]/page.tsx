@@ -62,7 +62,9 @@ export default function AnalysisDetailPage() {
           scoring_v2: o.scoring_v2,
           explanations: null,
           consumer_interest: o.scoring_v2?.consumer_interest,
-          validated_purchasing_demand: o.scoring_v2?.validated_purchasing_demand,
+          stated_willingness_to_pay: o.scoring_v2?.stated_willingness_to_pay,
+          evidence_tiers: o.scoring_v2?.evidence_tiers,
+          rate_estimates: o.scoring_v2?.rate_estimates,
           provider_density: o.scoring_v2?.provider_density,
           unavailable_metrics: o.scoring_v2?.unavailable_metrics,
         };
@@ -190,8 +192,9 @@ export default function AnalysisDetailPage() {
             </p>
           ) : (
             <p className="text-sm text-[var(--muted)]">
-              Consumer interest rate {formatScore(top.consumer_interest?.rate ?? top.scoring_v2?.consumer_interest?.rate)} ·
-              validated purchasing rate {formatScore(top.validated_purchasing_demand?.rate ?? top.scoring_v2?.validated_purchasing_demand?.rate)} ·
+              Observed interest rate {formatScore(top.consumer_interest?.observed_rate ?? top.consumer_interest?.rate ?? top.scoring_v2?.consumer_interest?.observed_rate)} ·
+              estimated interest rate {formatScore(top.consumer_interest?.estimated_rate ?? top.scoring_v2?.consumer_interest?.estimated_rate)} ·
+              stated WTP rate {formatScore(top.stated_willingness_to_pay?.observed_rate ?? top.scoring_v2?.stated_willingness_to_pay?.observed_rate)} ·
               providers per 10k {formatScore(top.provider_density?.providers_per_10k ?? top.scoring_v2?.provider_density?.providers_per_10k)}
               {(top.provider_density?.population_status ?? top.scoring_v2?.provider_density?.population_status) === "unavailable"
                 ? " (population not supplied)"
@@ -200,6 +203,28 @@ export default function AnalysisDetailPage() {
           )}
           {engine !== "v1" && (top.unavailable_metrics || top.scoring_v2?.unavailable_metrics || []).length ? (
             <p className="text-sm">Unavailable metrics: {(top.unavailable_metrics || top.scoring_v2?.unavailable_metrics || []).join(", ")}</p>
+          ) : null}
+          {engine !== "v1" ? (
+            <div className="space-y-2">
+              <p className="text-sm text-[var(--muted)]">
+                {(top.provider_density || top.scoring_v2?.provider_density)?.scarcity_threshold_note
+                  || "8 providers per 10,000 residents is an uncalibrated planning assumption pending industry-specific validation."}
+              </p>
+              <h3 className="text-sm font-medium">Demand and purchasing evidence tiers</h3>
+              <ul className="grid gap-2 md:grid-cols-2 text-sm">
+                {(top.evidence_tiers || top.scoring_v2?.evidence_tiers || []).map((tier: any) => (
+                  <li key={tier.key} className="rounded-lg border border-[var(--border)] p-3">
+                    <div className="font-medium">{tier.tier}. {tier.label}</div>
+                    <div className="text-xs text-[var(--muted)]">
+                      {tier.status === "unavailable"
+                        ? "unavailable"
+                        : `observed ${formatScore(tier.observed_rate)} · estimated ${formatScore(tier.estimated_rate)} · n=${tier.review_count}`}
+                    </div>
+                    <div className="text-xs">{tier.transaction_validated ? "Transaction-validated" : "Not a completed purchase"}</div>
+                  </li>
+                ))}
+              </ul>
+            </div>
           ) : null}
           <div className="grid gap-3 md:grid-cols-2">
             {Object.entries(top.components || {}).map(([key, value]) => (

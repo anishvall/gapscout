@@ -39,14 +39,18 @@ Public deployment is not authorized. Paid APIs are not used. The Scoring v2 pull
   - confidence penalties for missing timestamps, coarse geography, small samples, and short spans
   - estimated profitability separated from measured demand
   - unavailable metrics represented explicitly
-  - consumer interest separated from validated purchasing demand
+  - consumer interest separated from stated willingness-to-pay
   - Scoring v1 preserved for side-by-side comparison
   - structured explanations for every score
 - Reproduced the v1 4× volume flaw (insufficient supply 18 vs 72) and locked the v2 invariance property in pytest
+- Independent review refinements on PR #2:
+  - removed the n=30 shrinkage cliff; observed and estimated rates are both reported
+  - renamed validated purchasing demand to stated willingness-to-pay and added the 8-tier evidence taxonomy
+  - documented the 8/10k scarcity threshold as an uncalibrated planning assumption
 
 ## In progress / follow-up
 
-- Independent review of the `feature/scoring-v2` pull request against `develop`
+- Independent review of the updated `feature/scoring-v2` pull request against `develop`; do not merge until reviewed
 - Phase 2A Branch 1 (`feature/live-market-data`) is a separate workstream
 - Founder review
 - Real-world labeled validation set

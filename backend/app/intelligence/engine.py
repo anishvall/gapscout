@@ -36,7 +36,11 @@ def _compact(scored: dict[str, Any]) -> dict[str, Any]:
         "interest_rate": scored.get("interest_rate"),
         "purchasing_rate": scored.get("purchasing_rate"),
         "consumer_interest": scored.get("consumer_interest"),
+        "stated_willingness_to_pay": scored.get("stated_willingness_to_pay"),
         "validated_purchasing_demand": scored.get("validated_purchasing_demand"),
+        "evidence_tiers": scored.get("evidence_tiers"),
+        "rate_estimates": scored.get("rate_estimates"),
+        "transaction_validated_purchasing": scored.get("transaction_validated_purchasing"),
         "provider_density": scored.get("provider_density"),
         "estimates": scored.get("estimates"),
         "explanations": scored.get("explanations"),
@@ -131,7 +135,11 @@ def score_slice_with_versions(
         out["explanations"] = v2.get("explanations")
         out["unavailable_metrics"] = v2.get("unavailable_metrics")
         out["consumer_interest"] = v2.get("consumer_interest")
+        out["stated_willingness_to_pay"] = v2.get("stated_willingness_to_pay")
         out["validated_purchasing_demand"] = v2.get("validated_purchasing_demand")
+        out["evidence_tiers"] = v2.get("evidence_tiers")
+        out["rate_estimates"] = v2.get("rate_estimates")
+        out["transaction_validated_purchasing"] = v2.get("transaction_validated_purchasing")
         out["provider_density"] = v2.get("provider_density")
         out["active_weights"] = v1.get("weights")
         out["v1_limitations_note"] = (

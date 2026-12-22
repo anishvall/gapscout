@@ -59,7 +59,11 @@ Scoring v2 records:
 - geographic coverage and whether coordinates look coarse or centroid-imputed
 - population status (`supplied` or `unavailable`)
 - providers per 10,000 residents when population is supplied
+- observed rates and continuously shrunk estimated rates
+- eight demand/purchasing evidence tiers, with uncollected tiers marked unavailable
 - data freshness from the newest review timestamp
+
+Quote requests, financial commitments, verified transactions, and repeat transactions are not extracted from ordinary review text. Those tiers stay unavailable unless the corresponding fields are present on the review or classification record. Stated willingness-to-pay is never promoted to a verified transaction.
 
 Synthetic demonstration reviews remain labeled synthetic. Geographic fields on the synthetic seed are demonstration coordinates, not live Overture/Census extracts. Live geographic intelligence is a separate workstream and is not mixed into the synthetic review corpus by this scoring change.
 

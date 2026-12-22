@@ -224,52 +224,76 @@ A review tagged complaint + request + negative + WTP contributes:
 
 It does **not** contribute 3–4 independent demand units.
 
-Classifier `purchase_intent == "high"` is correlated with requests, so v2 treats explicit WTP as validated purchasing demand and reports high intent with consumer interest.
+Classifier `purchase_intent == "high"` is correlated with requests, so v2 reports high intent with consumer interest. Explicit WTP is **stated willingness to pay**, not transaction-validated purchasing demand.
 
-## 10. Rate normalization and tiny-sample shrinkage
+## 10. Observed rates and continuous shrinkage
 
-For a hit count \(k\) and sample size \(n\):
+Independent review found a discontinuity at the old `n < 30` cutoff. Two otherwise identical zero-signal slices scored opportunity 7.4 at \(n=29\) and 3.2 at \(n=30\).
+
+v2 now separates two rates for every \(n \ge 1\):
 
 \[
-rate(k,n,p) =
-\begin{cases}
-(k + p \cdot 12) / (n + 12) & n < 30 \\
-k / n & n \ge 30
-\end{cases}
+observed\_rate = k / n
+\]
+\[
+estimated\_rate = \frac{k + p \cdot 12}{n + 12}
 \]
 
-Priors: interest \(p=0.08\), purchasing \(p=0.04\), dissatisfaction \(p=0.20\).
+Priors: interest \(p=0.08\), stated WTP \(p=0.04\), dissatisfaction \(p=0.20\).
 
-Scores use these per-review rates. Raw volume is not an input. Observation span and reviews-per-30-days are reported; they affect confidence, not demand magnitude.
+Measured component scores use **observed** rates. That keeps pure volume scaling from changing demand or insufficient supply, and it removes the \(n=30\) cliff.
+
+Estimated rates are continuous posterior means. There is no sample-size switch. As \(n\) grows, the shrinkage weight \(12/(n+12)\) falls and `estimated_rate` converges to `observed_rate`.
+
+Tradeoff: small samples still publish a shrunk estimate for uncertainty review, but the measured opportunity score follows the observed slice rate. Confidence, not a discontinuous score jump, carries sample-size uncertainty.
 
 If \(n=0\), rates and measured scores are unavailable.
+
+## 10a. Eight-tier demand and purchasing evidence
+
+| Tier | Key | Current review pipeline |
+|------|-----|-------------------------|
+| 1 | `general_consumer_interest` | Measured from request, travel gap, or high stated intent |
+| 2 | `explicit_customer_requests` | Measured from extracted requests |
+| 3 | `active_purchasing_searches` | Measured from `unmet_search` requests |
+| 4 | `stated_willingness_to_pay` | Measured from explicit WTP language |
+| 5 | `quote_requests` | Unavailable unless quote fields are supplied |
+| 6 | `financial_commitments` | Unavailable unless commitment fields are supplied |
+| 7 | `verified_transactions` | Unavailable unless transaction fields are supplied |
+| 8 | `repeat_transactions` | Unavailable unless repeat-transaction fields are supplied |
+
+Unavailable tiers are `null` / `unavailable`, never `0` pretending to be a measured absence. Purchasing is transaction-validated only when verified or repeat transactions are present. Statements of intent or WTP never become completed purchases.
+
+`validated_purchasing_demand` remains as a deprecated alias of `stated_willingness_to_pay`.
 
 ## 11. v2 component formulas
 
 ### Consumer demand / interest
 
 \[
-interest\_rate = rate(n_{interest}, n, 0.08)
+interest\_rate = n_{interest} / n
 \]
 \[
 D = \mathrm{clamp}(interest\_rate \cdot 140)
 \]
 
-WTP is excluded from \(D\).
+WTP is excluded from \(D\). The corresponding estimated interest rate is reported separately.
 
-### Validated purchasing demand
+### Stated willingness to pay
 
 \[
-purchasing\_rate = rate(n_{wtp}, n, 0.04)
+stated\_wtp\_rate = n_{wtp} / n
 \]
 \[
-W = \mathrm{clamp}(purchasing\_rate \cdot 220)
+W = \mathrm{clamp}(stated\_wtp\_rate \cdot 220)
 \]
+
+This is tier 4 evidence. It is not a verified transaction.
 
 ### Customer dissatisfaction
 
 \[
-dissatisfaction\_rate = rate(n_{dissat}, n, 0.20)
+dissatisfaction\_rate = n_{dissat} / n
 \]
 \[
 U = \mathrm{clamp}(dissatisfaction\_rate \cdot 140)
@@ -286,7 +310,7 @@ providers\_per\_10k = 10000 \cdot b / pop
 scarcity = \mathrm{clamp}(100 \cdot \max(0, 1 - providers\_per\_10k / 8))
 \]
 
-The constant 8 providers per 10,000 residents is a documented planning reference that maps scarcity to 0. It is not a census statistic.
+The constant 8 providers per 10,000 residents is an **uncalibrated planning assumption pending industry-specific validation**. It maps scarcity to 0 when density reaches that reference. It is not a census statistic. Coffee shops, automotive repair, and specialty wellness require different provider-density benchmarks. Score metadata and explanations carry `scarcity_threshold_status = uncalibrated_planning_assumption`.
 
 If population is missing:
 - `providers_per_10k` = unavailable
