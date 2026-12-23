@@ -12,6 +12,13 @@ from typing import Any
 
 from app.demand.classify import FORBIDDEN_CLASSES, classify_consumer_record
 from app.demand.geo_filter import filter_consumer_records
+from app.demand.sufficiency import (
+    CALIBRATION_STATUS,
+    RANKING_UNLOCK_LEVELS,
+    sufficiency_block,
+)
+from app.demand.transactions import trusted_transaction_record
+from app.geo import normalize_industry
 from app.demand.intake import classify_public_signal
 from app.demand.snapshot import load_real_demand_snapshot
 from app.demand.website_audit import classify_website_observation
@@ -159,19 +166,12 @@ def _overture_businesses(origin: dict[str, float], radius: float, industry: str)
     return eligible
 
 
-MIN_CONSUMER_FEEDBACK_RECORDS = 8
-MIN_CONSUMER_SIGNAL_RECORDS = 3
-
-
-def _consumer_feedback_sufficient(records: list[dict[str, Any]]) -> bool:
-    if len(records) < MIN_CONSUMER_FEEDBACK_RECORDS:
-        return False
-    signal_n = 0
-    for row in records:
-        labels = ((row.get("consumer_classification") or {}).get("labels") or [])
-        if labels:
-            signal_n += 1
-    return signal_n >= MIN_CONSUMER_SIGNAL_RECORDS
+def _resolved_industry(record: dict[str, Any]) -> str | None:
+    raw = record.get("industry") if record.get("industry") not in (None, "") else record.get("category")
+    resolved = normalize_industry(str(raw) if raw not in (None, "") else None)
+    if resolved in INDUSTRIES:
+        return resolved
+    return None
 
 
 def _feedback_to_reviews(records: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -196,7 +196,7 @@ def _feedback_to_reviews(records: list[dict[str, Any]]) -> list[dict[str, Any]]:
             "city": row.get("city"),
             "lat": row.get("lat") if row.get("lat") is not None else row.get("latitude"),
             "lng": row.get("lng") if row.get("lng") is not None else row.get("longitude"),
-            "industry": row.get("industry") or row.get("category"),
+            "industry": row.get("resolved_industry") or row.get("industry") or row.get("category"),
             "reviewed_at": row.get("reviewed_at") or row.get("date") or row.get("collected_at"),
             "classification": classification,
             "data_origin": row.get("data_origin"),
@@ -204,12 +204,12 @@ def _feedback_to_reviews(records: list[dict[str, Any]]) -> list[dict[str, Any]]:
             "is_synthetic": False,
             "evidence_class": row.get("evidence_class"),
         }
-        if row.get("verified_purchase") and (row.get("transaction_id") or row.get("external_id")):
-            review["verified_transaction"] = {
-                "verified": True,
-                "provenance_source": row.get("source") or row.get("connector") or "authorized_import",
-                "transaction_id": str(row.get("transaction_id") or row.get("external_id")),
-            }
+        verified = trusted_transaction_record(row)
+        if verified is not None:
+            review["verified_transaction"] = verified
+        repeat = trusted_transaction_record(row, repeat=True)
+        if repeat is not None:
+            review["repeat_transaction"] = repeat
         reviews.append(review)
     return reviews
 
@@ -222,22 +222,22 @@ def _score_public_industries(
     population: float | None,
     data_origin: str,
     reviews: list[dict[str, Any]] | None = None,
-    consumer_feedback_ready: bool = False,
+    industry_records: dict[str, list[dict[str, Any]]] | None = None,
 ) -> list[dict[str, Any]]:
     slugs = list(INDUSTRIES.keys()) if industry == "any" else [industry]
     opportunities = []
     review_rows = list(reviews or [])
+    records_by_industry = industry_records or {}
     for slug in slugs:
         slice_biz = [b for b in businesses if b.get("industry") == slug]
-        slice_reviews = [
-            row
-            for row in review_rows
-            if row.get("industry") in (None, "", "any", slug) or row.get("industry") not in INDUSTRIES
-        ]
+        slice_records = list(records_by_industry.get(slug) or [])
+        slice_quality = sufficiency_block(slice_records)
+        industry_ready = bool(slice_quality.get("ranking_unlock"))
+        slice_reviews = [row for row in review_rows if row.get("industry") == slug]
         scored = score_slice_with_versions(
             scoring_version="v2",
             industry=slug,
-            reviews=slice_reviews if consumer_feedback_ready else [],
+            reviews=slice_reviews if industry_ready else [],
             businesses=slice_biz,
             is_synthetic=False,
             duplicate_rate=0.0,
@@ -247,14 +247,15 @@ def _score_public_industries(
         )
         scored["data_origin"] = data_origin
         scored["record_origins"] = {}
-        scored["review_sample_size"] = len(slice_reviews) if consumer_feedback_ready else 0
-        consumer_demand_measured = consumer_feedback_ready and (scored.get("components") or {}).get("consumer_demand") is not None
+        scored["review_sample_size"] = len(slice_reviews) if industry_ready else 0
+        scored["evidence_quality"] = slice_quality
+        consumer_demand_measured = industry_ready and (scored.get("components") or {}).get("consumer_demand") is not None
         scored["ranking_eligibility"] = "eligible" if consumer_demand_measured else "ineligible_missing_consumer_demand"
         scored["ranking_eligible"] = consumer_demand_measured
         scored["evidence_coverage"] = {
-            "authorized_customer_reviews": "present" if consumer_feedback_ready else "unavailable",
-            "stated_willingness_to_pay": "present" if consumer_feedback_ready else "unavailable",
-            "verified_transactions": "unavailable",
+            "authorized_customer_reviews": "present" if industry_ready else "unavailable",
+            "stated_willingness_to_pay": "present" if industry_ready else "unavailable",
+            "verified_transactions": "present" if any(r.get("verified_transaction") for r in slice_reviews) else "unavailable",
             "civic_service_requests": "present_not_consumer_demand",
             "public_service_availability": "present_not_consumer_demand",
             "acs_household_context": "present_not_consumer_demand",
@@ -275,7 +276,7 @@ def _score_public_industries(
             "travel_gap_rate": {"status": "unavailable", "reason": "No authorized customer reviews in this commercial slice."},
             "negative_rate": {"status": "unavailable", "reason": "No authorized customer reviews in this commercial slice."},
             "wtp_rate": {"status": "unavailable", "reason": "No authorized customer reviews in this commercial slice."},
-        } if not consumer_feedback_ready else scored.get("confidence_intervals") or {}
+        } if not industry_ready else scored.get("confidence_intervals") or {}
         opportunities.append(scored)
     opportunities.sort(
         key=lambda o: (
@@ -407,8 +408,12 @@ def prepare_real_public_market(payload: dict[str, Any]) -> dict[str, Any]:
         civic_rights_exclusions["excluded_unknown_commercial"] + audit_rights_exclusions["excluded_unknown_commercial"]
     )
     businesses = _overture_businesses(origin, float(radius), industry)
+    from app.demand.privacy import redact_record
+
     raw_feedback = list(payload.get("consumer_feedback") or [])
     gated_feedback = []
+    excluded_uncategorized_industry = 0
+    excluded_unrecognized_industry = 0
     for row in raw_feedback:
         evidence_class = str(row.get("evidence_class") or "")
         if evidence_class in FORBIDDEN_CLASSES or row.get("is_synthetic") is True or row.get("data_origin") == "synthetic_demo":
@@ -422,8 +427,18 @@ def prepare_real_public_market(payload: dict[str, Any]) -> dict[str, Any]:
         if not eligible:
             excluded_missing_commercial_rights += 1
             continue
-        labeled = dict(row)
-        labeled["consumer_classification"] = row.get("consumer_classification") or classify_consumer_record(row)
+        labeled, _counts = redact_record(dict(row), enabled=True)
+        labeled["consumer_classification"] = classify_consumer_record(labeled)
+        raw_industry = labeled.get("industry") if labeled.get("industry") not in (None, "") else labeled.get("category")
+        if raw_industry in (None, "", "any"):
+            excluded_uncategorized_industry += 1
+            continue
+        resolved = _resolved_industry(labeled)
+        if resolved is None:
+            excluded_unrecognized_industry += 1
+            continue
+        labeled["resolved_industry"] = resolved
+        labeled["industry"] = resolved
         gated_feedback.append(labeled)
     geo_feedback = filter_consumer_records(
         gated_feedback,
@@ -433,8 +448,14 @@ def prepare_real_public_market(payload: dict[str, Any]) -> dict[str, Any]:
         radius_miles=float(radius),
     )
     consumer_records = geo_feedback["records"]
-    consumer_feedback_ready = _consumer_feedback_sufficient(consumer_records)
-    consumer_reviews = _feedback_to_reviews(consumer_records) if consumer_feedback_ready else []
+    industry_records: dict[str, list[dict[str, Any]]] = {}
+    for row in consumer_records:
+        industry_records.setdefault(str(row.get("resolved_industry")), []).append(row)
+    consumer_reviews = _feedback_to_reviews(consumer_records)
+    evidence_quality = sufficiency_block(consumer_records)
+    consumer_feedback_ready = any(
+        sufficiency_block(rows).get("level") in RANKING_UNLOCK_LEVELS for rows in industry_records.values()
+    )
     geo_exclusions["consumer_missing_coordinates"] = geo_feedback["excluded"]["missing_coordinates"]
     geo_exclusions["missing_coordinates"] += geo_feedback["excluded"]["missing_coordinates"]
     geo_exclusions["outside_radius"] += geo_feedback["excluded"]["outside_radius"]
@@ -475,7 +496,7 @@ def prepare_real_public_market(payload: dict[str, Any]) -> dict[str, Any]:
         population=population_for_score,
         data_origin=REAL_PUBLIC,
         reviews=consumer_reviews,
-        consumer_feedback_ready=consumer_feedback_ready,
+        industry_records=industry_records,
     )
     evidence = []
     for row in civic_samples:
@@ -522,7 +543,11 @@ def prepare_real_public_market(payload: dict[str, Any]) -> dict[str, Any]:
     }
     warnings = [
         "Commercial research used the San Jose real-public demand snapshot. Synthetic demonstration reviews were not loaded.",
-        "No authorized customer reviews were present. Scoring v2 review-derived demand, willingness-to-pay, dissatisfaction, and growth metrics are unavailable.",
+        (
+            f"{len(consumer_records)} industry-matched consumer feedback records were available for ranking."
+            if consumer_records
+            else "No authorized customer reviews were present. Scoring v2 review-derived demand, willingness-to-pay, dissatisfaction, and growth metrics are unavailable."
+        ),
         "311 records are civic service requests, not customer reviews.",
         "Website audits record published homepage attributes after robots.txt checks. Missing fields are unavailable.",
         "Santa Clara County food-inspection data was evaluated and not ingested because the dataset license is unspecified.",
@@ -538,11 +563,25 @@ def prepare_real_public_market(payload: dict[str, Any]) -> dict[str, Any]:
             f"{excluded_missing_commercial_rights} records lacked established commercial processing rights "
             "and were excluded before evidence, scoring, and reports."
         )
+    if excluded_uncategorized_industry or excluded_unrecognized_industry:
+        warnings.append(
+            f"{excluded_uncategorized_industry} uncategorized and {excluded_unrecognized_industry} unrecognized-industry "
+            "consumer records were excluded from industry-specific scoring."
+        )
     limitations = [
         "Zero synthetic consumer records were used.",
-        "Customer-review evidence tiers remain unavailable until an authorized review export or first-party survey is supplied.",
-        "Quote, commitment, and transaction tiers remain unavailable.",
-        "Commercial opportunity ranking is withheld because authorized customer-review demand evidence is unavailable. Supply and ease-of-entry observations are preliminary hypotheses only.",
+        (
+            "Industry ranking uses only records classified into that industry. General dissatisfaction alone does not unlock ranking."
+            if consumer_records
+            else "Customer-review evidence tiers remain unavailable until an authorized review export or first-party survey is supplied."
+        ),
+        "Self-reported purchases and ordinary external IDs are not verified transactions.",
+        (
+            "Commercial opportunity ranking is limited to industries whose evidence sufficiency is directional or strong."
+            if consumer_feedback_ready
+            else "Commercial opportunity ranking is withheld because authorized customer-review demand evidence is unavailable. Supply and ease-of-entry observations are preliminary hypotheses only."
+        ),
+        "Evidence sufficiency thresholds are uncalibrated until validated against real outcomes.",
         "California and Santa Clara County business-formation statistics are activity context, not San Jose consumer demand.",
     ]
     evidence_count = len(evidence)
@@ -693,14 +732,21 @@ def prepare_real_public_market(payload: dict[str, Any]) -> dict[str, Any]:
             "first_party_surveys": sum(1 for r in consumer_records if r.get("evidence_class") == "first_party_survey"),
             "review_derived_tiers": "measured" if ranking_eligible else "unavailable",
             "civic_and_website_signals_are_not_consumer_demand": True,
-            "sufficiency": {
-                "minimum_records": MIN_CONSUMER_FEEDBACK_RECORDS,
-                "minimum_signal_records": MIN_CONSUMER_SIGNAL_RECORDS,
-                "matched_records": len(consumer_records),
-                "ready": consumer_feedback_ready,
+            "excluded_uncategorized_industry": excluded_uncategorized_industry,
+            "excluded_unrecognized_industry": excluded_unrecognized_industry,
+            "evidence_quality": evidence_quality,
+            "industry_evidence_quality": {
+                slug: sufficiency_block(rows) for slug, rows in industry_records.items()
             },
+            "sufficiency": evidence_quality,
             "note": insufficient_data_explanation
-            or "Ranking uses commercially eligible, geographically matched consumer feedback only.",
+            or "Ranking uses commercially eligible, geographically matched, industry-classified consumer feedback only.",
+        },
+        "evidence_quality": evidence_quality,
+        "evidence_sufficiency": {
+            "level": evidence_quality.get("level"),
+            "label": evidence_quality.get("label"),
+            "calibration_status": CALIBRATION_STATUS,
         },
         "evidence_backed_opportunity_ranking": {
             "status": "eligible" if ranking_eligible else "ineligible",
@@ -711,9 +757,10 @@ def prepare_real_public_market(payload: dict[str, Any]) -> dict[str, Any]:
                     "industry_label": o.get("industry_label"),
                     "commercial_opportunity_score": o.get("commercial_opportunity_score"),
                     "ranking_eligibility": o.get("ranking_eligibility"),
+                    "evidence_quality": o.get("evidence_quality"),
                 }
                 for o in opportunities
-                if ranking_eligible
+                if o.get("ranking_eligible")
             ],
             "insufficient_data_explanation": insufficient_data_explanation,
         },

@@ -6,6 +6,7 @@ from typing import Any
 
 from sqlalchemy.orm import Session
 
+from app.demand.privacy import redact_record
 from app.models import ConsumerFeedbackRecord, ConsumerSurvey, ConsumerSurveyResponse, new_id
 
 
@@ -18,6 +19,7 @@ def save_feedback_records(db: Session, org_id: str, records: list[dict[str, Any]
     saved = []
     known = existing_hashes(db, org_id)
     for record in records:
+        record, _counts = redact_record(dict(record), enabled=True)
         content_hash = record.get("content_hash")
         if not content_hash or content_hash in known:
             continue
@@ -47,7 +49,7 @@ def list_feedback_records(db: Session, org_id: str) -> list[dict[str, Any]]:
     )
     out = []
     for row in rows:
-        payload = dict(row.payload or {})
+        payload, _counts = redact_record(dict(row.payload or {}), enabled=True)
         payload["id"] = row.id
         payload["commercially_eligible"] = row.commercially_eligible
         out.append(payload)
@@ -109,6 +111,7 @@ def survey_to_dict(survey: ConsumerSurvey) -> dict[str, Any]:
 
 
 def save_survey_response(db: Session, survey: ConsumerSurvey, payload: dict[str, Any]) -> ConsumerSurveyResponse:
+    payload, _counts = redact_record(dict(payload), enabled=True)
     row = ConsumerSurveyResponse(survey_id=survey.id, org_id=survey.org_id, payload=payload)
     db.add(row)
     db.commit()

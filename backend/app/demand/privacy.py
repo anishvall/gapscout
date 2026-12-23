@@ -12,19 +12,37 @@ STREET_RE = re.compile(
     r"(?:street|st|avenue|ave|road|rd|boulevard|blvd|drive|dr|lane|ln|way|court|ct|place|pl)\b",
     re.I,
 )
-PERSONAL_KEYS = (
+PERSONAL_KEYS = {
     "reviewer_name",
     "reviewer",
     "author",
     "display_name",
-    "displayName",
+    "displayname",
     "customer_name",
     "guest_name",
+    "name",
+    "full_name",
+    "first_name",
+    "last_name",
     "email",
     "phone",
     "guest_email",
     "guest_phone",
-)
+    "profile_url",
+    "profilephotourl",
+    "profile_photo_url",
+}
+TEXT_KEYS = {
+    "text",
+    "review_text",
+    "body",
+    "comment",
+    "comments",
+    "notes",
+    "raw_text",
+    "message",
+    "feedback",
+}
 
 
 def redact_text(text: str) -> tuple[str, dict[str, int]]:
@@ -49,23 +67,47 @@ def redact_text(text: str) -> tuple[str, dict[str, int]]:
     return redacted, counts
 
 
+def _add_counts(total: dict[str, int], extra: dict[str, int]) -> None:
+    for key, value in extra.items():
+        total[key] = total.get(key, 0) + value
+
+
+def _redact_value(value: Any, counts: dict[str, int], *, key: str | None = None) -> Any:
+    key_l = (key or "").strip().lower()
+    if key_l in PERSONAL_KEYS and value not in (None, ""):
+        counts["personal_identifiers"] = counts.get("personal_identifiers", 0) + 1
+        if isinstance(value, dict):
+            return {child_key: _redact_value(child, counts, key=child_key) for child_key, child in value.items()} | {
+                "_redacted": True
+            }
+        return "[redacted-identifier]"
+    if isinstance(value, dict):
+        return {child_key: _redact_value(child, counts, key=str(child_key)) for child_key, child in value.items()}
+    if isinstance(value, list):
+        return [_redact_value(item, counts, key=key) for item in value]
+    if isinstance(value, str):
+        redacted, text_counts = redact_text(value)
+        _add_counts(counts, text_counts)
+        return redacted
+    return value
+
+
 def redact_record(record: dict[str, Any], *, enabled: bool = True) -> tuple[dict[str, Any], dict[str, int]]:
     counts = {"emails": 0, "phones": 0, "street_addresses": 0, "personal_identifiers": 0}
-    cleaned = dict(record)
     if not enabled:
+        cleaned = dict(record)
         cleaned["privacy_redaction"] = {"enabled": False, "counts": counts}
         return cleaned, counts
-    text_key = "text" if cleaned.get("text") is not None else "review_text"
-    if cleaned.get(text_key):
-        redacted, text_counts = redact_text(str(cleaned.get(text_key) or ""))
-        cleaned[text_key] = redacted
-        if text_key != "text":
-            cleaned["text"] = redacted
-        for key, value in text_counts.items():
-            counts[key] += value
-    for key in PERSONAL_KEYS:
-        if cleaned.get(key) not in (None, ""):
-            cleaned[key] = "[redacted-identifier]"
-            counts["personal_identifiers"] += 1
+    cleaned = _redact_value(dict(record), counts)
+    if not isinstance(cleaned, dict):
+        cleaned = dict(record)
+    # Keep duplicate text fields aligned after recursive redaction.
+    if cleaned.get("text") and not cleaned.get("review_text"):
+        cleaned["review_text"] = cleaned["text"]
+    elif cleaned.get("review_text") and not cleaned.get("text"):
+        cleaned["text"] = cleaned["review_text"]
+    elif cleaned.get("text") and cleaned.get("review_text") and cleaned.get("text") != cleaned.get("review_text"):
+        # Prefer the already-redacted canonical text for both copies.
+        cleaned["review_text"] = cleaned["text"]
     cleaned["privacy_redaction"] = {"enabled": True, "counts": counts}
     return cleaned, counts

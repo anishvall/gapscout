@@ -264,6 +264,18 @@ These vendors can return public review text. A vendor invoice is not a Google or
 
 Covered in section 1. Neither is enabled. Google Places review text is capped at 5 reviews per place and billed on the Enterprise + Atmosphere SKU.
 
+## Evidence sufficiency, industry isolation, and transaction verification
+
+These ranking gates are **uncalibrated until validated against real outcomes**.
+
+- Ranking eligibility is computed separately for each known industry.
+- Uncategorized and unrecognized industry records are excluded from industry scoring and counted in the research payload.
+- `general_dissatisfaction` is reported separately and does not by itself unlock commercial ranking.
+- Qualifying commercial demand signals are unmet needs, recommendation requests, purchasing intent, stated willingness to pay, quote requests, verified purchases, and repeat purchasing behavior.
+- Levels: `insufficient_evidence`, `exploratory`, `directional`, `strong_evidence`. Ranking unlocks only at `directional` or `strong_evidence`.
+- Self-reported purchases, survey answers, manually entered transaction IDs, and ordinary `external_id` values never become verified purchases.
+- Verified purchases require trusted POS/payment/commerce provenance plus a processor reference, amount, currency, and timestamp.
+
 ## Implementation consequence
 
 Phase 2C implements only zero-cost authorized paths: merchant/Takeout/Square/Shopify/Toast/generic uploads, and first-party surveys. No public consumer-text dataset was verified as both commercially permitted and AI-permitted for San Jose local-service research, so none was ingested.

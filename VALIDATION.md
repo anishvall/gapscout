@@ -184,6 +184,10 @@ San Jose ACS 2020-2024 checks from the cached snapshot:
 
 Review refinements added competitor relationship labels, scoped geography, and data-quality metrics. Regression coverage lives in `backend/tests/test_live_geo.py`.
 
+### Phase 2C evidence sufficiency
+
+Industry-specific ranking, transaction verification, recursive PII redaction, and graduated sufficiency levels are covered by `backend/tests/test_consumer_demand.py`. The sufficiency thresholds in `backend/app/demand/sufficiency.py` are **uncalibrated until validated against real outcomes**. They are development gates, not measured predictive accuracy.
+
 These geographic figures are measured public-data extracts. They are not review-derived demand scores.
 
 ### Geographic limitations

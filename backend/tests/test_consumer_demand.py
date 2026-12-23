@@ -140,8 +140,31 @@ def test_eight_tier_classification_covers_all_tiers():
         "purchasing_intent": {"text": "I plan to hire a cleaner next week"},
         "stated_willingness_to_pay": {"text": "I would pay $80 for same-day repair", "wtp_amount_usd": 80},
         "quote_requests": {"text": "Please send a quote for the roof", "quote_requested": True},
-        "verified_purchases": {"text": "Service completed", "verified_purchase": True, "transaction_id": "txn-1"},
-        "repeat_purchasing_behavior": {"text": "Came back again", "repeat_customer": True, "repeat_count": 3},
+        "verified_purchases": {
+            "text": "Service completed",
+            "verified_transaction": {
+                "verified": True,
+                "provenance_source": "square_pos",
+                "transaction_id": "sq-txn-1",
+                "processor_reference": "sq-pay-1",
+                "amount": 42.5,
+                "currency": "USD",
+                "timestamp": "2026-01-02T00:00:00+00:00",
+            },
+        },
+        "repeat_purchasing_behavior": {
+            "text": "Came back again",
+            "verified_transaction": {
+                "verified": True,
+                "provenance_source": "square_pos",
+                "transaction_id": "sq-txn-2",
+                "processor_reference": "sq-pay-2",
+                "amount": 18.0,
+                "currency": "USD",
+                "timestamp": "2026-02-02T00:00:00+00:00",
+                "repeat_count": 3,
+            },
+        },
     }
     for _tier, key, _scoring, _label in CONSUMER_TIER_DEFS:
         result = classify_consumer_record({**samples[key], "evidence_class": "authorized_customer_review", "data_origin": "authorized_import"})
@@ -217,6 +240,12 @@ def test_consumer_feedback_unlocks_ranking_and_civic_does_not():
     assert unlocked["sample_size"] == 8
     assert unlocked["evidence_backed_opportunity_ranking"]["status"] == "eligible"
     assert unlocked["synthetic_records"] == 0
+    auto = next(row for row in unlocked["opportunities"] if row["industry"] == "automotive_repair")
+    coffee = next(row for row in unlocked["opportunities"] if row["industry"] == "coffee_shops")
+    assert auto["ranking_eligible"] is True
+    assert coffee["ranking_eligible"] is False
+    assert unlocked["evidence_quality"]["calibration_status"] == "uncalibrated_until_validated_against_real_outcomes"
+    assert unlocked["evidence_sufficiency"]["level"] in {"directional", "strong_evidence"}
 
 
 def test_upload_survey_and_public_response_api(client: TestClient):
@@ -282,3 +311,269 @@ def test_upload_survey_and_public_response_api(client: TestClient):
     assert submitted.json()["commercially_eligible"] is True
     listed = client.get("/api/consumer/feedback", headers=headers)
     assert listed.json()["total"] >= 2
+
+
+def _blob(value) -> str:
+    return json.dumps(value)
+
+
+def test_industry_isolation_and_dissatisfaction_alone_do_not_unlock_other_industries():
+    coffee_only = []
+    for idx in range(8):
+        coffee_only.append(
+            {
+                "id": f"coffee-{idx}",
+                "text": "I could not find evening coffee and I would pay $6 for a late latte",
+                "city": "San Jose",
+                "lat": 37.3382,
+                "lng": -121.8863,
+                "industry": "coffee_shops",
+                "data_origin": "authorized_import",
+                "commercial_rights": True,
+                "evidence_class": "authorized_customer_review",
+            }
+        )
+    mixed = coffee_only + [
+        {
+            "id": "unknown-1",
+            "text": "I could not find weekend appointments",
+            "city": "San Jose",
+            "lat": 37.3382,
+            "lng": -121.8863,
+                "industry": "zzzxxyy",
+            "data_origin": "authorized_import",
+            "commercial_rights": True,
+            "evidence_class": "authorized_customer_review",
+        },
+        {
+            "id": "blank-1",
+            "text": "Need a quote for the repair",
+            "city": "San Jose",
+            "lat": 37.3382,
+            "lng": -121.8863,
+            "data_origin": "authorized_import",
+            "commercial_rights": True,
+            "evidence_class": "authorized_customer_review",
+        },
+    ]
+    market = prepare_market(
+        {
+            "location": "San Jose, CA",
+            "radius_miles": 15,
+            "dataset_path": str(SNAPSHOT),
+            "consumer_feedback": mixed,
+        }
+    )
+    coffee = next(row for row in market["opportunities"] if row["industry"] == "coffee_shops")
+    auto = next(row for row in market["opportunities"] if row["industry"] == "automotive_repair")
+    assert coffee["ranking_eligible"] is True
+    assert auto["ranking_eligible"] is False
+    assert market["consumer_demand_analysis"]["excluded_unrecognized_industry"] >= 1
+    assert market["consumer_demand_analysis"]["excluded_uncategorized_industry"] >= 1
+    ranked_ids = {item["industry"] for item in market["evidence_backed_opportunity_ranking"]["items"]}
+    assert "coffee_shops" in ranked_ids
+    assert "automotive_repair" not in ranked_ids
+
+    unhappy = [
+        {
+            "id": f"sad-{idx}",
+            "text": "Terrible rude service",
+            "rating": 1,
+            "city": "San Jose",
+            "lat": 37.3382,
+            "lng": -121.8863,
+            "industry": "automotive_repair",
+            "data_origin": "authorized_import",
+            "commercial_rights": True,
+            "evidence_class": "authorized_customer_review",
+        }
+        for idx in range(8)
+    ]
+    withheld = prepare_market(
+        {
+            "location": "San Jose, CA",
+            "radius_miles": 15,
+            "dataset_path": str(SNAPSHOT),
+            "consumer_feedback": unhappy,
+        }
+    )
+    auto_unhappy = next(row for row in withheld["opportunities"] if row["industry"] == "automotive_repair")
+    assert auto_unhappy["evidence_quality"]["general_dissatisfaction_count"] == 8
+    assert auto_unhappy["evidence_quality"]["qualifying_demand_signal_count"] == 0
+    assert auto_unhappy["ranking_eligible"] is False
+    assert withheld["ranking_eligible"] is False
+
+
+def test_self_reported_purchases_are_never_verified():
+    from app.demand.classify import classify_consumer_record
+    from app.demand.transactions import trusted_transaction_record
+
+    survey = classify_consumer_record(
+        {
+            "text": "I bought this twice",
+            "evidence_class": "first_party_survey",
+            "data_origin": "authorized_import",
+            "verified_purchase": True,
+            "transaction_id": "manual-1",
+            "external_id": "row-1",
+        }
+    )
+    assert survey["verified_purchase"] is False
+    assert survey["self_reported_purchase"] is True
+    upload = {
+        "text": "Service completed",
+        "evidence_class": "authorized_customer_review",
+        "verified_purchase": "false",
+        "external_id": "review-99",
+        "transaction_id": "review-99",
+    }
+    assert trusted_transaction_record(upload) is None
+    classified = classify_consumer_record(upload)
+    assert classified["verified_purchase"] is False
+    trusted = {
+        "evidence_class": "authorized_customer_review",
+        "external_id": "review-99",
+        "verified_transaction": {
+            "verified": True,
+            "provenance_source": "square_pos",
+            "transaction_id": "sq-100",
+            "processor_reference": "sq-pay-100",
+            "amount": 25,
+            "currency": "USD",
+            "timestamp": "2026-03-01T12:00:00+00:00",
+        },
+    }
+    assert trusted_transaction_record(trusted) is not None
+    assert classify_consumer_record({**trusted, "text": "Paid invoice"})["verified_purchase"] is True
+
+
+def test_graduated_sufficiency_levels_and_quality_metrics():
+    from app.demand.sufficiency import sufficiency_block
+
+    def rows(n, text, industry="automotive_repair", source="square_feedback_csv", zip_code="95112"):
+        return [
+            {
+                "id": f"{industry}-{source}-{idx}",
+                "content_hash": f"{industry}-{source}-{idx}",
+                "text": text,
+                "industry": industry,
+                "source": source,
+                "postal_code": zip_code,
+                "city": "San Jose",
+                "consumer_classification": {"labels": ["explicit_unmet_needs"] if "could not find" in text else ["general_dissatisfaction"]},
+            }
+            for idx in range(n)
+        ]
+
+    assert sufficiency_block(rows(2, "I could not find a shop"))["level"] == "insufficient_evidence"
+    assert sufficiency_block(rows(3, "I could not find a shop"))["level"] == "exploratory"
+    directional = sufficiency_block(rows(8, "I could not find a shop"))
+    assert directional["level"] == "directional"
+    assert directional["calibration_status"] == "uncalibrated_until_validated_against_real_outcomes"
+    assert directional["sample_size"] == 8
+    assert directional["unique_evidence_count"] == 8
+    strong_rows = rows(10, "I could not find a shop", source="square_feedback_csv", zip_code="95112") + rows(
+        10, "I could not find a shop", source="toast_guest_feedback", zip_code="95113"
+    )
+    strong = sufficiency_block(strong_rows)
+    assert strong["level"] == "strong_evidence"
+    assert strong["source_diversity"]["distinct_source_count"] == 2
+    assert strong["geographic_coverage"]["distinct_geo_units"] == 2
+
+
+def test_recursive_redaction_removes_pii_from_duplicates_and_nested_answers(client: TestClient):
+    from app.demand.privacy import redact_record
+
+    record, _counts = redact_record(
+        {
+            "text": "Email owner@example.com or 408-555-1212 at 12 Main Street",
+            "review_text": "Email owner@example.com or 408-555-1212 at 12 Main Street",
+            "reviewer_name": "Alex Rivera",
+            "answers": {"note": "Call 408-555-0199", "nested": [{"comment": "Write me at pat@example.com"}]},
+            "raw": {"email": "owner@example.com", "body": "Meet at 44 Oak Avenue"},
+        }
+    )
+    blob = _blob(record)
+    for secret in ("owner@example.com", "408-555-1212", "12 Main Street", "Alex Rivera", "408-555-0199", "pat@example.com", "44 Oak Avenue"):
+        assert secret not in blob
+    assert record["text"] == record["review_text"]
+
+    user = register(client, "privacy@example.com", "Privacy Org")
+    headers = auth_header(user["access_token"])
+    csv_raw = _csv_bytes(
+        [
+            {
+                "text": "Terrible, email leak@example.com",
+                "review_text": "Terrible, email leak@example.com",
+                "city": "San Jose",
+                "lat": 37.3382,
+                "lng": -121.8863,
+                "external_id": "p1",
+                "reviewer_name": "Jamie Lee",
+            }
+        ]
+    )
+    upload = client.post(
+        "/api/consumer/uploads",
+        headers=headers,
+        files={"file": ("feedback.csv", csv_raw, "text/csv")},
+        data={"rights_declaration": json.dumps(_declaration()), "redact_pii": "true"},
+    )
+    assert upload.status_code == 200, upload.text
+    uploaded = _blob(upload.json())
+    assert "leak@example.com" not in uploaded
+    assert "Jamie Lee" not in uploaded
+
+    survey = client.post(
+        "/api/consumer/surveys",
+        headers=headers,
+        json={"title": "Privacy survey", "industry": "automotive_repair", "city": "San Jose"},
+    ).json()
+    submitted = client.post(
+        f"/api/public/surveys/{survey['id']}/responses",
+        json={
+            "answers": {"unmet_need": "Call me at 408-555-0101 or nia@example.com"},
+            "text": "Call me at 408-555-0101 or nia@example.com",
+            "consent_to_analyze": True,
+            "commercial_rights": True,
+            "city": "San Jose",
+        },
+    )
+    assert submitted.status_code == 200
+    # Stored payloads are checked through the authenticated feedback listing.
+    listed = client.get("/api/consumer/feedback", headers=headers).json()
+    stored_blob = _blob(listed)
+    assert "leak@example.com" not in stored_blob
+    assert "nia@example.com" not in stored_blob
+    assert "408-555-0101" not in stored_blob
+    assert "Jamie Lee" not in stored_blob
+
+    job = client.post(
+        "/api/research/jobs",
+        headers=headers,
+        json={"location": "San Jose, CA", "radius": 15, "industry": "any", "allow_synthetic": False},
+    )
+    assert job.status_code == 200, job.text
+    created = job.json()
+    listed_jobs = client.get("/api/research/jobs", headers=headers).json()
+    detail = client.get(f"/api/research/jobs/{created['id']}", headers=headers).json()
+    for payload in (created, listed_jobs, {k: detail[k] for k in detail if k != "report"}):
+        blob = _blob(payload)
+        assert "consumer_feedback" not in blob
+        assert "leak@example.com" not in blob
+        assert "nia@example.com" not in blob
+        assert "408-555-0101" not in blob
+    assert "consumer_feedback" not in (created.get("request") or {})
+    assert set((created.get("request") or {}).keys()) <= {
+        "location",
+        "radius_miles",
+        "radius",
+        "industry",
+        "budget",
+        "opportunities",
+        "allow_synthetic",
+        "allow_unknown",
+        "allow_unverified_public",
+        "provider",
+        "output",
+    }

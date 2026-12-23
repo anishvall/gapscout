@@ -52,13 +52,44 @@ def _store() -> ResearchStore:
     return ResearchStore()
 
 
+PUBLIC_REQUEST_FIELDS = (
+    "location",
+    "radius_miles",
+    "radius",
+    "industry",
+    "budget",
+    "opportunities",
+    "allow_synthetic",
+    "allow_unknown",
+    "allow_unverified_public",
+    "provider",
+    "output",
+)
+
+
+def _public_request(request: dict[str, Any] | None) -> dict[str, Any]:
+    raw = request or {}
+    return {key: raw.get(key) for key in PUBLIC_REQUEST_FIELDS if key in raw}
+
+
+def _public_logs(logs: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    cleaned = []
+    for item in logs:
+        payload = dict(item.get("payload") or item.get("detail") or {})
+        if "request" in payload:
+            payload["request"] = _public_request(payload.get("request") if isinstance(payload.get("request"), dict) else {})
+        payload.pop("consumer_feedback", None)
+        cleaned.append({**item, "payload": payload, "detail": payload})
+    return cleaned
+
+
 def _public_job(job: dict[str, Any]) -> dict[str, Any]:
     result = job.get("result") or {}
     market = result.get("market") or {}
     return {
         "id": job["id"],
         "status": job["status"],
-        "request": job["request"],
+        "request": _public_request(job.get("request") if isinstance(job.get("request"), dict) else {}),
         "cost_usd": job["cost_usd"],
         "error": job.get("error"),
         "created_at": job["created_at"],
@@ -83,6 +114,8 @@ def _public_job(job: dict[str, Any]) -> dict[str, Any]:
         "evidence_coverage": market.get("evidence_coverage"),
         "insufficient_data_explanation": market.get("insufficient_data_explanation"),
         "data_coverage": market.get("data_coverage"),
+        "evidence_quality": market.get("evidence_quality"),
+        "evidence_sufficiency": market.get("evidence_sufficiency"),
     }
 
 
@@ -133,7 +166,7 @@ def api_get_job(job_id: str, user: User = Depends(get_current_user)):
     if job is None or (job.get("request") or {}).get("org_id") not in {None, user.org_id}:
         raise HTTPException(status_code=404, detail="Job not found")
     public = _public_job(job)
-    public["logs"] = _store().logs(job_id)
+    public["logs"] = _public_logs(_store().logs(job_id))
     public["report"] = (job.get("result") or {}).get("report")
     return public
 

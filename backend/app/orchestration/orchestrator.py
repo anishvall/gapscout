@@ -31,6 +31,12 @@ def _cache_key(request: dict[str, Any], dataset_path: str | None) -> str:
             "allow_synthetic": bool(request.get("allow_synthetic")),
             "allow_unknown": bool(request.get("allow_unknown")),
             "allow_unverified_public": bool(request.get("allow_unverified_public")),
+            "consumer_feedback_count": len(request.get("consumer_feedback") or []),
+            "consumer_feedback_hashes": sorted(
+                str(row.get("content_hash") or row.get("id") or "")
+                for row in (request.get("consumer_feedback") or [])
+                if isinstance(row, dict)
+            ),
         },
         sort_keys=True,
     )
@@ -111,6 +117,7 @@ class ResearchOrchestrator:
                 "allow_synthetic": bool(request.get("allow_synthetic")),
                 "allow_unknown": bool(request.get("allow_unknown")),
                 "allow_unverified_public": bool(request.get("allow_unverified_public")),
+                "consumer_feedback": request.get("consumer_feedback") or [],
             }
             cache_key = _cache_key(request, dataset_path)
             use_cache = request.get("use_cache")

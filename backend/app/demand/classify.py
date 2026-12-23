@@ -9,6 +9,7 @@ from __future__ import annotations
 import re
 from typing import Any
 
+from app.demand.transactions import self_reported_purchase, trusted_transaction_record
 from app.intelligence.scoring_v2 import EVIDENCE_TIER_DEFS
 
 CONSUMER_TIER_DEFS = (
@@ -92,6 +93,8 @@ def classify_consumer_record(record: dict[str, Any]) -> dict[str, Any]:
                 for tier, key, scoring_key, label in CONSUMER_TIER_DEFS
             ],
             "scoring_v2_taxonomy": [key for _tier, key, _label in EVIDENCE_TIER_DEFS],
+            "self_reported_purchase": False,
+            "verified_purchase": False,
         }
 
     text = str(record.get("text") or record.get("review_text") or "")
@@ -112,11 +115,10 @@ def classify_consumer_record(record: dict[str, Any]) -> dict[str, Any]:
             confidence = max(confidence, 0.72)
             spans.append({"text": f"rating={rating_n}", "start": None, "end": None, "pattern": "low_rating"})
         if key == "verified_purchases":
-            matched = _truthy(record.get("verified_purchase")) and bool(record.get("transaction_id") or record.get("external_id") or record.get("order_value"))
+            matched = trusted_transaction_record(record) is not None
             confidence = 0.9 if matched else 0.0
         elif key == "repeat_purchasing_behavior":
-            repeat_count = record.get("repeat_count")
-            matched = _truthy(record.get("repeat_customer")) or (isinstance(repeat_count, int) and not isinstance(repeat_count, bool) and repeat_count >= 2)
+            matched = trusted_transaction_record(record, repeat=True) is not None
             confidence = 0.88 if matched else 0.0
         elif key == "stated_willingness_to_pay" and record.get("wtp_amount_usd") not in (None, ""):
             matched = True
@@ -154,4 +156,6 @@ def classify_consumer_record(record: dict[str, Any]) -> dict[str, Any]:
         "tiers": tiers,
         "scoring_v2_taxonomy": [key for _tier, key, _label in EVIDENCE_TIER_DEFS],
         "multi_label": True,
+        "self_reported_purchase": self_reported_purchase(record),
+        "verified_purchase": "verified_purchases" in labels,
     }

@@ -519,6 +519,27 @@ An opportunity is kept after ranking filters when:
 
 If filters eliminate every industry, the unfiltered ranked list is returned and `matched_after_filters` records the miss.
 
-## 18. Validation methodology
+## 18. Consumer evidence sufficiency and ranking unlock
+
+These thresholds are **uncalibrated until validated against real outcomes**.
+
+Industry ranking is evaluated separately for each known industry. Uncategorized and unrecognized industry records are excluded from industry-specific scoring and counted in the report.
+
+Qualifying commercial demand signals are `explicit_unmet_needs`, `active_recommendation_requests`, `purchasing_intent`, `stated_willingness_to_pay`, `quote_requests`, `verified_purchases`, and `repeat_purchasing_behavior`. `general_dissatisfaction` alone does not satisfy the qualifying-signal requirement.
+
+| Level | Uncalibrated rule |
+|-------|-------------------|
+| `insufficient_evidence` | Fewer than 3 industry-matched records, or no qualifying commercial demand signal |
+| `exploratory` | At least 3 industry-matched records and 1 qualifying signal |
+| `directional` | At least 8 industry-matched records, 8 unique evidence items, and 3 qualifying signals |
+| `strong_evidence` | At least 20 industry-matched records, 8 qualifying signals, 2 sources, and 2 geographic units |
+
+Commercial opportunity ranking unlocks for an industry only at `directional` or `strong_evidence`.
+
+Verified purchases require a trusted transaction record: boolean `verified=true`, trusted provenance (`square_pos`, `shopify_orders`, `toast_pos`, `stripe`, `commerce_platform_export`, or `payment_processor_export`), a processor reference that is not an ordinary review/row/`external_id`, a positive amount, a 3-letter currency, and a timestamp. Self-reported purchases, survey answers, and manually entered IDs remain self-reported.
+
+Each industry and the overall slice expose `sample_size`, `unique_evidence_count`, `source_diversity`, and `geographic_coverage`.
+
+## 19. Validation methodology
 
 See `VALIDATION.md`. Opportunity scores have not yet been compared with real business outcomes. The 4× volume case is a methodological regression test, not evidence of real-world predictive accuracy.
