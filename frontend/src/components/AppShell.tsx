@@ -10,6 +10,8 @@ const NAV = [
   { href: "/app", label: "Dashboard" },
   { href: "/app/markets", label: "Market explorer" },
   { href: "/app/import", label: "Import data" },
+  { href: "/app/feedback", label: "Customer feedback" },
+  { href: "/app/surveys", label: "Surveys" },
   { href: "/app/analyze", label: "New analysis" },
   { href: "/app/opportunities", label: "Opportunities" },
   { href: "/app/complaints", label: "Complaints" },

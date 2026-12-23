@@ -42,11 +42,10 @@ gapscout research \
   --industry any \
   --budget 100000 \
   --opportunities 5 \
-  --output pdf \
-  --allow-synthetic
+  --output pdf
 ```
 
-Commercial/default research mode keeps only records with established commercial processing rights. Synthetic and unknown-origin records are excluded unless `--allow-synthetic` or `--allow-unknown` is set for demo or test runs.
+Commercial/default research mode for San Jose loads the real-public demand snapshot and keeps only records with established commercial processing rights. Synthetic demonstration reviews require `--allow-synthetic`. Review-derived demand scores stay unavailable until authorized reviews or first-party surveys are supplied.
 
 `python -m gapscout research ...` is equivalent when `backend` is on `PYTHONPATH`. Each skill can also run alone: `gapscout skill market-discovery --input skills/market-discovery/examples/input.json`.
 
@@ -68,6 +67,6 @@ cd ../frontend && npx tsc --noEmit && npm run build
 
 ## Documentation
 
-See `PRODUCT_REQUIREMENTS.md`, `ARCHITECTURE.md`, `ALGORITHM_SPEC.md`, `DATA_PIPELINE.md`, `VALIDATION.md`, `FOUNDER_HANDOFF.md`, and the other root markdown files.
+See `PRODUCT_REQUIREMENTS.md`, `ARCHITECTURE.md`, `ALGORITHM_SPEC.md`, `DATA_PIPELINE.md`, `VALIDATION.md`, `FOUNDER_HANDOFF.md`, `REAL_DEMAND_SOURCES.md`, `docs/PHASE_2C_CONSUMER_DEMAND_SOURCES.md`, `docs/CONSUMER_DATA_PROCUREMENT.md`, and the other root markdown files.
 
 Phase 1 research documents in the repository root: `COMPETITORS.md`, `BRAND_AND_CRITIC.md`, `DATA_SOURCES.md`, `DATA_LICENSING.md`, `BUSINESS_MODEL.md`, `FINANCIAL_PROJECTIONS.md`, and `GO_TO_MARKET.md`.

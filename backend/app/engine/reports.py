@@ -43,7 +43,13 @@ def _pdf_safe(text: str) -> str:
 def build_report_payload(research: dict[str, Any]) -> dict[str, Any]:
     market = research.get("market") or {}
     query = market.get("query") or research.get("query") or {}
-    opportunities = (research.get("opportunity_scoring") or {}).get("ranked") or market.get("opportunities") or []
+    scoring = research.get("opportunity_scoring") or {}
+    if market.get("ranking_eligible") is False or scoring.get("ranking_eligibility") == "ineligible_missing_consumer_demand":
+        opportunities = []
+    else:
+        opportunities = scoring.get("ranked") or market.get("opportunities") or []
+        if market.get("data_origin") == "real_public":
+            opportunities = [row for row in opportunities if row.get("ranking_eligible") is True]
     top_n = query.get("opportunities")
     if top_n is None:
         top_n = 5
@@ -102,11 +108,14 @@ def build_report_payload(research: dict[str, Any]) -> dict[str, Any]:
             "top_opportunities": [
                 {
                     "industry": o.get("industry_label"),
-                    "score": o.get("opportunity_score"),
+                    "score": o.get("commercial_opportunity_score", o.get("opportunity_score")),
                     "confidence": o.get("confidence_score"),
+                    "ranking_eligibility": o.get("ranking_eligibility"),
                 }
                 for o in ranked
-            ],
+            ] if market.get("ranking_eligible") is not False else [],
+            "ranking_eligibility": market.get("ranking_eligibility"),
+            "insufficient_data_explanation": market.get("insufficient_data_explanation"),
         },
         "market_overview": {
             "title": SECTION_TITLES[1],
@@ -119,18 +128,32 @@ def build_report_payload(research: dict[str, Any]) -> dict[str, Any]:
         },
         "ranked_opportunities": {
             "title": SECTION_TITLES[2],
-            "items": ranked,
+            "items": ranked if market.get("ranking_eligible") is not False else [],
+            "ranking_eligibility": market.get("ranking_eligibility") or "eligible",
+            "status": "ineligible" if market.get("ranking_eligible") is False else "eligible",
+            "insufficient_data_explanation": market.get("insufficient_data_explanation"),
         },
         "customer_demand_evidence": {
             "title": SECTION_TITLES[3],
             "requests": demand.get("requests") or market.get("requests") or [],
             "complaints": demand.get("complaints") or market.get("complaints") or [],
             "evidence": demand.get("evidence") or [],
+            "real_public_evidence": (market.get("real_demand") or {}).get("evidence") or demand.get("real_public_evidence") or [],
+            "civic_311": (market.get("real_demand") or {}).get("civic_311"),
+            "acs_household_context": (market.get("real_demand") or {}).get("acs_household_context"),
+            "website_audit_summary": (market.get("real_demand") or {}).get("website_audit_summary"),
+            "note": (
+                "Review-derived customer demand is reported separately from civic 311 requests, "
+                "ACS household context, and public website service-availability observations."
+            ),
         },
         "competitor_weaknesses": {
             "title": SECTION_TITLES[4],
             "competitors": (competitors.get("competitors") or market.get("competitors") or [])[:12],
-            "note": "Named-business rows report sampled review metrics and cited review IDs. They are not quality verdicts.",
+            "note": (
+                "Named-business rows report sampled review metrics or public homepage observation states. "
+                "Missing detections are not confirmed absent capabilities."
+            ),
         },
         "supply_demand_analysis": {
             "title": SECTION_TITLES[5],
@@ -200,6 +223,7 @@ def build_report_payload(research: dict[str, Any]) -> dict[str, Any]:
             "is_synthetic": is_synthetic,
             "disclaimer": disclaimer,
             "citations": citations,
+            "sources": (market.get("real_demand") or {}).get("sources") or [],
             "provenance_note": dataset.get("provenance_note"),
             "origin_counts": provenance["origin_counts"],
             "excluded_synthetic": provenance["excluded_synthetic"],
@@ -227,6 +251,24 @@ def build_report_payload(research: dict[str, Any]) -> dict[str, Any]:
             "data_origin": data_origin,
             "provenance": provenance,
             "capability_transparency": capability_matrix(),
+            "geographic_market_overview": market.get("geographic_market_overview"),
+            "preliminary_opportunity_hypotheses": market.get("preliminary_opportunity_hypotheses") or [],
+            "consumer_demand_analysis": market.get("consumer_demand_analysis"),
+            "evidence_backed_opportunity_ranking": market.get("evidence_backed_opportunity_ranking"),
+            "ranking_eligibility": market.get("ranking_eligibility"),
+            "evidence_coverage": market.get("evidence_coverage"),
+            "evidence_quality": market.get("evidence_quality"),
+            "evidence_sufficiency": market.get("evidence_sufficiency"),
+            "insufficient_data_explanation": market.get("insufficient_data_explanation"),
+            "data_coverage": market.get("data_coverage") or (dataset.get("data_coverage") if isinstance(dataset, dict) else None) or {
+                key: (market.get("dataset") or {}).get(key) for key in (
+                    "total_source_records_scanned",
+                    "aggregate_statistics_count",
+                    "retained_evidence_records",
+                    "geographically_matched_evidence",
+                    "commercially_eligible_evidence",
+                )
+            },
             "job_id": research.get("job_id"),
             "cost_usd": research.get("cost_usd") if research.get("cost_usd") is not None else 0.0,
             "provider": research.get("provider") if research.get("provider") is not None else "deterministic",
@@ -246,6 +288,7 @@ def report_markdown(payload: dict[str, Any]) -> str:
         f"- Radius: {(payload.get('query') or {}).get('radius_miles')} miles",
         f"- Industry: {(payload.get('query') or {}).get('industry')}",
         f"- Data origin: {payload.get('data_origin')}",
+        f"- Synthetic records: {(payload.get('provenance') or {}).get('origin_counts', {}).get('synthetic_demo', 0)}",
         f"- Provider: {payload.get('provider')} · Cost USD: {payload.get('cost_usd')}",
         f"- Origin counts: {(payload.get('provenance') or {}).get('origin_counts')}",
         f"- Pre-filter origin: {(payload.get('provenance') or {}).get('pre_filter_data_origin')}",
@@ -253,6 +296,18 @@ def report_markdown(payload: dict[str, Any]) -> str:
         f"- Synthetic records excluded: {(payload.get('provenance') or {}).get('excluded_synthetic_commercial')}",
         f"- Unknown-origin records excluded: {(payload.get('provenance') or {}).get('excluded_unknown_commercial')}",
         f"- Missing commercial rights excluded: {(payload.get('provenance') or {}).get('excluded_missing_commercial_rights')}",
+        f"- Ranking eligibility: {payload.get('ranking_eligibility')}",
+        f"- Evidence sufficiency: {(payload.get('evidence_sufficiency') or {}).get('label') or (payload.get('evidence_sufficiency') or {}).get('level')}",
+        f"- Evidence sufficiency calibration: {(payload.get('evidence_sufficiency') or {}).get('calibration_status')}",
+        f"- Evidence sample size: {(payload.get('evidence_quality') or {}).get('sample_size')}",
+        f"- Unique evidence count: {(payload.get('evidence_quality') or {}).get('unique_evidence_count')}",
+        f"- Source diversity: {((payload.get('evidence_quality') or {}).get('source_diversity') or {}).get('distinct_source_count')}",
+        f"- Geographic coverage units: {((payload.get('evidence_quality') or {}).get('geographic_coverage') or {}).get('distinct_geo_units')}",
+        f"- Total source records scanned: {(payload.get('data_coverage') or {}).get('total_source_records_scanned')}",
+        f"- Aggregate statistics count: {(payload.get('data_coverage') or {}).get('aggregate_statistics_count')}",
+        f"- Retained evidence records: {(payload.get('data_coverage') or {}).get('retained_evidence_records')}",
+        f"- Geographically matched evidence: {(payload.get('data_coverage') or {}).get('geographically_matched_evidence')}",
+        f"- Commercially eligible evidence: {(payload.get('data_coverage') or {}).get('commercially_eligible_evidence')}",
         "",
     ]
     for warning in (payload.get("provenance") or {}).get("warnings") or []:
@@ -273,10 +328,54 @@ def report_markdown(payload: dict[str, Any]) -> str:
     ]
     for item in overview.get("limitations") or []:
         lines.append(f"- {item}")
+    geo_overview = payload.get("geographic_market_overview") or {}
+    if geo_overview:
+        lines += [
+            "",
+            "## Geographic market overview",
+            "",
+            f"- Radius population: {geo_overview.get('population')}",
+            f"- Population methodology: {(geo_overview.get('population_methodology') or {}).get('methodology')}",
+            f"- Businesses in scope: {geo_overview.get('business_count')}",
+        ]
+    hypotheses = payload.get("preliminary_opportunity_hypotheses") or []
+    if hypotheses:
+        lines += ["", "## Preliminary opportunity hypotheses", ""]
+        for item in hypotheses[:8]:
+            lines.append(
+                f"- {item.get('industry_label')}: competitors {item.get('competitor_count')}, "
+                f"ease of entry {item.get('ease_of_market_entry')}. {item.get('note')}"
+            )
+    demand_block = payload.get("consumer_demand_analysis") or {}
+    if demand_block:
+        lines += [
+            "",
+            "## Consumer demand analysis",
+            "",
+            f"- Status: {demand_block.get('status')}",
+            f"- {demand_block.get('note')}",
+        ]
+    ranking_block = payload.get("evidence_backed_opportunity_ranking") or {}
+    if ranking_block:
+        lines += [
+            "",
+            "## Evidence-backed opportunity ranking",
+            "",
+            f"- Status: {ranking_block.get('status')}",
+            f"- Eligibility: {ranking_block.get('ranking_eligibility')}",
+            f"- {ranking_block.get('insufficient_data_explanation') or ''}",
+        ]
     lines += ["", "## 3. Ranked business opportunities", ""]
-    for opp in (sections.get("ranked_opportunities") or {}).get("items") or []:
+    ranked_section = sections.get("ranked_opportunities") or {}
+    if ranked_section.get("status") == "ineligible":
         lines.append(
-            f"- **{opp.get('industry_label')}**: score {opp.get('opportunity_score')} "
+            f"- Ranking unavailable / ineligible. {ranked_section.get('insufficient_data_explanation') or payload.get('insufficient_data_explanation') or ''}"
+        )
+    elif not (ranked_section.get("items") or []):
+        lines.append("- No ranked opportunities matched this assignment.")
+    for opp in ranked_section.get("items") or []:
+        lines.append(
+            f"- **{opp.get('industry_label')}**: score {opp.get('commercial_opportunity_score', opp.get('opportunity_score'))} "
             f"(confidence {opp.get('confidence_score')}, n={opp.get('sample_size')})"
         )
     demand = sections.get("customer_demand_evidence") or {}
@@ -286,16 +385,42 @@ def report_markdown(payload: dict[str, Any]) -> str:
         examples = "; ".join(str(x) for x in (req.get("examples") or [])[:2])
         lines.append(f"- {req.get('kind')}: {req.get('count')} mentions. Examples: {examples}. Evidence IDs: {ids}")
     for ev in (demand.get("evidence") or [])[:8]:
+        if not ev.get("review_id"):
+            continue
         excerpt = (ev.get("text") or "")[:180]
         lines.append(f"- Review {ev.get('review_id')} ({ev.get('business_name')}): \"{excerpt}\"")
+    civic = demand.get("civic_311") or {}
+    if civic:
+        lines.append(
+            f"- Civic 311 source: {civic.get('row_count')} San Jose service requests; "
+            f"sample citations {len(civic.get('sample_records') or [])}. Not customer reviews."
+        )
+    acs = demand.get("acs_household_context") or {}
+    if acs:
+        lines.append(
+            f"- ACS household context: {acs.get('households')} households, "
+            f"{acs.get('renter_occupied')} renter-occupied units. Not purchasing transactions."
+        )
+    for ev in (demand.get("real_public_evidence") or [])[:8]:
+        excerpt = (ev.get("text") or ev.get("claim") or "")[:180]
+        lines.append(
+            f"- {ev.get('evidence_class')} {ev.get('id')}: {excerpt} "
+            f"Source: {ev.get('source_url') or ev.get('source')}"
+        )
     lines += ["", "## 5. Competitor weaknesses", ""]
     for row in (sections.get("competitor_weaknesses") or {}).get("competitors") or []:
         weaknesses = ", ".join(f"{name} ({count})" for name, count in (row.get("top_weaknesses") or [])[:3])
-        lines.append(
-            f"- {row.get('name')} ({row.get('city')}): n={row.get('review_count')}, "
-            f"negative share {row.get('negative_share')}, themes: {weaknesses or 'none'}. "
-            f"Evidence IDs: {', '.join((row.get('evidence_review_ids') or [])[:4])}"
-        )
+        if row.get("data_origin") == "real_public" or row.get("observation_state"):
+            lines.append(
+                f"- {row.get('name')} ({row.get('city')}): observation {row.get('observation_state')}. "
+                f"{row.get('observation') or ''}"
+            )
+        else:
+            lines.append(
+                f"- {row.get('name')} ({row.get('city')}): n={row.get('review_count')}, "
+                f"negative share {row.get('negative_share')}, themes: {weaknesses or 'none'}. "
+                f"Evidence IDs: {', '.join((row.get('evidence_review_ids') or [])[:4])}"
+            )
     lines += ["", "## 6. Supply-demand analysis", ""]
     for item in (sections.get("supply_demand_analysis") or {}).get("items") or []:
         lines.append(

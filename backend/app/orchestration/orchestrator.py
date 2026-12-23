@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from pathlib import Path
 from typing import Any
 
 from app.engine.errors import GuardrailError
@@ -19,6 +20,16 @@ from app.orchestration.store import ResearchStore
 from app.skills.registry import execute_skill
 
 
+def _dataset_identity(dataset_path: str | None) -> dict[str, Any] | None:
+    if not dataset_path:
+        return None
+    path = Path(dataset_path)
+    if not path.exists():
+        return {"path": dataset_path, "missing": True}
+    stat = path.stat()
+    return {"path": str(path), "mtime_ns": stat.st_mtime_ns, "size": stat.st_size}
+
+
 def _cache_key(request: dict[str, Any], dataset_path: str | None) -> str:
     raw = json.dumps(
         {
@@ -27,10 +38,31 @@ def _cache_key(request: dict[str, Any], dataset_path: str | None) -> str:
             "industry": request.get("industry"),
             "budget": request.get("budget"),
             "dataset": dataset_path,
+            "dataset_identity": _dataset_identity(dataset_path),
             "opportunities": request.get("opportunities"),
             "allow_synthetic": bool(request.get("allow_synthetic")),
             "allow_unknown": bool(request.get("allow_unknown")),
             "allow_unverified_public": bool(request.get("allow_unverified_public")),
+            "org_id": request.get("org_id"),
+            "consumer_feedback_count": len(request.get("consumer_feedback") or []),
+            "consumer_feedback": [
+                {
+                    "content_hash": row.get("content_hash") or row.get("id"),
+                    "industry": row.get("industry") or row.get("category"),
+                    "commercial_rights": row.get("commercial_rights"),
+                    "commercially_eligible": row.get("commercially_eligible"),
+                    "rating": row.get("rating"),
+                    "city": row.get("city"),
+                    "postal_code": row.get("postal_code") or row.get("zip_code"),
+                    "lat": row.get("lat") if row.get("lat") is not None else row.get("latitude"),
+                    "lng": row.get("lng") if row.get("lng") is not None else row.get("longitude"),
+                    "text": row.get("text") or row.get("review_text"),
+                    "verified_transaction": row.get("verified_transaction"),
+                    "evidence_class": row.get("evidence_class"),
+                }
+                for row in (request.get("consumer_feedback") or [])
+                if isinstance(row, dict)
+            ],
         },
         sort_keys=True,
     )
@@ -111,6 +143,7 @@ class ResearchOrchestrator:
                 "allow_synthetic": bool(request.get("allow_synthetic")),
                 "allow_unknown": bool(request.get("allow_unknown")),
                 "allow_unverified_public": bool(request.get("allow_unverified_public")),
+                "consumer_feedback": request.get("consumer_feedback") or [],
             }
             cache_key = _cache_key(request, dataset_path)
             use_cache = request.get("use_cache")
