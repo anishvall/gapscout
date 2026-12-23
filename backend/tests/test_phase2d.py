@@ -64,3 +64,24 @@ def test_economics():
     assert estimate(0, 1, 2, .9, price=9)["break_even_customers"] is None
     with pytest.raises(ValueError):
         estimate(0, 1, 2, 1.1)
+
+
+def test_published_snapshot():
+    import json
+    from pathlib import Path
+    from app.finance_pilot import AREAS
+
+    snapshot = Path(__file__).resolve().parents[2] / "docs" / "cfpb.json"
+    report = json.loads(snapshot.read_text())
+    assert report["license"] == "CC0" and report["ranking_eligible"] is False
+    assert set(report["areas"]) == set(AREAS)
+    for name, area in report["areas"].items():
+        assert area["zips"] == AREAS[name]
+        assert area["selected_count"] == sum(v["count"] for v in area["details"].values())
+        assert area["selected_count"] <= area["all_product_count"]
+        for product, row in area["details"].items():
+            assert set(row) == {"company", "issue", "count", "url"}
+            assert row["url"] == query(report["start"], report["end"], area["zips"], product)
+            for field in ("company", "issue"):
+                assert len(row[field]) <= 4
+                assert all(5 <= count <= row["count"] for count in row[field].values())

@@ -1,0 +1,354 @@
+{
+  "start": "2024-12-23",
+  "end": "2026-12-22",
+  "license": "CC0",
+  "ranking_eligible": false,
+  "areas": {
+    "San Jose ZIP sample": {
+      "updated": "2026-12-22T12:00:00-05:00",
+      "url": "https://www.consumerfinance.gov/data-research/consumer-complaints/search/api/v1/?state=CA&date_received_min=2024-12-23&date_received_max=2026-12-22&size=1&zip_code=95110&zip_code=95112&zip_code=95113&zip_code=95116&zip_code=95118&zip_code=95120&zip_code=95123&zip_code=95124&zip_code=95125&zip_code=95126&zip_code=95128&zip_code=95129&zip_code=95136",
+      "zips": [
+        "95110",
+        "95112",
+        "95113",
+        "95116",
+        "95118",
+        "95120",
+        "95123",
+        "95124",
+        "95125",
+        "95126",
+        "95128",
+        "95129",
+        "95136"
+      ],
+      "details": {
+        "Checking or savings account": {
+          "count": 331,
+          "url": "https://www.consumerfinance.gov/data-research/consumer-complaints/search/api/v1/?state=CA&date_received_min=2024-12-23&date_received_max=2026-12-22&size=1&zip_code=95110&zip_code=95112&zip_code=95113&zip_code=95116&zip_code=95118&zip_code=95120&zip_code=95123&zip_code=95124&zip_code=95125&zip_code=95126&zip_code=95128&zip_code=95129&zip_code=95136&product=Checking+or+savings+account",
+          "issue": {
+            "Managing an account": 192,
+            "Closing an account": 47,
+            "Problem with a lender or other company charging your account": 39,
+            "Opening an account": 32
+          },
+          "company": {
+            "BANK OF AMERICA, NATIONAL ASSOCIATION": 63,
+            "WELLS FARGO & COMPANY": 55,
+            "JPMORGAN CHASE & CO.": 45,
+            "CITIBANK, N.A.": 27
+          }
+        },
+        "Credit card": {
+          "count": 425,
+          "url": "https://www.consumerfinance.gov/data-research/consumer-complaints/search/api/v1/?state=CA&date_received_min=2024-12-23&date_received_max=2026-12-22&size=1&zip_code=95110&zip_code=95112&zip_code=95113&zip_code=95116&zip_code=95118&zip_code=95120&zip_code=95123&zip_code=95124&zip_code=95125&zip_code=95126&zip_code=95128&zip_code=95129&zip_code=95136&product=Credit+card",
+          "issue": {
+            "Problem with a purchase shown on your statement": 128,
+            "Other features, terms, or problems": 82,
+            "Fees or interest": 49,
+            "Closing your account": 33
+          },
+          "company": {
+            "CITIBANK, N.A.": 57,
+            "CAPITAL ONE FINANCIAL CORPORATION": 53,
+            "JPMORGAN CHASE & CO.": 53,
+            "BANK OF AMERICA, NATIONAL ASSOCIATION": 37
+          }
+        },
+        "Mortgage": {
+          "count": 50,
+          "url": "https://www.consumerfinance.gov/data-research/consumer-complaints/search/api/v1/?state=CA&date_received_min=2024-12-23&date_received_max=2026-12-22&size=1&zip_code=95110&zip_code=95112&zip_code=95113&zip_code=95116&zip_code=95118&zip_code=95120&zip_code=95123&zip_code=95124&zip_code=95125&zip_code=95126&zip_code=95128&zip_code=95129&zip_code=95136&product=Mortgage",
+          "issue": {
+            "Trouble during payment process": 31,
+            "Struggling to pay mortgage": 9,
+            "Applying for a mortgage or refinancing an existing mortgage": 7
+          },
+          "company": {
+            "Rocket Mortgage, LLC": 7,
+            "WELLS FARGO & COMPANY": 6,
+            "Ocwen Financial Corporation": 5
+          }
+        },
+        "Vehicle loan or lease": {
+          "count": 55,
+          "url": "https://www.consumerfinance.gov/data-research/consumer-complaints/search/api/v1/?state=CA&date_received_min=2024-12-23&date_received_max=2026-12-22&size=1&zip_code=95110&zip_code=95112&zip_code=95113&zip_code=95116&zip_code=95118&zip_code=95120&zip_code=95123&zip_code=95124&zip_code=95125&zip_code=95126&zip_code=95128&zip_code=95129&zip_code=95136&product=Vehicle+loan+or+lease",
+          "issue": {
+            "Managing the loan or lease": 20,
+            "Problems at the end of the loan or lease": 15,
+            "Repossession": 10,
+            "Getting a loan or lease": 5
+          },
+          "company": {
+            "SANTANDER HOLDINGS USA, INC.": 7,
+            "HYUNDAI CAPITAL AMERICA": 6,
+            "WELLS FARGO & COMPANY": 6
+          }
+        },
+        "Student loan": {
+          "count": 43,
+          "url": "https://www.consumerfinance.gov/data-research/consumer-complaints/search/api/v1/?state=CA&date_received_min=2024-12-23&date_received_max=2026-12-22&size=1&zip_code=95110&zip_code=95112&zip_code=95113&zip_code=95116&zip_code=95118&zip_code=95120&zip_code=95123&zip_code=95124&zip_code=95125&zip_code=95126&zip_code=95128&zip_code=95129&zip_code=95136&product=Student+loan",
+          "issue": {
+            "Dealing with your lender or servicer": 24,
+            "Struggling to repay your loan": 10,
+            "Incorrect information on your report": 6
+          },
+          "company": {
+            "MOHELA": 15,
+            "Nelnet, Inc.": 6
+          }
+        },
+        "Payday loan, title loan, personal loan, or advance loan": {
+          "count": 45,
+          "url": "https://www.consumerfinance.gov/data-research/consumer-complaints/search/api/v1/?state=CA&date_received_min=2024-12-23&date_received_max=2026-12-22&size=1&zip_code=95110&zip_code=95112&zip_code=95113&zip_code=95116&zip_code=95118&zip_code=95120&zip_code=95123&zip_code=95124&zip_code=95125&zip_code=95126&zip_code=95128&zip_code=95129&zip_code=95136&product=Payday+loan%2C+title+loan%2C+personal+loan%2C+or+advance+loan",
+          "issue": {
+            "Charged fees or interest you didn't expect": 14,
+            "Problem when making payments": 10,
+            "Problem with additional add-on products or services": 5,
+            "Problem with the payoff process at the end of the loan": 5
+          },
+          "company": {
+            "Affirm Holdings, Inc": 6
+          }
+        }
+      },
+      "all_product_count": 10330,
+      "selected_count": 949
+    },
+    "Santa Clara County ZIP sample": {
+      "updated": "2026-12-22T12:00:00-05:00",
+      "url": "https://www.consumerfinance.gov/data-research/consumer-complaints/search/api/v1/?state=CA&date_received_min=2024-12-23&date_received_max=2026-12-22&size=1&zip_code=94085&zip_code=94086&zip_code=94087&zip_code=94089&zip_code=95008&zip_code=95009&zip_code=95014&zip_code=95015&zip_code=95030&zip_code=95031&zip_code=95032&zip_code=95050&zip_code=95051&zip_code=95054&zip_code=95070&zip_code=95071&zip_code=95110&zip_code=95112&zip_code=95113&zip_code=95116&zip_code=95118&zip_code=95120&zip_code=95123&zip_code=95124&zip_code=95125&zip_code=95126&zip_code=95128&zip_code=95129&zip_code=95136",
+      "zips": [
+        "94085",
+        "94086",
+        "94087",
+        "94089",
+        "95008",
+        "95009",
+        "95014",
+        "95015",
+        "95030",
+        "95031",
+        "95032",
+        "95050",
+        "95051",
+        "95054",
+        "95070",
+        "95071",
+        "95110",
+        "95112",
+        "95113",
+        "95116",
+        "95118",
+        "95120",
+        "95123",
+        "95124",
+        "95125",
+        "95126",
+        "95128",
+        "95129",
+        "95136"
+      ],
+      "details": {
+        "Checking or savings account": {
+          "count": 676,
+          "url": "https://www.consumerfinance.gov/data-research/consumer-complaints/search/api/v1/?state=CA&date_received_min=2024-12-23&date_received_max=2026-12-22&size=1&zip_code=94085&zip_code=94086&zip_code=94087&zip_code=94089&zip_code=95008&zip_code=95009&zip_code=95014&zip_code=95015&zip_code=95030&zip_code=95031&zip_code=95032&zip_code=95050&zip_code=95051&zip_code=95054&zip_code=95070&zip_code=95071&zip_code=95110&zip_code=95112&zip_code=95113&zip_code=95116&zip_code=95118&zip_code=95120&zip_code=95123&zip_code=95124&zip_code=95125&zip_code=95126&zip_code=95128&zip_code=95129&zip_code=95136&product=Checking+or+savings+account",
+          "issue": {
+            "Managing an account": 375,
+            "Closing an account": 128,
+            "Problem with a lender or other company charging your account": 72,
+            "Opening an account": 67
+          },
+          "company": {
+            "BANK OF AMERICA, NATIONAL ASSOCIATION": 129,
+            "WELLS FARGO & COMPANY": 96,
+            "JPMORGAN CHASE & CO.": 90,
+            "CITIBANK, N.A.": 66
+          }
+        },
+        "Credit card": {
+          "count": 979,
+          "url": "https://www.consumerfinance.gov/data-research/consumer-complaints/search/api/v1/?state=CA&date_received_min=2024-12-23&date_received_max=2026-12-22&size=1&zip_code=94085&zip_code=94086&zip_code=94087&zip_code=94089&zip_code=95008&zip_code=95009&zip_code=95014&zip_code=95015&zip_code=95030&zip_code=95031&zip_code=95032&zip_code=95050&zip_code=95051&zip_code=95054&zip_code=95070&zip_code=95071&zip_code=95110&zip_code=95112&zip_code=95113&zip_code=95116&zip_code=95118&zip_code=95120&zip_code=95123&zip_code=95124&zip_code=95125&zip_code=95126&zip_code=95128&zip_code=95129&zip_code=95136&product=Credit+card",
+          "issue": {
+            "Problem with a purchase shown on your statement": 329,
+            "Other features, terms, or problems": 182,
+            "Fees or interest": 95,
+            "Closing your account": 81
+          },
+          "company": {
+            "JPMORGAN CHASE & CO.": 151,
+            "CITIBANK, N.A.": 142,
+            "CAPITAL ONE FINANCIAL CORPORATION": 115,
+            "BANK OF AMERICA, NATIONAL ASSOCIATION": 106
+          }
+        },
+        "Mortgage": {
+          "count": 95,
+          "url": "https://www.consumerfinance.gov/data-research/consumer-complaints/search/api/v1/?state=CA&date_received_min=2024-12-23&date_received_max=2026-12-22&size=1&zip_code=94085&zip_code=94086&zip_code=94087&zip_code=94089&zip_code=95008&zip_code=95009&zip_code=95014&zip_code=95015&zip_code=95030&zip_code=95031&zip_code=95032&zip_code=95050&zip_code=95051&zip_code=95054&zip_code=95070&zip_code=95071&zip_code=95110&zip_code=95112&zip_code=95113&zip_code=95116&zip_code=95118&zip_code=95120&zip_code=95123&zip_code=95124&zip_code=95125&zip_code=95126&zip_code=95128&zip_code=95129&zip_code=95136&product=Mortgage",
+          "issue": {
+            "Trouble during payment process": 51,
+            "Applying for a mortgage or refinancing an existing mortgage": 18,
+            "Struggling to pay mortgage": 15,
+            "Closing on a mortgage": 8
+          },
+          "company": {
+            "BANK OF AMERICA, NATIONAL ASSOCIATION": 10,
+            "Rocket Mortgage, LLC": 9,
+            "WELLS FARGO & COMPANY": 9,
+            "Ocwen Financial Corporation": 6
+          }
+        },
+        "Vehicle loan or lease": {
+          "count": 93,
+          "url": "https://www.consumerfinance.gov/data-research/consumer-complaints/search/api/v1/?state=CA&date_received_min=2024-12-23&date_received_max=2026-12-22&size=1&zip_code=94085&zip_code=94086&zip_code=94087&zip_code=94089&zip_code=95008&zip_code=95009&zip_code=95014&zip_code=95015&zip_code=95030&zip_code=95031&zip_code=95032&zip_code=95050&zip_code=95051&zip_code=95054&zip_code=95070&zip_code=95071&zip_code=95110&zip_code=95112&zip_code=95113&zip_code=95116&zip_code=95118&zip_code=95120&zip_code=95123&zip_code=95124&zip_code=95125&zip_code=95126&zip_code=95128&zip_code=95129&zip_code=95136&product=Vehicle+loan+or+lease",
+          "issue": {
+            "Managing the loan or lease": 32,
+            "Problems at the end of the loan or lease": 25,
+            "Getting a loan or lease": 13,
+            "Repossession": 13
+          },
+          "company": {
+            "HYUNDAI CAPITAL AMERICA": 9,
+            "SANTANDER HOLDINGS USA, INC.": 8,
+            "JPMORGAN CHASE & CO.": 6,
+            "TOYOTA MOTOR CREDIT CORPORATION": 6
+          }
+        },
+        "Student loan": {
+          "count": 76,
+          "url": "https://www.consumerfinance.gov/data-research/consumer-complaints/search/api/v1/?state=CA&date_received_min=2024-12-23&date_received_max=2026-12-22&size=1&zip_code=94085&zip_code=94086&zip_code=94087&zip_code=94089&zip_code=95008&zip_code=95009&zip_code=95014&zip_code=95015&zip_code=95030&zip_code=95031&zip_code=95032&zip_code=95050&zip_code=95051&zip_code=95054&zip_code=95070&zip_code=95071&zip_code=95110&zip_code=95112&zip_code=95113&zip_code=95116&zip_code=95118&zip_code=95120&zip_code=95123&zip_code=95124&zip_code=95125&zip_code=95126&zip_code=95128&zip_code=95129&zip_code=95136&product=Student+loan",
+          "issue": {
+            "Dealing with your lender or servicer": 42,
+            "Struggling to repay your loan": 17,
+            "Incorrect information on your report": 9
+          },
+          "company": {
+            "MOHELA": 28,
+            "Servicer under contract with Federal Student Aid": 10,
+            "Maximus Federal Services, Inc.": 9,
+            "Nelnet, Inc.": 9
+          }
+        },
+        "Payday loan, title loan, personal loan, or advance loan": {
+          "count": 69,
+          "url": "https://www.consumerfinance.gov/data-research/consumer-complaints/search/api/v1/?state=CA&date_received_min=2024-12-23&date_received_max=2026-12-22&size=1&zip_code=94085&zip_code=94086&zip_code=94087&zip_code=94089&zip_code=95008&zip_code=95009&zip_code=95014&zip_code=95015&zip_code=95030&zip_code=95031&zip_code=95032&zip_code=95050&zip_code=95051&zip_code=95054&zip_code=95070&zip_code=95071&zip_code=95110&zip_code=95112&zip_code=95113&zip_code=95116&zip_code=95118&zip_code=95120&zip_code=95123&zip_code=95124&zip_code=95125&zip_code=95126&zip_code=95128&zip_code=95129&zip_code=95136&product=Payday+loan%2C+title+loan%2C+personal+loan%2C+or+advance+loan",
+          "issue": {
+            "Charged fees or interest you didn't expect": 17,
+            "Problem when making payments": 15,
+            "Getting the loan": 11,
+            "Problem with the payoff process at the end of the loan": 6
+          },
+          "company": {
+            "Affirm Holdings, Inc": 10
+          }
+        }
+      },
+      "all_product_count": 16031,
+      "selected_count": 1988
+    },
+    "California": {
+      "updated": "2026-12-22T12:00:00-05:00",
+      "url": "https://www.consumerfinance.gov/data-research/consumer-complaints/search/api/v1/?state=CA&date_received_min=2024-12-23&date_received_max=2026-12-22&size=1",
+      "zips": [],
+      "details": {
+        "Checking or savings account": {
+          "count": 23492,
+          "url": "https://www.consumerfinance.gov/data-research/consumer-complaints/search/api/v1/?state=CA&date_received_min=2024-12-23&date_received_max=2026-12-22&size=1&product=Checking+or+savings+account",
+          "issue": {
+            "Managing an account": 13806,
+            "Closing an account": 3229,
+            "Problem with a lender or other company charging your account": 2894,
+            "Opening an account": 1817
+          },
+          "company": {
+            "WELLS FARGO & COMPANY": 3956,
+            "BANK OF AMERICA, NATIONAL ASSOCIATION": 3477,
+            "JPMORGAN CHASE & CO.": 3447,
+            "CITIBANK, N.A.": 1711
+          }
+        },
+        "Credit card": {
+          "count": 28033,
+          "url": "https://www.consumerfinance.gov/data-research/consumer-complaints/search/api/v1/?state=CA&date_received_min=2024-12-23&date_received_max=2026-12-22&size=1&product=Credit+card",
+          "issue": {
+            "Problem with a purchase shown on your statement": 8735,
+            "Getting a credit card": 4031,
+            "Other features, terms, or problems": 3100,
+            "Fees or interest": 2666
+          },
+          "company": {
+            "CITIBANK, N.A.": 3644,
+            "CAPITAL ONE FINANCIAL CORPORATION": 3229,
+            "JPMORGAN CHASE & CO.": 2517,
+            "BANK OF AMERICA, NATIONAL ASSOCIATION": 2263
+          }
+        },
+        "Mortgage": {
+          "count": 7174,
+          "url": "https://www.consumerfinance.gov/data-research/consumer-complaints/search/api/v1/?state=CA&date_received_min=2024-12-23&date_received_max=2026-12-22&size=1&product=Mortgage",
+          "issue": {
+            "Trouble during payment process": 3433,
+            "Struggling to pay mortgage": 2197,
+            "Applying for a mortgage or refinancing an existing mortgage": 744,
+            "Closing on a mortgage": 462
+          },
+          "company": {
+            "Shellpoint Partners, LLC": 1095,
+            "Rocket Mortgage, LLC": 551,
+            "SELECT PORTFOLIO SERVICING, INC.": 375,
+            "Mr. Cooper Group Inc.": 354
+          }
+        },
+        "Vehicle loan or lease": {
+          "count": 5047,
+          "url": "https://www.consumerfinance.gov/data-research/consumer-complaints/search/api/v1/?state=CA&date_received_min=2024-12-23&date_received_max=2026-12-22&size=1&product=Vehicle+loan+or+lease",
+          "issue": {
+            "Managing the loan or lease": 1458,
+            "Repossession": 1178,
+            "Problems at the end of the loan or lease": 878,
+            "Getting a loan or lease": 639
+          },
+          "company": {
+            "SANTANDER HOLDINGS USA, INC.": 404,
+            "Westlake Services, LLC": 375,
+            "ALLY FINANCIAL INC.": 351,
+            "TOYOTA MOTOR CREDIT CORPORATION": 318
+          }
+        },
+        "Student loan": {
+          "count": 3959,
+          "url": "https://www.consumerfinance.gov/data-research/consumer-complaints/search/api/v1/?state=CA&date_received_min=2024-12-23&date_received_max=2026-12-22&size=1&product=Student+loan",
+          "issue": {
+            "Dealing with your lender or servicer": 2437,
+            "Struggling to repay your loan": 703,
+            "Incorrect information on your report": 392,
+            "Problem with a company's investigation into an existing problem": 146
+          },
+          "company": {
+            "MOHELA": 1598,
+            "Nelnet, Inc.": 631,
+            "Maximus Federal Services, Inc.": 451,
+            "EdFinancial Services": 297
+          }
+        },
+        "Payday loan, title loan, personal loan, or advance loan": {
+          "count": 3936,
+          "url": "https://www.consumerfinance.gov/data-research/consumer-complaints/search/api/v1/?state=CA&date_received_min=2024-12-23&date_received_max=2026-12-22&size=1&product=Payday+loan%2C+title+loan%2C+personal+loan%2C+or+advance+loan",
+          "issue": {
+            "Charged fees or interest you didn't expect": 1005,
+            "Problem when making payments": 671,
+            "Getting the loan": 394,
+            "Struggling to pay your loan": 385
+          },
+          "company": {
+            "Affirm Holdings, Inc": 482,
+            "OneMain Finance Corporation": 149,
+            "Paramount GR Holdings, LLC": 145,
+            "Klarna AB": 123
+          }
+        }
+      },
+      "all_product_count": 1171948,
+      "selected_count": 71641
+    }
+  }
+}

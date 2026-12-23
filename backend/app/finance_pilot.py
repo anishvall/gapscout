@@ -43,6 +43,17 @@ def fetch(url):
     return summarize(json.loads(response))
 
 
+def focus(report):
+    """Persist only selected products. Company and issue buckets are separate marginals."""
+    for area in report["areas"].values():
+        area.pop("issue", None)
+        area.pop("company", None)
+        area["all_product_count"] = area.pop("count")
+        area.pop("product", None)
+        area["selected_count"] = sum(row["count"] for row in area["details"].values())
+    return report
+
+
 def collect(end, path):
     start = end.replace(year=end.year-2, day=28 if end.month == 2 and end.day == 29 else end.day) + timedelta(days=1)
     report = dict(start=str(start), end=str(end), license="CC0", ranking_eligible=False, areas={})
@@ -59,11 +70,13 @@ def collect(end, path):
             row = fetch(url)
             if row["count"] != area["product"][product]:
                 raise ValueError(f"Product count mismatch: {name} {product} {row['count']} vs {area['product'][product]}")
+            if row["updated"] != area["updated"]:
+                raise ValueError("Source changed during retrieval")
             area["details"][product] = dict(count=row["count"], url=url,
                                              issue=dict(list(row["issue"].items())[:4]),
                                              company=dict(list(row["company"].items())[:4]))
             print(name, product, row["count"], flush=True)
-    path.write_text(json.dumps(report, indent=2) + "\n")
+    path.write_text(json.dumps(focus(report), indent=2) + "\n")
 
 
 if __name__ == "__main__":
