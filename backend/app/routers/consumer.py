@@ -22,7 +22,7 @@ from app.demand.store import (
     survey_to_dict,
 )
 from app.deps import get_current_user
-from app.geo import INDUSTRIES, normalize_industry
+from app.geo import INDUSTRIES
 from app.models import ConsumerSurvey, User
 
 router = APIRouter(tags=["consumer-demand"])
@@ -97,6 +97,20 @@ class SurveySubmit(BaseModel):
             return parse_optional_coordinate(value, minimum=-180, maximum=180)
         except ValueError as exc:
             raise ValueError("longitude must be a finite number between -180 and 180") from exc
+
+
+def _strict_survey_industry(value: str | None) -> str | None:
+    raw = str(value or "").strip().lower().replace("&", "and").replace("-", " ").replace("_", " ")
+    raw = " ".join(raw.split())
+    if not raw or raw in {"any", "all", "*"}:
+        return None
+    for slug, meta in INDUSTRIES.items():
+        aliases = {slug.replace("_", " "), str(meta.get("label") or "").strip().lower()}
+        if slug == "automotive_repair":
+            aliases.add("auto repair")
+        if raw in aliases:
+            return slug
+    return None
 
 
 def _parse_declaration(raw: str | None) -> dict[str, Any]:
@@ -199,8 +213,8 @@ def get_feedback(
 
 @router.post("/api/consumer/surveys")
 def api_create_survey(body: SurveyCreate, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
-    resolved = normalize_industry(body.industry)
-    if resolved not in INDUSTRIES:
+    resolved = _strict_survey_industry(body.industry)
+    if resolved is None:
         raise HTTPException(status_code=400, detail="Survey industry must be a recognized catalog industry")
     payload = body.model_dump()
     payload["industry"] = resolved

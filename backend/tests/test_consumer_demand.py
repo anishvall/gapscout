@@ -946,6 +946,29 @@ def test_generic_reviews_json_keeps_mapped_fields():
     assert record["category"] == "automotive_repair"
     assert record["postal_code"] == "95112"
     assert float(record["latitude"]) == 37.3382
+    reviewed = ingest_authorized_export(
+        json.dumps(
+            {
+                "reviews": [
+                    {
+                        "text": "Need weekend hours",
+                        "reviewer": {"displayName": "Pat"},
+                        "city": "San Jose",
+                        "category": "automotive_repair",
+                        "postal_code": "95112",
+                        "latitude": 37.33,
+                        "longitude": -121.89,
+                    }
+                ]
+            }
+        ).encode("utf-8"),
+        "merchant-reviews.json",
+        rights_declaration=_declaration(),
+    )
+    kept = reviewed["accepted_records"][0]
+    assert kept["category"] == "automotive_repair"
+    assert kept["postal_code"] == "95112"
+    assert float(kept["latitude"]) == 37.33
 
 
 def test_bare_price_mentions_are_not_willingness_to_pay():
@@ -983,6 +1006,12 @@ def test_survey_requires_recognized_industry(client: TestClient):
     )
     assert created.status_code == 200, created.text
     assert created.json()["industry"] == "automotive_repair"
+    substring = client.post(
+        "/api/consumer/surveys",
+        headers=headers,
+        json={"title": "Bad industry", "industry": "or", "city": "San Jose"},
+    )
+    assert substring.status_code == 400
 
 
 def test_zip_filter_excludes_missing_postal_codes():
@@ -1012,6 +1041,8 @@ def test_industry_query_sample_size_ignores_other_industries():
     assert market["sample_size"] == 0
     assert market["review_sample_size"] == 0
     assert market["ranking_eligible"] is False
+    assert market["evidence_quality"]["sample_size"] == 0
+    assert market["evidence_sufficiency"]["level"] == "insufficient_evidence"
 
 
 def test_product_handle_is_not_auto_mapped_to_industry():

@@ -453,12 +453,12 @@ def prepare_real_public_market(payload: dict[str, Any]) -> dict[str, Any]:
         radius_miles=float(radius),
     )
     consumer_records = geo_feedback["records"]
+    if industry != "any":
+        consumer_records = [row for row in consumer_records if row.get("resolved_industry") == industry]
     industry_records: dict[str, list[dict[str, Any]]] = {}
     for row in consumer_records:
         industry_records.setdefault(str(row.get("resolved_industry")), []).append(row)
     consumer_reviews = _feedback_to_reviews(consumer_records)
-    if industry != "any":
-        consumer_reviews = [row for row in consumer_reviews if row.get("industry") == industry]
     industry_quality = {slug: sufficiency_block(rows) for slug, rows in industry_records.items()}
     pooled_quality = sufficiency_block(consumer_records)
     best_level = "insufficient_evidence"
