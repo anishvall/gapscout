@@ -1,0 +1,30 @@
+{
+  "dataset": {
+    "name": "TEMPLATE — first-party local demand survey",
+    "record_role": "template",
+    "template": true,
+    "not_real_san_jose_demand": true,
+    "disclaimer": "TEMPLATE ONLY. Do not mix these rows into San Jose real-demand counts, commercial research, or Scoring v2 evidence."
+  },
+  "records": [
+    {
+      "survey_id": "TEMPLATE-SURVEY-001",
+      "record_role": "template",
+      "template": true,
+      "city": "San Jose",
+      "zip": "95112",
+      "industry": "coffee_shops",
+      "collected_at": "YYYY-MM-DD",
+      "consent_to_analyze": true,
+      "commercial_rights": true,
+      "general_consumer_interest": true,
+      "interest_statement": "TEMPLATE: I would use a closer coffee shop on weekdays.",
+      "explicit_customer_request": "TEMPLATE: later evening hours",
+      "stated_willingness_to_pay": "TEMPLATE: I would pay a modest premium for evening hours",
+      "wtp_amount_usd": null,
+      "quote_requested": false,
+      "data_origin": "authorized_import",
+      "evidence_class": "first_party_survey"
+    }
+  ]
+}

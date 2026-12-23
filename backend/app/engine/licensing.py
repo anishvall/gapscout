@@ -56,7 +56,8 @@ REAL_PUBLIC_LICENSE = {
     "commercial_use": "allowed_with_attribution",
     "attribution": "Public sources require Census non-endorsement and retrieval-date notices.",
     "notes": [
-        "This branch uses the existing Bay Area catalog. Live Census/Overture adapters land on feature/live-market-data.",
+        "Public geographic, civic, and website-availability records are labeled real_public and are not customer reviews.",
+        "Commercial use requires explicit commercial_rights on each public record.",
     ],
 }
 

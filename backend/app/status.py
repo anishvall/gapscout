@@ -38,5 +38,6 @@ FEATURE_STATUS = {
     "research_skills": FULLY_IMPLEMENTED_AND_TESTED,
     "research_orchestration": FULLY_IMPLEMENTED_AND_TESTED,
     "research_cli": FULLY_IMPLEMENTED_AND_TESTED,
+    "real_public_demand_intelligence": REAL_PUBLIC_DATA,
     "scheduled_research_jobs": PLANNED,
 }

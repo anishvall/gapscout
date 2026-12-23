@@ -76,6 +76,10 @@ def _public_job(job: dict[str, Any]) -> dict[str, Any]:
         "warnings": market.get("warnings"),
         "capability_transparency": result.get("capability_transparency"),
         "report_available": bool(result.get("report")),
+        "ranking_eligibility": market.get("ranking_eligibility"),
+        "evidence_coverage": market.get("evidence_coverage"),
+        "insufficient_data_explanation": market.get("insufficient_data_explanation"),
+        "data_coverage": market.get("data_coverage"),
     }
 
 
@@ -101,6 +105,11 @@ def api_create_job(body: ResearchJobCreate, user: User = Depends(get_current_use
     request = body.model_dump()
     request["org_id"] = user.org_id
     request["user_id"] = user.id
+    if not request.get("dataset_path") and not request.get("allow_synthetic"):
+        from app.demand.snapshot import real_demand_snapshot_path, snapshot_available
+
+        if snapshot_available() and str(request.get("location") or "").lower().startswith("san jose"):
+            request["dataset_path"] = str(real_demand_snapshot_path())
     job = ResearchOrchestrator(_store()).submit(request, run=True)
     return _public_job(job) | {"result_status": job["status"]}
 

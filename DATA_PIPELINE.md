@@ -10,8 +10,11 @@
 | Yelp, Google Maps, Google Business Profile, Nextdoor, Reddit, X, Facebook, Instagram, TikTok, TripAdvisor, Trustpilot | Planned functionality | **API availability does not automatically grant commercial analytics rights.** No live connector is enabled. |
 | Census ACS 5-year, CBP/ZBP, TIGERweb/Gazetteer | Fully implemented and tested | Real public data. Commercial use allowed with Census attribution and non-endorsement notice. |
 | Overture Maps Places | Fully implemented and tested | Real public competitor locations under CDLA-Permissive-2.0 / Apache-2.0. No reviews. |
-| BLS, municipal open data | Planned functionality | Public data still requires checking each dataset's license and attribution rules. |
-| Census, BLS, municipal open data | Planned functionality | Public data still requires checking each dataset's license and attribution rules. Scoring v2 accepts a supplied population for providers-per-10k and otherwise marks density unavailable. This branch does not fetch live census tables. |
+| San Jose 311 and active building permits | Fully implemented and tested | Real public data. City of San Jose CC0. Civic requests and permits are not customer reviews. |
+| ACS household / commute / tenure context and BFS | Fully implemented and tested | Real public Census data with non-endorsement notice. |
+| Public homepage service-availability audit | Fully implemented and tested | Factual observations after robots.txt checks. Missing fields stay unavailable. |
+| First-party surveys and authorized review exports | Intake schema and templates implemented | Templates are not mixed into San Jose demand counts. Live collection requires founder-authorized intake. |
+| BLS wage context | Planned functionality | Public data still requires checking each dataset's license and attribution rules. |
 
 No platform scraping is implemented. The product must not bypass authentication, robots rules, or access controls.
 
@@ -144,8 +147,15 @@ Reports repeat the synthetic/imported disclaimer.
 
 The MVP operates on:
 1. synthetic demonstration data,
-2. files the user uploads as authorized imports, and
-3. real public geographic and supply data from Census and Overture.
+2. files the user uploads as authorized imports,
+3. real public geographic and supply data from Census and Overture, and
+4. real public San Jose civic, ACS household, permit, business-formation, and website-availability records.
+
+Default commercial `gapscout research` for San Jose loads `backend/data/real_demand/san_jose_real_demand.json` and does not load the synthetic seed. Refresh with `PYTHONPATH=. python scripts/fetch_real_demand_sj.py`.
+
+Radius searches reuse the Phase 2A geographic methodology: population is the catalog ZCTA-centroid aggregation for the requested radius, or unavailable. Citywide San Jose ACS population is not substituted into a radius query.
+
+Research metadata reports five coverage counts: `total_source_records_scanned`, `aggregate_statistics_count`, `retained_evidence_records`, `geographically_matched_evidence`, and `commercially_eligible_evidence`.
 
 Review findings and real geographic metrics are stored, labeled, and exported separately. Commercial use of third-party review platforms requires a separate license review. Possessing an API key is not sufficient.
 
