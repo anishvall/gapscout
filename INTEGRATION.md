@@ -20,3 +20,77 @@ Phase 2B adds a San Jose real-public demand snapshot. Default commercial researc
 - The cached public catalog has partial coverage. Direct matches are conservative category heuristics. They cannot confirm capacity, opening status or actual demand. Duplicate IDs are removed within the radius. Multiple IDs per business remain possible.
 - Commercial imports require a rights declaration. This is a user assertion, not independent license verification.
 - The geographic API supports coordinates and ZCTAs. The CLI still uses catalog city and ZIP centers. Candidate relevance is heuristic. Do not publish reports based on demo evidence.
+
+## Phase 2C Integration Report — 2026-12-23
+
+Private review only. This temporary branch combines the independently reviewed Phase 2A integration base with PR #4 and the updated PR #5. `main` and `develop` were not modified. PR #4 and PR #5 remain open and unmerged.
+
+### Branch topology
+
+Created `integration/phase-2c-combined` from `integration/gapscout-independent-review` and merged with `git merge --no-ff`. No squash and no rebase.
+
+| Ref | SHA |
+|-----|-----|
+| `integration/gapscout-independent-review` | `7059f7dd2d5aca00415720f0c124a91269cd0cbe` |
+| PR #4 `feature/phase-2b-real-demand` | `5bd562bcac167bcf45924c76418a85c7f9956c66` |
+| PR #5 `feature/phase-2c-consumer-demand` | `e736fc40daf80ac3f129d8525f8b037fd4b41762` |
+| Merge of PR #4 into `integration/phase-2c-combined` | `327fa1441e255f292543df4af85e5ba1e565d147` |
+| Merge of PR #5 into `integration/phase-2c-combined` | `3fa6db29e5ef65e6b3b6d84fc19ae713c700d6d2` |
+| `main` / `develop` | `3345b8ed83e915c639afbe1c902bfebfae0fe34a` (untouched) |
+
+History preserved:
+
+```
+* 3fa6db2 Merge PR #5 phase 2C consumer demand into Phase 2C integration
+* 327fa14 Merge PR #4 phase 2B real demand into Phase 2C integration
+* e736fc4 Harden Phase 2C mapping, geo filters, and transaction provenance
+* 5bd562b Exclude ungeocoded audits and gate commercial eligibility first
+* 7059f7d Unify PR 3 competitor classification and align geographic analysis to the review center
+```
+
+### Eight cleanup fixes verified on PR #5 head `e736fc40`
+
+1. Generic customer `name` is not mapped to `external_id`. Google Business Profile flattening uses `reviewId` / `review_id` / `external_id` only.
+2. City filters exclude records whose city is missing, unknown, or unmatched. An unknown requested city excludes every record.
+3. Willingness-to-pay amounts must be finite and positive. `NaN`, `Infinity`, `-Infinity`, `<= 0`, booleans, and non-numeric strings do not classify monetary evidence.
+4. Mixed timestamps (ISO strings, date-only strings, epoch seconds/milliseconds, `datetime`/`date` objects) normalize to ISO-8601. Invalid values become `None` without crashing.
+5. Explicit `column_mapping` values of `null` or `""` unmap the field and do not fall back to auto-mapping.
+6. Survey create/submit keep omitted latitude/longitude as `null`. Empty inputs are not coerced to `0`. Ranges are validated as `-90..90` and `-180..180`.
+7. Repeat-purchase counts require a strict integer `>= 2`. Booleans, floats, negatives, `NaN`/`inf`, and non-numeric strings are rejected.
+8. Verified purchases require server-side connector attestation (`server_transaction_attestation=True` on channel `authenticated_commerce_connector`). User uploads and survey submissions that claim `verified=true`, `source="stripe"`, and fabricated processor metadata remain self-reported.
+
+Focused regression tests for these eight items are in `backend/tests/test_consumer_demand.py`.
+
+### Verification on `integration/phase-2c-combined` at merge head `3fa6db29`
+
+- `cd backend && pytest -q` → **170 passed**
+- `cd frontend && npm run lint && npm run typecheck && npm run build` → lint clean, typecheck clean, production build succeeded (19 routes)
+- End-to-end commercial research, zero synthetic evidence:
+
+```
+python -m app.cli research --location "San Jose, CA" --radius 15 --industry any --budget 100000 --opportunities 5 --output json --no-cache
+```
+
+Result:
+
+- `status`: `complete`
+- `cost_usd`: `0.0`
+- `data_origin`: `real_public`
+- `allow_synthetic`: `false`
+- `synthetic_records`: `0`
+- `real_public_evidence_count`: `76`
+- `ranking_eligibility`: `ineligible_missing_consumer_demand`
+- `evidence_sufficiency.level`: `insufficient_evidence`
+- `evidence_backed_opportunity_ranking.status`: `ineligible`
+- `consumer_demand_analysis.authorized_customer_reviews`: `0`
+- `consumer_demand_analysis.first_party_surveys`: `0`
+- twelve report sections generated
+
+Commercial ranking stayed withheld because no authorized consumer-demand evidence was supplied. Civic, website, and ACS records were not treated as consumer demand.
+
+### Merge and spend confirmation
+
+- `main` and `develop` remain at `3345b8ed83e915c639afbe1c902bfebfae0fe34a`
+- PR #4 (`feature/phase-2b-real-demand`) remains open and unmerged
+- PR #5 (`feature/phase-2c-consumer-demand`) remains open and unmerged
+- Spend `$0`. No public deployment. No survey sends or outreach. Phase 2D was not started.
