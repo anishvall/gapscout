@@ -12,6 +12,8 @@ For a demonstration in backend run
 
 The local demo generated a PDF with all twelve sections using a locally regenerated synthetic seed. The local checkout lacked the binary geographic snapshot. The repository CI run is required for snapshot validation.
 
+Phase 2B adds a San Jose real-public demand snapshot. Default commercial research for San Jose no longer requires `--allow-synthetic`. Review-derived Scoring v2 tiers remain unavailable until authorized reviews or first-party surveys are supplied.
+
 ## Limits
 
 - The research workflow uses scoring v2 with v1 retained for comparison. The CLI omits radius population. The geographic API separately labels approximate ZCTA population or marks it unavailable. No inferred population is used to score a radius.

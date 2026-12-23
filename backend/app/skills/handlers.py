@@ -24,12 +24,25 @@ def handle_market_discovery(payload: dict[str, Any], market: dict[str, Any]) -> 
     query = market["query"]
     ranked = market["opportunities"][: query.get("opportunities") or 5]
     top = ranked[0] if ranked else None
-    summary = (
-        f"{market['sample_size']} classified reviews and {market['business_count']} businesses "
-        f"matched {query.get('location')} within {query.get('radius_miles')} miles "
-        f"(industry={query.get('industry')}). "
-    )
-    if top:
+    if market.get("data_origin") == "real_public" and not market.get("sample_size"):
+        summary = (
+            f"Commercial real-public research for {query.get('location')} within {query.get('radius_miles')} miles "
+            f"(industry={query.get('industry')}). "
+            f"{market.get('real_public_evidence_count') or 0} civic and website evidence records and "
+            f"{market['business_count']} Overture businesses were used. "
+            "Authorized customer reviews were not present, so review-derived demand scores are unavailable. "
+        )
+    else:
+        summary = (
+            f"{market['sample_size']} classified reviews and {market['business_count']} businesses "
+            f"matched {query.get('location')} within {query.get('radius_miles')} miles "
+            f"(industry={query.get('industry')}). "
+        )
+    if market.get("ranking_eligible") is False:
+        summary += market.get("insufficient_data_explanation") or (
+            "Commercial opportunity ranking is withheld because consumer demand evidence is unavailable."
+        )
+    elif top:
         summary += (
             f"Highest current opportunity score is {top['industry_label']} at {top['opportunity_score']} "
             f"(confidence {top['confidence_score']})."
@@ -56,12 +69,19 @@ def handle_market_discovery(payload: dict[str, Any], market: dict[str, Any]) -> 
                 {
                     "industry": o["industry"],
                     "industry_label": o["industry_label"],
-                    "opportunity_score": o["opportunity_score"],
+                    "opportunity_score": (
+                        o.get("commercial_opportunity_score")
+                        if market.get("ranking_eligible") is False
+                        else o.get("opportunity_score")
+                    ),
                     "sample_size": o["sample_size"],
+                    "ranking_eligibility": o.get("ranking_eligibility"),
                     "evidence_review_ids": o.get("evidence_review_ids") or [],
                 }
                 for o in ranked
             ],
+            "ranking_eligibility": market.get("ranking_eligibility"),
+            "insufficient_data_explanation": market.get("insufficient_data_explanation"),
             "cities": market["geography"].get("cities"),
             "geo_exclusions": market.get("geo_exclusions"),
             "excluded_synthetic": market.get("excluded_synthetic"),
@@ -111,6 +131,22 @@ def handle_consumer_demand(payload: dict[str, Any], market: dict[str, Any]) -> d
     wtp_n = sum(1 for r in reviews if r["classification"].get("willingness_to_pay"))
     evidence_ids = _ids_from_clusters(market["requests"]) + _ids_from_clusters(market["complaints"])
     evidence = collect_evidence(market, evidence_ids[:24], "Customer demand evidence is tied to explicit review language.")
+    real_demand = market.get("real_demand") or {}
+    real_evidence = real_demand.get("evidence") or []
+    if real_evidence:
+        evidence = evidence + [
+            {
+                "claim": item.get("text") or item.get("note"),
+                "review_ids": [item.get("id")] if item.get("id") else [],
+                "evidence_id": item.get("id"),
+                "evidence_class": item.get("evidence_class"),
+                "source": item.get("source"),
+                "source_url": item.get("source_url"),
+                "data_origin": item.get("data_origin") or market.get("data_origin"),
+                "is_customer_review": False,
+            }
+            for item in real_evidence[:12]
+        ]
     return envelope(
         skill="consumer-demand-analysis",
         market=market,
@@ -118,11 +154,15 @@ def handle_consumer_demand(payload: dict[str, Any], market: dict[str, Any]) -> d
             "sample_size": n,
             "requests": market["requests"],
             "complaints": market["complaints"],
-            "request_rate": rate_block(request_n, n, "explicit request rate"),
-            "travel_gap_rate": rate_block(travel_n, n, "travel-gap rate"),
-            "wtp_rate": rate_block(wtp_n, n, "willingness-to-pay rate"),
+            "request_rate": rate_block(request_n, n, "explicit request rate") if n else {"status": "unavailable", "reason": "No authorized customer reviews."},
+            "travel_gap_rate": rate_block(travel_n, n, "travel-gap rate") if n else {"status": "unavailable", "reason": "No authorized customer reviews."},
+            "wtp_rate": rate_block(wtp_n, n, "willingness-to-pay rate") if n else {"status": "unavailable", "reason": "No authorized customer reviews."},
             "evidence": evidence[:12],
-            "note": "Complaint volume is not treated as proof of demand.",
+            "real_public_evidence": real_evidence[:20],
+            "civic_311": real_demand.get("civic_311"),
+            "acs_household_context": real_demand.get("acs_household_context"),
+            "website_audit_summary": real_demand.get("website_audit_summary"),
+            "note": "Complaint volume is not treated as proof of demand. Civic and website signals are not customer reviews.",
         },
         evidence=evidence,
         warnings=["SYNTHETIC DEMONSTRATION DATA is in use."] if market.get("is_synthetic") else [],
@@ -198,11 +238,18 @@ def handle_opportunity_scoring(payload: dict[str, Any], market: dict[str, Any]) 
         skill="opportunity-scoring",
         market=market,
         result={
-            "ranked": selected,
-            "all_ranked": ranked,
+            "ranked": selected if market.get("ranking_eligible") is not False else [],
+            "all_ranked": ranked if market.get("ranking_eligible") is not False else [],
+            "preliminary_hypotheses": market.get("preliminary_opportunity_hypotheses") or [],
+            "ranking_eligibility": market.get("ranking_eligibility") or "eligible",
+            "insufficient_data_explanation": market.get("insufficient_data_explanation"),
             "weights_source": "ranked[].active_weights",
             "scoring_module": "app.intelligence.engine.score_slice_with_versions",
-            "note": "Scoring v2 with preserved v1 comparison.",
+            "note": (
+                "Commercial ranking withheld because consumer demand evidence is unavailable."
+                if market.get("ranking_eligible") is False
+                else "Scoring v2 with preserved v1 comparison."
+            ),
         },
         evidence=evidence,
         warnings=["SYNTHETIC DEMONSTRATION DATA is in use."] if market.get("is_synthetic") else [],
@@ -293,6 +340,27 @@ def handle_agency_prospecting(payload: dict[str, Any], market: dict[str, Any]) -
         "Product or service quality problems": "quality assurance review",
     }
     for row in market["competitors"]:
+        if row.get("data_origin") == "real_public":
+            state = row.get("observation_state") or "information_not_observed"
+            if state in {"confirmed_service_availability", "published_information_detected"}:
+                continue
+            prospects.append(
+                {
+                    "business_id": row["id"],
+                    "name": row["name"],
+                    "city": row["city"],
+                    "industry": row["industry"],
+                    "observed_theme": state,
+                    "theme_mentions": 0,
+                    "review_count": 0,
+                    "suggested_service": "verify published service availability before any outreach",
+                    "evidence_review_ids": row.get("evidence_review_ids") or [],
+                    "observation": row.get("observation"),
+                    "observation_state": state,
+                    "confirmed_weakness": False,
+                }
+            )
+            continue
         if not row.get("top_weaknesses"):
             continue
         theme, count = row["top_weaknesses"][0]
@@ -308,8 +376,12 @@ def handle_agency_prospecting(payload: dict[str, Any], market: dict[str, Any]) -
                 "suggested_service": service_map.get(theme, "customer-experience diagnostic"),
                 "evidence_review_ids": row["evidence_review_ids"],
                 "observation": (
-                    f"{count} sampled reviews mention '{theme}' at this location "
-                    f"(n={row['review_count']})."
+                    row.get("observation")
+                    if row.get("data_origin") == "real_public" or not row.get("review_count")
+                    else (
+                        f"{count} sampled reviews mention '{theme}' at this location "
+                        f"(n={row['review_count']})."
+                    )
                 ),
             }
         )
@@ -332,6 +404,7 @@ def handle_agency_prospecting(payload: dict[str, Any], market: dict[str, Any]) -
 
 def handle_evidence_validation(payload: dict[str, Any], market: dict[str, Any]) -> dict[str, Any]:
     known_ids = {r["id"] for r in market["reviews"]}
+    known_ids.update(item.get("id") for item in ((market.get("real_demand") or {}).get("evidence") or []) if item.get("id"))
     prior = payload.get("prior_outputs") or {}
     claims = list(payload.get("claims") or [])
     if not claims:
@@ -343,7 +416,9 @@ def handle_evidence_validation(payload: dict[str, Any], market: dict[str, Any]) 
                     {
                         "skill": skill_name,
                         "claim": item.get("claim"),
-                        "review_ids": item.get("review_ids") or ([item["review_id"]] if item.get("review_id") else []),
+                        "review_ids": item.get("review_ids")
+                        or ([item["review_id"]] if item.get("review_id") else [])
+                        or ([item["evidence_id"]] if item.get("evidence_id") else []),
                     }
                 )
     validated = []

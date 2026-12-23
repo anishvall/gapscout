@@ -2,9 +2,8 @@
 
 ## Current phase
 
-Phase 2A Branch 1: live geographic intelligence on `feature/live-market-data`.
-Phase 2A Branch 2: Scoring v2 on `feature/scoring-v2`, based on `develop`.
-Agent-first architecture on `feature/agent-orchestration`, branched from `develop`.
+Phase 2B: real consumer demand intelligence on `feature/phase-2b-real-demand`, based on `integration/gapscout-independent-review` at `7059f7dd2d5aca00415720f0c124a91269cd0cbe`.
+Public deployment is not authorized. Paid APIs are not used. Do not merge until independent review.
 
 Central private repository: `https://github.com/anishvall/gapscout`
 
@@ -77,6 +76,16 @@ Public deployment is not authorized. Paid APIs are not used. The Scoring v2 pull
 - Founder review
 - Real-world labeled validation set
 - Dashboard UI for submitting and monitoring research jobs
+
+## Phase 2B completed on this branch
+
+- Commercial permissibility audit in `REAL_DEMAND_SOURCES.md`
+- Live San Jose CC0 311 and building-permit ingest, ACS household context, and Census BFS
+- robots.txt-respecting public homepage audit for 50 San Jose businesses
+- First-party survey and authorized-review intake templates, stored separately from live counts
+- Default commercial San Jose research with zero synthetic records
+- Backend pytest after independent-review corrections and Bugbot follow-up: 148 passed
+- Independent review corrections: radius population scoping, withheld commercial ranking without consumer demand, six website observation states, and five data-coverage counts
 
 ## Not started (planned)
 
