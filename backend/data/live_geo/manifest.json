@@ -101,7 +101,291 @@
     "Overture Places can contain duplicates and miscategorized records; confidence >= 0.5 and open/unknown status were required.",
     "NAICS 722515 combines coffee and snack/dessert establishments.",
     "ACS median household income is top-coded at $250,001; Saratoga is at that ceiling in the 2020-2024 vintage.",
-    "These records are real public geographic and supply data. They are not consumer reviews."
+    "These records are real public geographic and supply data. They are not consumer reviews.",
+    "Broad mapped provider counts include substitutes and adjacent categories; qualified direct counts use relationship=direct_competitor.",
+    "Car washes are classified as indirect competitors for mobile detailing unless mobile detailing evidence is present.",
+    "Bakeries are classified as close substitutes for ice cream and dessert shops unless frozen-dessert evidence is present.",
+    "Radius population is estimated from catalog ZCTA centroids or marked unavailable; citywide ACS population is never silently reused for a radius query.",
+    "Catalog ZIP coverage is incomplete, so ZIP and radius denominators are limited to cached ZCTAs."
   ],
-  "separation_rule": "real_public geographic intelligence is stored and served separately from synthetic_demo reviews. GapScout never treats Overture places as reviewed businesses."
+  "separation_rule": "real_public geographic intelligence is stored and served separately from synthetic_demo reviews. GapScout never treats Overture places as reviewed businesses.",
+  "data_quality": {
+    "record_count": 20256,
+    "duplicate_candidate_count": 146,
+    "unknown_operating_status_count": 5601,
+    "missing_coordinates_count": 0,
+    "classification_confidence_distribution": {
+      "high": 12190,
+      "medium": 8055,
+      "low": 11,
+      "unknown": 0
+    },
+    "relationship_distribution": {
+      "direct_competitor": 11756,
+      "close_substitute": 7280,
+      "indirect_competitor": 1179,
+      "adjacent_industry": 30,
+      "unclassified": 11
+    },
+    "duplicate_rule": "normalized_name_and_proximity_0.05_miles"
+  },
+  "category_mapping_tables": {
+    "relationships": [
+      "direct_competitor",
+      "close_substitute",
+      "indirect_competitor",
+      "adjacent_industry",
+      "unclassified"
+    ],
+    "tables": {
+      "ice_cream_dessert": {
+        "direct_competitor": [
+          "ice_cream_shop",
+          "gelato_shop",
+          "frozen_yogurt_shop",
+          "shaved_ice_shop"
+        ],
+        "close_substitute": [
+          "dessert_shop",
+          "bakery",
+          "cupcake_shop",
+          "donut_shop",
+          "pie_shop"
+        ],
+        "indirect_competitor": [
+          "pretzel_shop"
+        ],
+        "adjacent_industry": [
+          "coffee_shop",
+          "cafe"
+        ]
+      },
+      "coffee_shops": {
+        "direct_competitor": [
+          "coffee_shop",
+          "coffee_roastery"
+        ],
+        "close_substitute": [
+          "cafe",
+          "hong_kong_style_cafe"
+        ],
+        "indirect_competitor": [
+          "bakery",
+          "bubble_tea_shop"
+        ],
+        "adjacent_industry": [
+          "internet_cafe",
+          "animal_cafe"
+        ]
+      },
+      "mobile_detailing": {
+        "direct_competitor": [
+          "mobile_car_wash"
+        ],
+        "close_substitute": [
+          "auto_detailing",
+          "car_detailing"
+        ],
+        "indirect_competitor": [
+          "car_wash"
+        ],
+        "adjacent_industry": [
+          "automotive_repair",
+          "oil_change_station"
+        ]
+      },
+      "automotive_repair": {
+        "direct_competitor": [
+          "automotive_repair",
+          "auto_repair",
+          "engine_repair_service",
+          "brake_service_and_repair",
+          "transmission_repair",
+          "auto_electrical_repair",
+          "exhaust_and_muffler_repair",
+          "hybrid_car_repair"
+        ],
+        "close_substitute": [
+          "oil_change_station",
+          "tire_shop",
+          "tire_dealer_and_repair",
+          "auto_body_shop",
+          "wheel_and_rim_repair"
+        ],
+        "indirect_competitor": [
+          "diy_auto_shop",
+          "trailer_repair"
+        ],
+        "adjacent_industry": [
+          "car_wash",
+          "auto_detailing"
+        ]
+      },
+      "gyms_fitness": {
+        "direct_competitor": [
+          "gym",
+          "fitness_center",
+          "gym_or_fitness_center",
+          "crossfit_gym"
+        ],
+        "close_substitute": [
+          "yoga_studio",
+          "pilates_studio",
+          "cycle_studio",
+          "boxing_gym",
+          "fitness_studio"
+        ],
+        "indirect_competitor": [
+          "martial_arts_club"
+        ],
+        "adjacent_industry": [
+          "sport_or_recreation_club"
+        ]
+      },
+      "home_services": {
+        "direct_competitor": [
+          "plumbing",
+          "plumber",
+          "electrician",
+          "hvac_service",
+          "hvac",
+          "handyman"
+        ],
+        "close_substitute": [
+          "contractor",
+          "roofing",
+          "carpenter",
+          "painting",
+          "home_service"
+        ],
+        "indirect_competitor": [
+          "landscaping",
+          "garage_door_service",
+          "flooring_contractor",
+          "appliance_repair_service"
+        ],
+        "adjacent_industry": [
+          "key_and_locksmith",
+          "mover",
+          "pest_control_service",
+          "security_systems",
+          "tree_service",
+          "masonry_concrete",
+          "recycling_center",
+          "gardener"
+        ]
+      },
+      "pet_grooming": {
+        "direct_competitor": [
+          "pet_groomer",
+          "pet_grooming",
+          "pet_grooming_service"
+        ],
+        "close_substitute": [
+          "pet_service"
+        ],
+        "indirect_competitor": [
+          "pet_sitting",
+          "pet_boarding"
+        ],
+        "adjacent_industry": [
+          "veterinarian",
+          "pet_store"
+        ]
+      },
+      "restaurants": {
+        "direct_competitor": [
+          "restaurant",
+          "mexican_restaurant",
+          "chinese_restaurant",
+          "pizza_restaurant",
+          "vietnamese_restaurant",
+          "indian_restaurant",
+          "japanese_restaurant",
+          "italian_restaurant",
+          "thai_restaurant",
+          "american_restaurant",
+          "sushi_restaurant",
+          "seafood_restaurant",
+          "burger_restaurant",
+          "korean_restaurant"
+        ],
+        "close_substitute": [
+          "fast_food_restaurant",
+          "sandwich_shop",
+          "casual_eatery"
+        ],
+        "indirect_competitor": [
+          "food_truck_stand"
+        ],
+        "adjacent_industry": [
+          "coffee_shop",
+          "cafe",
+          "bakery",
+          "bar"
+        ]
+      },
+      "beauty_wellness": {
+        "direct_competitor": [
+          "beauty_salon",
+          "hair_salon",
+          "hair_stylist",
+          "barber",
+          "nail_salon"
+        ],
+        "close_substitute": [
+          "spa",
+          "day_spa",
+          "massage_therapy",
+          "skin_care_and_makeup",
+          "waxing"
+        ],
+        "indirect_competitor": [
+          "medical_spa",
+          "personal_or_beauty_service",
+          "wellness_service"
+        ],
+        "adjacent_industry": [
+          "tattoo_and_piercing",
+          "weight_loss_center",
+          "nutrition_service"
+        ]
+      },
+      "residential_cleaning": {
+        "direct_competitor": [
+          "home_cleaning",
+          "house_cleaning"
+        ],
+        "close_substitute": [
+          "cleaning_service",
+          "carpet_cleaning"
+        ],
+        "indirect_competitor": [
+          "janitorial_service"
+        ],
+        "adjacent_industry": [
+          "office_cleaning",
+          "industrial_cleaning_service"
+        ]
+      }
+    },
+    "notes": [
+      "Car washes are not treated as direct mobile detailing providers unless mobile detailing evidence is present.",
+      "Bakeries are not treated as direct ice cream competitors unless frozen-dessert evidence is present.",
+      "A detailing shop without mobile evidence is a close substitute; mobile capability is not invented.",
+      "Broad mapped counts include every relationship. Qualified direct counts include only direct_competitor."
+    ]
+  },
+  "source_release": {
+    "overture_places": "Overture release 2026-12-16.0",
+    "census_acs": "2019-2023 ACS 5-year and 2020-2024 ACS 5-year",
+    "census_cbp": "CBP 2023",
+    "retrieved_at": "2026-12-22T23:14:39+00:00"
+  },
+  "geographic_coverage_limitations": [
+    "City metrics use incorporated-place boundaries.",
+    "ZIP metrics use cached catalog ZCTAs only.",
+    "Radius metrics count competitors by haversine distance and estimate population from catalog ZCTA centroids.",
+    "Lat/lng queries without a radius use a labeled 1-mile neighborhood."
+  ]
 }

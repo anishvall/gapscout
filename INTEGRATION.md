@@ -1,6 +1,6 @@
 # GapScout integration rehearsal
 
-Private review only. Inputs are PR 1 at 7bbf4150, PR 2 at 75b15645 and PR 3 at be45cc23. No merge into develop or main. Recheck subsequent PR updates before promotion.
+Private review only. Inputs are PR 1 at 7bbf4150, PR 2 at 75b15645 and PR 3 at e28ecf8b. No merge into develop or main. Recheck subsequent PR updates before promotion.
 
 ## Workflow
 
@@ -14,7 +14,7 @@ The local demo generated a PDF with all twelve sections using a locally regenera
 
 ## Limits
 
-- The research workflow uses scoring v2 with v1 retained for comparison. Population remains unavailable for circles. City demographics are separate context. No inferred population is used to score a radius.
+- The research workflow uses scoring v2 with v1 retained for comparison. The CLI omits radius population. The geographic API separately labels approximate ZCTA population or marks it unavailable. No inferred population is used to score a radius.
 - The cached public catalog has partial coverage. Direct matches are conservative category heuristics. They cannot confirm capacity, opening status or actual demand. Duplicate IDs are removed within the radius. Multiple IDs per business remain possible.
 - Commercial imports require a rights declaration. This is a user assertion, not independent license verification.
-- Pending the upstream geographic refinement, this rehearsal does not implement arbitrary coordinate entry, exact ZIP polygon analysis or calibrated classification confidence. Do not publish reports based on demo evidence.
+- The geographic API supports coordinates and ZCTAs. The CLI still uses catalog city and ZIP centers. Candidate relevance is heuristic. Do not publish reports based on demo evidence.

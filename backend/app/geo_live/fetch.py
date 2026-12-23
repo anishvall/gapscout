@@ -433,6 +433,10 @@ def fetch_overture(boundaries: dict[str, Any], release: str | None = None) -> di
                 "lng": round(float(lng), 6),
                 "basic_category": rec.get("basic_category"),
                 "taxonomy_primary": rec.get("taxonomy_primary"),
+                "source_basic_category": rec.get("basic_category"),
+                "source_taxonomy_primary": rec.get("taxonomy_primary"),
+                "source_categories": [v for v in [rec.get("basic_category"), rec.get("taxonomy_primary"), *(hierarchy or [])] if v],
+                "hierarchy": hierarchy or [],
                 "confidence": None if rec.get("confidence") is None else round(float(rec["confidence"]), 4),
                 "operating_status": rec.get("operating_status"),
                 "data_origin": DATA_ORIGIN_REAL_PUBLIC,
@@ -602,14 +606,18 @@ def build_snapshot() -> dict[str, Any]:
             "GapScout never treats Overture places as reviewed businesses."
         ),
     }
-    return {
-        "manifest": manifest,
-        "markets": markets,
-        "industry_stats": industry_stats,
-        "competitors": competitors,
-        "boundaries": boundaries["cities"],
-        "zip_boundaries": boundaries["zips"],
-    }
+    from app.geo_live.enrich import enrich_snapshot
+
+    return enrich_snapshot(
+        {
+            "manifest": manifest,
+            "markets": markets,
+            "industry_stats": industry_stats,
+            "competitors": competitors,
+            "boundaries": boundaries["cities"],
+            "zip_boundaries": boundaries["zips"],
+        }
+    )
 
 
 def write_snapshot(snapshot: dict[str, Any], dest: Path | None = None) -> Path:

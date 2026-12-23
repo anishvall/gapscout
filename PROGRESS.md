@@ -68,6 +68,7 @@ Public deployment is not authorized. Paid APIs are not used. The Scoring v2 pull
 - Backend pytest after review fixes: 85 passed
 - PR #1 commercial eligibility refinement: unknown-origin and unlicensed public records excluded by default, with exclusion counts and demo opt-in flags
 - Backend pytest after commercial eligibility refinement: 89 passed
+- Competitor relevance classification, geographic scope metadata, and data-quality tracking on `feature/live-market-data`
 
 ## In progress / follow-up
 

@@ -113,12 +113,30 @@ def report_markdown(analysis: Analysis) -> str:
     lines.append(data.get("geographic_disclaimer") or "")
     if geo.get("available"):
         market = geo.get("market") or {}
+        scope = geo.get("geographic_scope") or {}
+        method = geo.get("population_methodology") or {}
+        quality = geo.get("data_quality") or {}
         lines.append(f"- City: {market.get('city')}")
-        lines.append(f"- Population: {market.get('population')} (ACS; data_origin={market.get('data_origin')})")
+        lines.append(
+            f"- Geographic scope: {scope.get('scope_type')} · origin={scope.get('origin')} · "
+            f"radius={scope.get('radius_miles')} · boundary={scope.get('boundary_id')} · "
+            f"denominator={scope.get('denominator_scope')} · exact={scope.get('exact')}"
+        )
+        lines.append(f"- Population: {market.get('population')} ({method.get('methodology')}; exact={method.get('exact')})")
+        if method.get("uncertainty_note"):
+            lines.append(f"- Population note: {method.get('uncertainty_note')}")
         lines.append(f"- Median household income: {market.get('median_household_income')}")
         lines.append(f"- Population density / sq mi: {market.get('population_density_per_sq_mi')}")
-        lines.append(f"- Overture mapped businesses: {market.get('overture_business_count')}")
+        lines.append(f"- Broad mapped providers: {market.get('broad_mapped_provider_count')}")
+        lines.append(f"- Qualified direct competitors: {market.get('direct_competitor_count')}")
+        lines.append(f"- Relationship breakdown: {market.get('relationship_breakdown')}")
         lines.append(f"- Businesses per 10,000 residents: {market.get('businesses_per_10k_residents')}")
+        lines.append(
+            f"- Data quality: duplicates={quality.get('duplicate_candidate_count')} · "
+            f"unknown status={quality.get('unknown_operating_status_count')} · "
+            f"missing coordinates={quality.get('missing_coordinates_count')} · "
+            f"confidence={quality.get('classification_confidence_distribution')}"
+        )
         for note in geo.get("attribution_footer") or []:
             lines.append(f"- {note}")
     else:
@@ -236,10 +254,12 @@ def report_pdf(analysis: Analysis) -> bytes:
     geo = data.get("geographic_intelligence") or {}
     if geo.get("available"):
         market = geo.get("market") or {}
+        scope = geo.get("geographic_scope") or {}
         write(
-            f"{market.get('city')}: population {market.get('population')}, "
+            f"{market.get('city')}: scope {scope.get('scope_type')}, population {market.get('population')}, "
             f"density {market.get('population_density_per_sq_mi')}/sq mi, "
-            f"Overture businesses {market.get('overture_business_count')}",
+            f"broad providers {market.get('broad_mapped_provider_count')}, "
+            f"direct competitors {market.get('direct_competitor_count')}",
             5,
         )
     pdf.ln(2)

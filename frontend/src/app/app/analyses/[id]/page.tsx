@@ -277,16 +277,24 @@ export default function AnalysisDetailPage() {
       </div>
       {r.geographic_intelligence?.available ? (
         <div className="card p-5">
-          <h2 className="font-medium">Citywide context</h2>
+          <h2 className="font-medium">Geographic intelligence</h2>
           <p className="mt-1 text-xs text-emerald-700 dark:text-emerald-300">Real public data · kept separate from review scores</p>
           <p className="mt-2 text-sm text-[var(--muted)]">{r.geographic_intelligence.disclaimer}</p>
-          {r.geographic_intelligence.radius_supply?.available && <p className="mt-2 text-sm">Within {r.geographic_intelligence.radius_supply.scope.radius_miles} miles of the search center, the catalog lists {r.geographic_intelligence.radius_supply.candidate_count} candidate locations, including {r.geographic_intelligence.radius_supply.direct_candidates} direct category matches. Coverage is partial. Population and density below are citywide.</p>}
+          <p className="text-sm">Search radius {r.geographic_intelligence.geographic_scope?.radius_miles} mi. {r.geographic_intelligence.population_methodology?.uncertainty_note}</p>
           <div className="mt-3 grid gap-3 md:grid-cols-4 text-sm">
             <div>Population<br /><strong>{r.geographic_intelligence.market?.population?.toLocaleString?.() ?? r.geographic_intelligence.market?.population ?? "Unavailable"}</strong></div>
             <div>Median income<br /><strong>{r.geographic_intelligence.market?.median_household_income != null ? `$${Number(r.geographic_intelligence.market.median_household_income).toLocaleString()}` : "Unavailable"}</strong></div>
             <div>Density / sq mi<br /><strong>{r.geographic_intelligence.market?.population_density_per_sq_mi ?? "Unavailable"}</strong></div>
             <div>Businesses / 10k<br /><strong>{r.geographic_intelligence.market?.businesses_per_10k_residents ?? "Unavailable"}</strong></div>
+            <div>Broad mapped providers<br /><strong>{r.geographic_intelligence.market?.broad_mapped_provider_count ?? "Unavailable"}</strong></div>
+            <div>Direct competitors<br /><strong>{r.geographic_intelligence.market?.direct_competitor_count ?? "Unavailable"}</strong></div>
           </div>
+          <p className="mt-2 text-xs text-[var(--muted)]">
+            Scope {r.geographic_intelligence.geographic_scope?.scope_type}
+            {r.geographic_intelligence.geographic_scope?.radius_miles ? ` · ${r.geographic_intelligence.geographic_scope.radius_miles} miles` : ""}
+            {" · "}{r.geographic_intelligence.population_methodology?.methodology}
+            {r.geographic_intelligence.population_methodology?.uncertainty_note ? ` · ${r.geographic_intelligence.population_methodology.uncertainty_note}` : ""}
+          </p>
           <p className="mt-2 text-xs text-[var(--muted)]">{r.geographic_intelligence.scoring_note}</p>
         </div>
       ) : null}

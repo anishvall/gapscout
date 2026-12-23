@@ -402,15 +402,11 @@ def run_analysis(
 def _geographic_block(analysis: Analysis) -> dict[str, Any]:
     from app.services.geo_intel import market_intelligence_for_analysis
 
-    block = market_intelligence_for_analysis(analysis.city, analysis.zip_code, analysis.industry)
-    from app.engine.public_supply import public_supply
-    _, origin = resolve_origin(analysis.city, analysis.zip_code)
-    block["context_scope"] = "city"
-    if origin:
-        block["radius_supply"] = public_supply(
-            {"lat": origin[0], "lng": origin[1]}, analysis.radius_miles or 10.0,
-            normalize_industry(analysis.industry) if analysis.industry else "any",
-        )
+    _, center = resolve_origin(analysis.city, analysis.zip_code)
+    block = market_intelligence_for_analysis(
+        analysis.city, analysis.zip_code, analysis.industry,
+        radius_miles=analysis.radius_miles or 10.0, center=center,
+    )
     block["attached_without_blending_reviews"] = True
     return block
 

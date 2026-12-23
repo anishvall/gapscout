@@ -77,6 +77,7 @@ Status: **Fully implemented and tested** unless noted.
 13. Independently executable research skills (Python, CLI, API, agent)
 14. End-to-end `gapscout research` assignment with a 12-section report
 15. Persistent research jobs with cost tracking, logs, and approval gates
+14. Competitor relevance classes, scoped city/ZIP/radius/lat-lng geography, and data-quality metrics on PR #3
 
 ## Partially implemented features
 
@@ -163,6 +164,8 @@ cd backend && source .venv/bin/activate && pytest -q
 ........................................................................ [ 84%]
 .............                                                            [100%]
 89 passed in 24.06s
+................................                                         [100%]
+32 passed in 46.47s
 ```
 
 ### Classifier evaluation

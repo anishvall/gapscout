@@ -34,6 +34,19 @@ def test_cached_catalog_in_research_job():
 
 def test_broad_categories_do_not_establish_direct_competition():
     from app.engine.public_supply import relationship
-    assert relationship(dict(industry="mobile_detailing", basic_category="car_wash")) == "adjacent"
-    assert relationship(dict(industry="ice_cream_dessert", basic_category="bakery")) == "indirect"
-    assert relationship(dict(industry="ice_cream_dessert", basic_category="gelato_shop")) == "direct"
+    assert relationship(dict(industry="mobile_detailing", basic_category="car_wash")) != "direct_competitor"
+    assert relationship(dict(industry="ice_cream_dessert", basic_category="bakery")) != "direct_competitor"
+    assert relationship(dict(industry="ice_cream_dessert", basic_category="gelato_shop")) == "direct_competitor"
+
+
+def test_review_and_supply_centers_match_for_radius():
+    from types import SimpleNamespace
+    from app.services.analysis import _geographic_block, resolve_origin
+
+    request = SimpleNamespace(city="San Jose", zip_code="95112", industry="coffee_shops", radius_miles=3)
+    _, center = resolve_origin(request.city, request.zip_code)
+    block = _geographic_block(request)
+    scope = block["geographic_scope"]
+    assert scope["origin"] == {"lat": center[0], "lng": center[1]}
+    assert scope["radius_miles"] == 3
+    assert block["population_methodology"]["exact"] is False

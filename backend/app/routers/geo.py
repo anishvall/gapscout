@@ -7,12 +7,14 @@ from app.geo_live.snapshot import SnapshotMissing, clear_snapshot_cache
 from app.models import User
 from app.services.geo_intel import (
     boundaries_payload,
+    geographic_intelligence,
     geographic_status,
     get_market,
     list_competitors,
     list_markets,
     persist_snapshot,
 )
+from app.geo_live.relevance import mapping_tables_payload
 
 router = APIRouter(prefix="/api/geo", tags=["geo"])
 
@@ -49,13 +51,67 @@ def geo_competitors(
     city: str | None = None,
     zip_code: str | None = None,
     industry: str | None = None,
+    radius_miles: float | None = None,
+    lat: float | None = None,
+    lng: float | None = None,
+    relationship: str | None = None,
     limit: int = Query(400, ge=1, le=2000),
     _user: User = Depends(get_current_user),
 ):
     try:
-        return list_competitors(city=city, zip_code=zip_code, industry=industry, limit=limit)
+        return list_competitors(
+            city=city,
+            zip_code=zip_code,
+            industry=industry,
+            radius_miles=radius_miles,
+            lat=lat,
+            lng=lng,
+            relationship=relationship,
+            limit=limit,
+        )
     except SnapshotMissing as exc:
         raise _missing(exc) from exc
+
+
+@router.get("/intelligence")
+def geo_intelligence(
+    city: str | None = None,
+    zip_code: str | None = None,
+    industry: str | None = None,
+    radius_miles: float | None = None,
+    lat: float | None = None,
+    lng: float | None = None,
+    _user: User = Depends(get_current_user),
+):
+    try:
+        return geographic_intelligence(
+            city=city,
+            zip_code=zip_code,
+            industry=industry,
+            radius_miles=radius_miles,
+            lat=lat,
+            lng=lng,
+        )
+    except SnapshotMissing as exc:
+        raise _missing(exc) from exc
+
+
+@router.get("/mapping-tables")
+def geo_mapping_tables(_user: User = Depends(get_current_user)):
+    return mapping_tables_payload()
+
+
+@router.get("/quality")
+def geo_quality(_user: User = Depends(get_current_user)):
+    status = geographic_status()
+    return {
+        "data_origin": "real_public",
+        "data_quality": status.get("data_quality"),
+        "source_release": status.get("source_release"),
+        "retrieved_at": status.get("retrieved_at"),
+        "geographic_coverage_limitations": status.get("geographic_coverage_limitations"),
+        "limitations": status.get("limitations"),
+    }
 
 
 @router.get("/boundaries")

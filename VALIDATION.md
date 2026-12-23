@@ -152,6 +152,10 @@ San Jose ACS 2020-2024 checks from the cached snapshot:
 - land area 177.943 sq mi
 - population density 5,564.35 residents / sq mi
 - mapped Overture businesses 12,109
+- San Jose mobile detailing: broad mapped providers and a smaller qualified direct-competitor count after car washes are excluded from the direct class
+- San Jose ice cream and dessert: bakeries remain in the broad mapped count and are classified as close substitutes
+
+Review refinements added competitor relationship labels, scoped geography, and data-quality metrics. Regression coverage lives in `backend/tests/test_live_geo.py`.
 
 These geographic figures are measured public-data extracts. They are not review-derived demand scores.
 
@@ -165,3 +169,6 @@ These geographic figures are measured public-data extracts. They are not review-
 - Cupertino and Saratoga had zero Overture `pet_groomer` matches after polygon assignment.
 - Geographic metrics do not validate opportunity scores against real business outcomes.
 Until those steps happen, treat classifier metrics as development measurements on synthetic text, and treat opportunity scores as structured summaries of the available review slice.
+- Radius population uses catalog ZCTA centroid aggregation and is labeled estimated.
+- ZIP population uses 2020 Census ZCTA counts, not ACS city estimates.
+- Duplicate detection is a name-plus-proximity heuristic and does not delete records.
