@@ -654,7 +654,7 @@ def test_mixed_timestamps_normalize_deterministically():
     assert normalize_timestamp("01/02/2026") == "2026-01-02T00:00:00+00:00"
     excel = normalize_timestamp(46024)
     assert excel is not None and excel.startswith("2026-")
-    for bad in (None, "", "not-a-date", "2026-13-40", True, float("nan"), float("inf"), {"when": "now"}):
+    for bad in (None, "", "not-a-date", "2026-13-40", True, float("nan"), float("inf"), {"when": "now"}, 2026, 1, -5):
         assert normalize_timestamp(bad) is None
     ingested = ingest_authorized_export(
         _csv_bytes([{"text": "Need a quote", "date": "2026-01-02", "city": "San Jose"}]),
@@ -869,8 +869,11 @@ def test_identifier_fields_still_redact_contact_details():
             "processor_reference": "sq-pay-100",
         }
     )
-    assert record["external_id"] == "[redacted-email]"
-    assert record["transaction_id"] == "[redacted-phone]"
+    assert record["external_id"].startswith("[redacted-identifier:")
+    assert record["transaction_id"].startswith("[redacted-identifier:")
+    assert record["external_id"] != record["transaction_id"]
+    assert "owner@example.com" not in record["external_id"]
+    assert "408-555-0199" not in record["transaction_id"]
     assert record["processor_reference"] == "sq-pay-100"
     assert counts["emails"] == 1
     assert counts["phones"] == 1
@@ -1015,4 +1018,57 @@ def test_product_handle_is_not_auto_mapped_to_industry():
     mapping = suggest_mapping(["product_handle", "item", "review_text"])
     assert mapping["category"] is None
     assert mapping["text"] == "review_text"
+
+
+def test_partial_mapping_keeps_dates_and_collected_at():
+    kept = ingest_authorized_export(
+        _csv_bytes([{"text": "Need a quote", "reviewed_at": "2026-01-02", "city": "San Jose"}]),
+        "generic.csv",
+        mapping={"text": "text", "city": "city"},
+        rights_declaration=_declaration(),
+    )
+    assert kept["accepted_records"][0]["reviewed_at"] == "2026-01-02T00:00:00+00:00"
+    collected = ingest_authorized_export(
+        _csv_bytes([{"text": "Need a quote", "collected_at": "2026-01-03", "city": "San Jose"}]),
+        "generic.csv",
+        rights_declaration=_declaration(),
+    )
+    assert collected["accepted_records"][0]["reviewed_at"] == "2026-01-03T00:00:00+00:00"
+    assert suggest_mapping(["collected_at", "text"])["date"] == "collected_at"
+
+
+def test_redacted_contact_ids_do_not_collapse_distinct_rows():
+    result = ingest_authorized_export(
+        _csv_bytes(
+            [
+                {"text": "Need weekend hours", "external_id": "ann@example.com", "city": "San Jose"},
+                {"text": "Need weekend hours", "external_id": "bob@example.com", "city": "San Jose"},
+            ]
+        ),
+        "generic.csv",
+        rights_declaration=_declaration(),
+    )
+    assert result["accepted_count"] == 2
+    ids = {row["external_id"] for row in result["accepted_records"]}
+    assert len(ids) == 2
+    assert all(item.startswith("[redacted-identifier:") for item in ids)
+
+
+def test_equivalent_coordinates_and_same_city_zip_are_one_geo_unit():
+    from app.demand.sufficiency import evidence_quality_metrics
+
+    coords = evidence_quality_metrics(
+        [
+            {"id": "a", "lat": "37.33820", "lng": "-121.88630"},
+            {"id": "b", "lat": 37.3382, "lng": -121.8863},
+        ]
+    )
+    assert coords["geographic_coverage"]["distinct_geo_units"] == 1
+    same_place = evidence_quality_metrics(
+        [
+            {"id": "c", "postal_code": "95112", "city": "San Jose"},
+            {"id": "d", "city": "San Jose"},
+        ]
+    )
+    assert same_place["geographic_coverage"]["distinct_geo_units"] == 1
 

@@ -8,6 +8,9 @@ from __future__ import annotations
 
 from typing import Any
 
+from app.demand.geo_filter import resolve_city
+from app.geo import ZIP_TO_CITY, normalize_zip
+
 CALIBRATION_STATUS = "uncalibrated_until_validated_against_real_outcomes"
 
 QUALIFYING_DEMAND_SIGNALS = (
@@ -77,21 +80,35 @@ def qualifying_signal_count(records: list[dict[str, Any]]) -> int:
 def evidence_quality_metrics(records: list[dict[str, Any]]) -> dict[str, Any]:
     unique_ids = set()
     sources: dict[str, int] = {}
-    geo_units = set()
+    zip_units = set()
+    zip_cities = set()
+    city_units = set()
+    coord_units = set()
     for row in records:
         unique_ids.add(str(row.get("content_hash") or row.get("id") or row.get("external_id") or id(row)))
         source = str(row.get("source_platform") or row.get("source") or row.get("connector") or "unknown")
         sources[source] = sources.get(source, 0) + 1
-        zip_code = row.get("postal_code") or row.get("zip_code")
-        city = row.get("city")
-        # One unit per record: ZIP if present, otherwise city, otherwise coordinates.
-        # ZIP and city labels on the same record are not counted as two places.
+        zip_code = normalize_zip(row.get("postal_code") or row.get("zip_code"))
+        city = resolve_city(row.get("city"))
         if zip_code:
-            geo_units.add(f"zip:{str(zip_code).strip()}")
+            zip_units.add(f"zip:{zip_code}")
+            if zip_code in ZIP_TO_CITY:
+                zip_cities.add(ZIP_TO_CITY[zip_code].lower())
         elif city:
-            geo_units.add(f"city:{str(city).strip().lower()}")
+            city_units.add(city.lower())
         elif row.get("lat") is not None and row.get("lng") is not None:
-            geo_units.add(f"coord:{row.get('lat')},{row.get('lng')}")
+            try:
+                lat = round(float(row.get("lat")), 5)
+                lng = round(float(row.get("lng")), 5)
+            except (TypeError, ValueError):
+                continue
+            coord_units.add(f"coord:{lat:.5f},{lng:.5f}")
+    # Distinct ZIPs stay distinct. A city-only label does not add a second unit
+    # when that city is already represented by one of its ZIPs.
+    geo_units = set(zip_units)
+    geo_units.update(f"city:{city}" for city in city_units if city not in zip_cities)
+    if not zip_units and not city_units:
+        geo_units.update(coord_units)
     return {
         "sample_size": len(records),
         "unique_evidence_count": len(unique_ids),

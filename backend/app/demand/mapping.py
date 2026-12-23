@@ -25,7 +25,7 @@ CANONICAL_FIELDS = (
 ALIASES: dict[str, tuple[str, ...]] = {
     "text": ("text", "review_text", "comment", "comments", "body", "feedback", "review", "message"),
     "rating": ("rating", "star_rating", "starrating", "stars", "score"),
-    "date": ("date", "reviewed_at", "created_at", "createtime", "create_time", "timestamp", "submitted_at"),
+    "date": ("date", "reviewed_at", "created_at", "createtime", "create_time", "timestamp", "submitted_at", "collected_at"),
     "city": ("city", "locality", "town"),
     "state": ("state", "region", "province"),
     "postal_code": ("postal_code", "zip", "zip_code", "zipcode", "postcode"),

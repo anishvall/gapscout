@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import re
 from typing import Any
 
@@ -103,9 +104,14 @@ def _redact_value(value: Any, counts: dict[str, int], *, key: str | None = None)
         if key_l in PRESERVE_KEYS:
             # Keep opaque IDs intact, but do not store contact details placed in ID fields.
             if EMAIL_RE.search(value) or PHONE_RE.fullmatch(value.strip()) or STREET_RE.search(value):
-                redacted, text_counts = redact_text(value)
-                _add_counts(counts, text_counts)
-                return redacted
+                if EMAIL_RE.search(value):
+                    counts["emails"] = counts.get("emails", 0) + 1
+                elif PHONE_RE.fullmatch(value.strip()):
+                    counts["phones"] = counts.get("phones", 0) + 1
+                else:
+                    counts["street_addresses"] = counts.get("street_addresses", 0) + 1
+                digest = hashlib.sha256(value.encode("utf-8")).hexdigest()[:16]
+                return f"[redacted-identifier:{digest}]"
             return value
         redacted, text_counts = redact_text(value)
         _add_counts(counts, text_counts)

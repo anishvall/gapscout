@@ -11,8 +11,18 @@ from app.models import ConsumerFeedbackRecord, ConsumerSurvey, ConsumerSurveyRes
 
 
 def existing_hashes(db: Session, org_id: str) -> set[str]:
-    rows = db.query(ConsumerFeedbackRecord.content_hash).filter(ConsumerFeedbackRecord.org_id == org_id).all()
-    return {row[0] for row in rows}
+    from app.demand.connectors import dedupe_key
+
+    rows = db.query(ConsumerFeedbackRecord).filter(ConsumerFeedbackRecord.org_id == org_id).all()
+    hashes: set[str] = set()
+    for row in rows:
+        if row.content_hash:
+            hashes.add(row.content_hash)
+        payload = dict(row.payload or {})
+        hashes.add(dedupe_key(payload))
+        raw_stamp = payload.get("date") or payload.get("reviewed_at") or payload.get("collected_at") or ""
+        hashes.add(dedupe_key(payload, stamp=str(raw_stamp)))
+    return hashes
 
 
 def save_feedback_records(db: Session, org_id: str, records: list[dict[str, Any]]) -> list[dict[str, Any]]:
