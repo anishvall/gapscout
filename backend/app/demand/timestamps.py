@@ -55,9 +55,12 @@ def _from_number(value: int | float) -> str | None:
         return None
     if not math.isfinite(number):
         return None
-    # Excel / spreadsheet serial dates are day counts, typically 20000-80000.
-    if 1 <= abs(number) < 1_000_000_000 and abs(number) < 100_000:
+    # Excel serials for modern review dates fall roughly in 20000-80000.
+    # Years such as 2026 and other small integers are not dates.
+    if 20000 <= number <= 80000:
         return _from_excel_serial(number)
+    if abs(number) < 1_000_000_000:
+        return None
     return _from_epoch(number)
 
 

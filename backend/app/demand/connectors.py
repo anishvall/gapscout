@@ -92,7 +92,7 @@ def ingest_authorized_export(
     rows = parse_bytes(raw, filename)
     detected = detect_connector(filename, rows, connector)
     mapped = map_rows(rows, mapping)
-    date_unmapped = mapping is not None and mapping.get("date") in (None, "")
+    date_unmapped = mapping is not None and "date" in mapping and mapping.get("date") in (None, "")
     declaration_ok = rights_declaration_valid(rights_declaration)
     seen = set(existing_hashes or [])
     accepted: list[dict[str, Any]] = []
@@ -133,17 +133,20 @@ def ingest_authorized_export(
             "ai_analysis_permitted": bool((rights_declaration or {}).get("ai_analysis_permitted") is True),
         }
         record = strip_untrusted_transaction_claims(record)
+        pre_redaction = dict(record)
+        key = dedupe_key(pre_redaction)
+        legacy_key = dedupe_key(pre_redaction, stamp=str(raw_stamp or ""))
         record, counts = redact_record(record, enabled=redact_pii)
-        for key, value in counts.items():
-            redaction_totals[key] = redaction_totals.get(key, 0) + value
-        key = dedupe_key(record)
-        legacy_key = dedupe_key(record, stamp=str(raw_stamp or ""))
+        for key_name, value in counts.items():
+            redaction_totals[key_name] = redaction_totals.get(key_name, 0) + value
+        redacted_key = dedupe_key(record)
         record["content_hash"] = key
-        if key in seen or legacy_key in seen:
+        if key in seen or legacy_key in seen or redacted_key in seen:
             duplicates += 1
             continue
         seen.add(key)
         seen.add(legacy_key)
+        seen.add(redacted_key)
         eligible, reason = commercial_eligibility(record)
         record["commercially_eligible"] = eligible
         record["commercial_eligibility_reason"] = reason
