@@ -33,16 +33,19 @@ Created `integration/phase-2c-combined` from `integration/gapscout-independent-r
 |-----|-----|
 | `integration/gapscout-independent-review` | `7059f7dd2d5aca00415720f0c124a91269cd0cbe` |
 | PR #4 `feature/phase-2b-real-demand` | `5bd562bcac167bcf45924c76418a85c7f9956c66` |
-| PR #5 `feature/phase-2c-consumer-demand` | `eb62f67270da311288e84596b652cc781bddc6e2` |
+| PR #5 `feature/phase-2c-consumer-demand` | `6c6cc93e985a689eb025d435e194253af0100612` |
 | Merge of PR #4 into `integration/phase-2c-combined` | `327fa1441e255f292543df4af85e5ba1e565d147` |
 | Merge of PR #5 into `integration/phase-2c-combined` | `3fa6db29e5ef65e6b3b6d84fc19ae713c700d6d2` |
 | Merge of updated PR #5 follow-up | `ebdd191e73d99ef0ea2d5a77052fa342596c9606` |
 | Merge of PR #5 review fixes | `924cb4fa9f881b029219b58e0841aa22b1c05f5d` |
+| Merge of PR #5 ingest fixes | `c056744357152a1dbf65a8678f38d57e98159d13` |
 | `main` / `develop` | `3345b8ed83e915c639afbe1c902bfebfae0fe34a` (untouched) |
 
 History preserved:
 
 ```
+* c056744 Merge updated PR #5 ingest fixes into Phase 2C integration
+* 6c6cc93 Keep distinct feedback IDs and dates through ingest
 * 924cb4f Merge updated PR #5 review fixes into Phase 2C integration
 * eb62f67 Fix tenant-safe feedback IDs and remaining ranking leaks
 * ebdd191 Merge updated PR #5 cleanup follow-up into Phase 2C integration
@@ -55,7 +58,7 @@ History preserved:
 * 7059f7d Unify PR 3 competitor classification and align geographic analysis to the review center
 ```
 
-### Eight cleanup fixes verified on PR #5 head `eb62f672`
+### Eight cleanup fixes verified on PR #5 head `6c6cc93e`
 
 1. Generic customer `name` is not mapped to `external_id`. Google Business Profile flattening uses `reviewId` / `review_id` / `external_id` only.
 2. City filters exclude records whose city is missing, unknown, or unmatched. An unknown requested city excludes every record. Labels such as `San Jose, CA` resolve to San Jose.
@@ -68,9 +71,9 @@ History preserved:
 
 Focused regression tests for these eight items are in `backend/tests/test_consumer_demand.py`.
 
-### Verification on `integration/phase-2c-combined` at merge head `924cb4fa`
+### Verification on `integration/phase-2c-combined` at merge head `c0567443`
 
-- `cd backend && pytest -q` → **179 passed**
+- `cd backend && pytest -q` → **182 passed**
 - `cd frontend && npm run lint && npm run typecheck && npm run build` → lint clean, typecheck clean, production build succeeded (19 routes)
 - End-to-end commercial research, zero synthetic evidence:
 
