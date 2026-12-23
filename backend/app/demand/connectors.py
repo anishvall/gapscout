@@ -33,10 +33,11 @@ def normalize_text(value: Any) -> str:
     return re.sub(r"\s+", " ", str(value or "").strip().lower())
 
 
-def dedupe_key(record: dict[str, Any]) -> str:
+def dedupe_key(record: dict[str, Any], *, stamp: str | None = None) -> str:
     external = str(record.get("external_id") or "").strip()
     text = normalize_text(record.get("text") or record.get("review_text"))
-    stamp = normalize_timestamp(record.get("date") or record.get("reviewed_at") or record.get("collected_at")) or ""
+    if stamp is None:
+        stamp = normalize_timestamp(record.get("date") or record.get("reviewed_at") or record.get("collected_at")) or ""
     raw = f"{external}|{text}|{stamp}"
     return hashlib.sha256(raw.encode("utf-8")).hexdigest()
 
@@ -91,6 +92,7 @@ def ingest_authorized_export(
     rows = parse_bytes(raw, filename)
     detected = detect_connector(filename, rows, connector)
     mapped = map_rows(rows, mapping)
+    date_unmapped = mapping is not None and mapping.get("date") in (None, "")
     declaration_ok = rights_declaration_valid(rights_declaration)
     seen = set(existing_hashes or [])
     accepted: list[dict[str, Any]] = []
@@ -101,7 +103,8 @@ def ingest_authorized_export(
         text = row.get("text")
         if text in (None, ""):
             continue
-        stamp = normalize_timestamp(row.get("date") or row.get("reviewed_at") or row.get("collected_at"))
+        raw_stamp = row.get("date") if date_unmapped else (row.get("date") or row.get("reviewed_at") or row.get("collected_at"))
+        stamp = None if date_unmapped else normalize_timestamp(raw_stamp)
         record = {
             **row,
             "text": str(text),
@@ -134,11 +137,13 @@ def ingest_authorized_export(
         for key, value in counts.items():
             redaction_totals[key] = redaction_totals.get(key, 0) + value
         key = dedupe_key(record)
+        legacy_key = dedupe_key(record, stamp=str(raw_stamp or ""))
         record["content_hash"] = key
-        if key in seen:
+        if key in seen or legacy_key in seen:
             duplicates += 1
             continue
         seen.add(key)
+        seen.add(legacy_key)
         eligible, reason = commercial_eligibility(record)
         record["commercially_eligible"] = eligible
         record["commercial_eligibility_reason"] = reason
