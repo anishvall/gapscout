@@ -8,6 +8,8 @@ export default function PublicSurveyPage() {
   const params = useParams<{ id: string }>();
   const [survey, setSurvey] = useState<any>(null);
   const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [city, setCity] = useState("");
+  const [zip, setZip] = useState("");
   const [consent, setConsent] = useState(false);
   const [commercial, setCommercial] = useState(false);
   const [message, setMessage] = useState("");
@@ -33,10 +35,8 @@ export default function PublicSurveyPage() {
         text: Object.values(answers).join(" "),
         consent_to_analyze: consent,
         commercial_rights: commercial,
-        city: survey?.city ?? null,
-        postal_code: survey?.postal_code ?? null,
-        lat: typeof survey?.lat === "number" && Number.isFinite(survey.lat) ? survey.lat : null,
-        lng: typeof survey?.lng === "number" && Number.isFinite(survey.lng) ? survey.lng : null,
+        city: city.trim() || null,
+        postal_code: zip.trim() || null,
       }),
     });
     if (!res.ok) {
@@ -54,6 +54,12 @@ export default function PublicSurveyPage() {
       <p className="text-sm text-[var(--muted)]">{survey.disclosure}</p>
       <p className="text-sm">Distribution is manual and founder-controlled. This page does not send email or SMS.</p>
       <form onSubmit={onSubmit} className="card space-y-4 p-5">
+        <fieldset className="space-y-2">
+          <legend>Where did you need this service? (optional)</legend>
+          <p className="text-sm">We use this location to group feedback. Leave it blank if you prefer.</p>
+          <label className="block">City <input className="border rounded p-1 bg-transparent" value={city} onChange={e => setCity(e.target.value)} /></label>
+          <label className="block">ZIP code <input className="border rounded p-1 bg-transparent" inputMode="numeric" pattern="[0-9]{5}" value={zip} onChange={e => setZip(e.target.value)} /></label>
+        </fieldset>
         {(survey.questions || []).map((question: any) => (
           <label key={question.id} className="block text-sm">
             {question.prompt}

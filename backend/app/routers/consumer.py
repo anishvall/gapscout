@@ -28,6 +28,13 @@ from app.models import ConsumerSurvey, User
 router = APIRouter(tags=["consumer-demand"])
 
 
+def _filter_feedback(records, **filters):
+    try:
+        return filter_consumer_records(records, **filters)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
 class RightsDeclaration(BaseModel):
     rights_holder_attestation: bool
     commercial_processing_permitted: bool
@@ -153,7 +160,7 @@ async def ingest_upload(
         )
     except (ParseError, ValueError, json.JSONDecodeError) as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
-    geo = filter_consumer_records(
+    geo = _filter_feedback(
         result["accepted_records"],
         city=city,
         postal_code=postal_code,
@@ -170,6 +177,7 @@ async def ingest_upload(
         "rights_declaration_valid": rights_declaration_valid(declaration),
         "privacy_redaction_counts": result["privacy_redaction_counts"],
         "geo_excluded": geo["excluded"],
+        "geographic_scope": geo["geographic_scope"],
         "suggested_mapping": result["suggested_mapping"],
         "records": saved,
         "cost_usd": 0.0,
@@ -187,12 +195,13 @@ def get_feedback(
     db: Session = Depends(get_db),
 ):
     records = list_feedback_records(db, user.org_id)
-    geo = filter_consumer_records(records, city=city, postal_code=postal_code, lat=lat, lng=lng, radius_miles=radius_miles)
+    geo = _filter_feedback(records, city=city, postal_code=postal_code, lat=lat, lng=lng, radius_miles=radius_miles)
     eligible = [row for row in geo["records"] if row.get("commercially_eligible")]
     return {
         "records": geo["records"],
         "commercially_eligible_records": eligible,
         "geo_excluded": geo["excluded"],
+        "geographic_scope": geo["geographic_scope"],
         "total": len(records),
     }
 
@@ -239,6 +248,8 @@ def api_submit_survey(survey_id: str, body: SurveySubmit, db: Session = Depends(
         raise HTTPException(status_code=404, detail="Survey not found")
     if not body.consent_to_analyze:
         raise HTTPException(status_code=400, detail="Respondent consent is required")
+    if (body.lat is None) != (body.lng is None):
+        raise HTTPException(status_code=422, detail="Provide both coordinates or neither")
     answers = body.answers or {}
     text = body.text or " ".join(str(value) for value in answers.values() if value not in (None, ""))
     record = ingest_survey_response(
@@ -246,10 +257,11 @@ def api_submit_survey(survey_id: str, body: SurveySubmit, db: Session = Depends(
             "survey_id": survey.id,
             "text": text,
             "review_text": text,
-            "city": body.city or survey.city,
-            "postal_code": body.postal_code or survey.postal_code,
-            "lat": body.lat if body.lat is not None else survey.lat,
-            "lng": body.lng if body.lng is not None else survey.lng,
+            "location_source": "response",
+            "city": body.city,
+            "postal_code": body.postal_code,
+            "lat": body.lat,
+            "lng": body.lng,
             "industry": survey.industry,
             "consent_to_analyze": body.consent_to_analyze,
             "commercial_rights": body.commercial_rights,

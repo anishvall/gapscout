@@ -112,6 +112,7 @@ def ingest_authorized_export(
             "date": stamp,
             "reviewed_at": stamp,
             "lat": row.get("latitude"),
+            "location_source": "imported_fields",
             "lng": row.get("longitude"),
             "zip_code": row.get("postal_code"),
             "industry": row.get("category"),
