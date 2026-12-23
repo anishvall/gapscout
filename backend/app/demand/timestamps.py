@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import math
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from typing import Any
 
 
@@ -24,17 +24,20 @@ def normalize_timestamp(value: Any) -> str | None:
     if isinstance(value, date):
         return datetime(value.year, value.month, value.day, tzinfo=timezone.utc).isoformat()
     if isinstance(value, (int, float)):
-        return _from_epoch(value)
+        return _from_number(value)
     if isinstance(value, str):
         text = value.strip()
         if not text:
             return None
         if _looks_numeric(text):
             try:
-                return _from_epoch(float(text))
+                return _from_number(float(text))
             except ValueError:
                 return None
-        return _from_iso(text)
+        parsed = _from_iso(text)
+        if parsed is not None:
+            return parsed
+        return _from_common_date(text)
     return None
 
 
@@ -43,6 +46,29 @@ def _looks_numeric(text: str) -> bool:
         return False
     body = text[1:] if text[:1] in {"+", "-"} else text
     return bool(body) and body.replace(".", "", 1).isdigit()
+
+
+def _from_number(value: int | float) -> str | None:
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        return None
+    if not math.isfinite(number):
+        return None
+    # Excel / spreadsheet serial dates are day counts, typically 20000-80000.
+    if 1 <= abs(number) < 1_000_000_000 and abs(number) < 100_000:
+        return _from_excel_serial(number)
+    return _from_epoch(number)
+
+
+def _from_excel_serial(value: float) -> str | None:
+    # Excel's 1900 date system, including the fictitious 1900-02-29 leap day.
+    try:
+        base = datetime(1899, 12, 30, tzinfo=timezone.utc)
+        parsed = base + timedelta(days=float(value))
+    except (OverflowError, ValueError):
+        return None
+    return parsed.isoformat()
 
 
 def _from_epoch(value: int | float) -> str | None:
@@ -77,3 +103,13 @@ def _from_iso(text: str) -> str | None:
     if parsed.tzinfo is None:
         parsed = parsed.replace(tzinfo=timezone.utc)
     return parsed.isoformat()
+
+
+def _from_common_date(text: str) -> str | None:
+    for fmt in ("%m/%d/%Y", "%m/%d/%y", "%Y/%m/%d", "%m-%d-%Y", "%d-%b-%Y", "%b %d, %Y"):
+        try:
+            parsed = datetime.strptime(text, fmt).replace(tzinfo=timezone.utc)
+        except ValueError:
+            continue
+        return parsed.isoformat()
+    return None

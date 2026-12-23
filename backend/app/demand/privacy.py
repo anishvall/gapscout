@@ -101,6 +101,11 @@ def _redact_value(value: Any, counts: dict[str, int], *, key: str | None = None)
         return [_redact_value(item, counts, key=key) for item in value]
     if isinstance(value, str):
         if key_l in PRESERVE_KEYS:
+            # Keep opaque IDs intact, but do not store contact details placed in ID fields.
+            if EMAIL_RE.search(value) or PHONE_RE.fullmatch(value.strip()) or STREET_RE.search(value):
+                redacted, text_counts = redact_text(value)
+                _add_counts(counts, text_counts)
+                return redacted
             return value
         redacted, text_counts = redact_text(value)
         _add_counts(counts, text_counts)

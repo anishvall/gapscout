@@ -625,6 +625,12 @@ def test_unknown_cities_are_excluded_from_city_filters():
     unknown_target = filter_consumer_records(rows, city="Atlantis")
     assert unknown_target["records"] == []
     assert unknown_target["excluded"]["city"] == 4
+    labeled = filter_consumer_records(
+        [{"id": "sj-ca", "city": "San Jose, CA", "text": "ok"}, {"id": "blank", "text": "no city"}],
+        city="San Jose",
+    )
+    assert [row["id"] for row in labeled["records"]] == ["sj-ca"]
+    assert labeled["excluded"]["city"] == 1
 
 
 def test_willingness_to_pay_requires_finite_positive_amount():
@@ -645,6 +651,9 @@ def test_mixed_timestamps_normalize_deterministically():
     assert normalize_timestamp(date(2026, 1, 2)) == "2026-01-02T00:00:00+00:00"
     assert normalize_timestamp(1767312000) == datetime.fromtimestamp(1767312000, tz=timezone.utc).isoformat()
     assert normalize_timestamp(1767312000000) == datetime.fromtimestamp(1767312000, tz=timezone.utc).isoformat()
+    assert normalize_timestamp("01/02/2026") == "2026-01-02T00:00:00+00:00"
+    excel = normalize_timestamp(46024)
+    assert excel is not None and excel.startswith("2026-")
     for bad in (None, "", "not-a-date", "2026-13-40", True, float("nan"), float("inf"), {"when": "now"}):
         assert normalize_timestamp(bad) is None
     ingested = ingest_authorized_export(
@@ -675,6 +684,14 @@ def test_explicitly_unmapped_columns_do_not_fall_back():
         rights_declaration=_declaration(),
     )
     assert ingested["accepted_count"] == 0
+    dated = ingest_authorized_export(
+        _csv_bytes([{"text": "Need evening hours", "reviewed_at": "2026-01-02", "city": "San Jose"}]),
+        "generic.csv",
+        mapping={"text": "text", "date": "", "city": "city"},
+        rights_declaration=_declaration(),
+    )
+    assert dated["accepted_count"] == 1
+    assert dated["accepted_records"][0]["reviewed_at"] is None
 
 
 def test_survey_coordinates_reject_empty_zero_coercion_and_out_of_range(client: TestClient):
@@ -841,4 +858,46 @@ def test_untrusted_uploads_and_surveys_cannot_spoof_verified_transactions(client
     except ValueError:
         with_error = True
     assert with_error is True
+
+
+def test_identifier_fields_still_redact_contact_details():
+    record, counts = redact_record(
+        {
+            "text": "Service completed",
+            "external_id": "owner@example.com",
+            "transaction_id": "408-555-0199",
+            "processor_reference": "sq-pay-100",
+        }
+    )
+    assert record["external_id"] == "[redacted-email]"
+    assert record["transaction_id"] == "[redacted-phone]"
+    assert record["processor_reference"] == "sq-pay-100"
+    assert counts["emails"] == 1
+    assert counts["phones"] == 1
+
+
+def test_legacy_date_hashes_still_dedupe_reuploads():
+    declaration = _declaration()
+    first = ingest_authorized_export(
+        _csv_bytes([{"text": "Need weekend hours", "date": "2026-01-02", "external_id": "r-legacy", "city": "San Jose"}]),
+        "generic.csv",
+        rights_declaration=declaration,
+    )
+    assert first["accepted_count"] == 1
+    legacy = first["accepted_records"][0]["content_hash"]
+    # Simulate a previously stored hash computed from the original date string.
+    from app.demand.connectors import dedupe_key
+
+    original = dedupe_key(
+        {"external_id": "r-legacy", "text": "Need weekend hours"},
+        stamp="2026-01-02",
+    )
+    second = ingest_authorized_export(
+        _csv_bytes([{"text": "Need weekend hours", "date": "2026-01-02", "external_id": "r-legacy", "city": "San Jose"}]),
+        "generic.csv",
+        rights_declaration=declaration,
+        existing_hashes={original, legacy},
+    )
+    assert second["accepted_count"] == 0
+    assert second["duplicate_count"] == 1
 

@@ -64,7 +64,6 @@ export default function FeedbackUploadPage() {
     body.append("mapping", JSON.stringify(mapping));
     body.append("rights_declaration", JSON.stringify({ ...declaration, declared_at: new Date().toISOString() }));
     body.append("redact_pii", "true");
-    body.append("city", "San Jose");
     try {
       setResult(await api("/api/consumer/uploads", { method: "POST", body }));
     } catch (err) {

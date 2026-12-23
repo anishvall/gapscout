@@ -5,13 +5,39 @@ from __future__ import annotations
 import math
 from typing import Any
 
-from app.geo import haversine_miles, normalize_city, normalize_zip
+from app.geo import CITIES, haversine_miles, normalize_city, normalize_zip
 
 
 def _coords(record: dict[str, Any]) -> tuple[Any, Any]:
     lat = record.get("lat") if record.get("lat") is not None else record.get("latitude")
     lng = record.get("lng") if record.get("lng") is not None else record.get("longitude")
     return lat, lng
+
+
+def resolve_city(value: Any) -> str | None:
+    """Resolve a city label, including values such as 'San Jose, CA'."""
+    raw = str(value or "").strip()
+    if not raw:
+        return None
+    direct = normalize_city(raw)
+    if direct:
+        return direct
+    lowered = raw.lower()
+    for city_name, meta in CITIES.items():
+        state = str(meta.get("state") or "").strip().lower()
+        for alias in [city_name.lower(), *(meta.get("aliases") or [])]:
+            alias_l = str(alias).strip().lower()
+            if not alias_l:
+                continue
+            if lowered == alias_l:
+                return city_name
+            if state and lowered in {f"{alias_l}, {state}", f"{alias_l} {state}", f"{alias_l}, {state.lower()}"}:
+                return city_name
+            if lowered.startswith(alias_l + ",") or lowered.startswith(alias_l + " "):
+                remainder = lowered[len(alias_l) :].strip(" ,")
+                if remainder in {state, "california", "ca"}:
+                    return city_name
+    return None
 
 
 def parse_optional_coordinate(value: Any, *, minimum: float, maximum: float) -> float | None:
@@ -59,7 +85,7 @@ def filter_consumer_records(
     kept = []
     excluded = {"city": 0, "postal_code": 0, "missing_coordinates": 0, "outside_radius": 0}
     city_requested = bool(str(city or "").strip())
-    city_n = normalize_city(city) if city_requested else None
+    city_n = resolve_city(city) if city_requested else None
     zip_n = normalize_zip(postal_code) if postal_code else None
     radius_active = radius_miles is not None and lat is not None and lng is not None
     for record in records:
@@ -68,8 +94,7 @@ def filter_consumer_records(
             if city_n is None:
                 excluded["city"] += 1
                 continue
-            record_city_raw = str(record.get("city") or "").strip()
-            record_city = normalize_city(record_city_raw) if record_city_raw else None
+            record_city = resolve_city(record.get("city"))
             if record_city != city_n:
                 excluded["city"] += 1
                 continue
