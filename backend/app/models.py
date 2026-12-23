@@ -258,6 +258,47 @@ class GeoCompetitor(Base):
     is_synthetic: Mapped[bool] = mapped_column(Boolean, default=False)
 
 
+class ConsumerFeedbackRecord(Base):
+    __tablename__ = "consumer_feedback_records"
+    __table_args__ = (UniqueConstraint("org_id", "content_hash", name="uq_consumer_feedback_hash"),)
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    org_id: Mapped[str] = mapped_column(ForeignKey("organizations.id"), index=True, nullable=False)
+    content_hash: Mapped[str] = mapped_column(String(64), index=True, nullable=False)
+    evidence_class: Mapped[str] = mapped_column(String(80), nullable=False)
+    data_origin: Mapped[str] = mapped_column(String(40), default="authorized_import", nullable=False)
+    commercially_eligible: Mapped[bool] = mapped_column(Boolean, default=False)
+    payload: Mapped[dict] = mapped_column(JSON, default=dict)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class ConsumerSurvey(Base):
+    __tablename__ = "consumer_surveys"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    org_id: Mapped[str] = mapped_column(ForeignKey("organizations.id"), index=True, nullable=False)
+    title: Mapped[str] = mapped_column(String(255), nullable=False)
+    industry: Mapped[str] = mapped_column(String(80), default="any")
+    city: Mapped[str | None] = mapped_column(String(120))
+    postal_code: Mapped[str | None] = mapped_column(String(10))
+    lat: Mapped[float | None] = mapped_column(Float)
+    lng: Mapped[float | None] = mapped_column(Float)
+    questions: Mapped[list] = mapped_column(JSON, default=list)
+    disclosure: Mapped[str] = mapped_column(Text, default="")
+    distribution_mode: Mapped[str] = mapped_column(String(80), default="manual_founder_controlled")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class ConsumerSurveyResponse(Base):
+    __tablename__ = "consumer_survey_responses"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    survey_id: Mapped[str] = mapped_column(ForeignKey("consumer_surveys.id"), index=True, nullable=False)
+    org_id: Mapped[str] = mapped_column(ForeignKey("organizations.id"), index=True, nullable=False)
+    payload: Mapped[dict] = mapped_column(JSON, default=dict)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
 class AuditLog(Base):
     __tablename__ = "audit_logs"
 

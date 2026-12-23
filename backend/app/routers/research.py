@@ -8,9 +8,12 @@ from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import HTMLResponse, PlainTextResponse, Response
 from pydantic import BaseModel, Field
 
+from app.database import get_db
+from app.demand.store import list_feedback_records
 from app.deps import get_current_user
 from app.engine.reports import render_research_report
 from app.models import User
+from sqlalchemy.orm import Session
 from app.orchestration.orchestrator import ResearchOrchestrator
 from app.orchestration.roles import RESEARCH_ROLES, TASK_GRAPH
 from app.orchestration.scheduler import scheduler_status
@@ -101,10 +104,11 @@ def api_roles(user: User = Depends(get_current_user)):
 
 
 @router.post("/api/research/jobs")
-def api_create_job(body: ResearchJobCreate, user: User = Depends(get_current_user)):
+def api_create_job(body: ResearchJobCreate, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     request = body.model_dump()
     request["org_id"] = user.org_id
     request["user_id"] = user.id
+    request["consumer_feedback"] = list_feedback_records(db, user.org_id)
     if not request.get("dataset_path") and not request.get("allow_synthetic"):
         from app.demand.snapshot import real_demand_snapshot_path, snapshot_available
 
