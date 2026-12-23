@@ -77,7 +77,9 @@ def qualifying_signal_count(records: list[dict[str, Any]]) -> int:
 def evidence_quality_metrics(records: list[dict[str, Any]]) -> dict[str, Any]:
     unique_ids = set()
     sources: dict[str, int] = {}
-    geo_units = set()
+    zip_units = set()
+    city_units = set()
+    radius_units = set()
     for row in records:
         unique_ids.add(str(row.get("content_hash") or row.get("id") or row.get("external_id") or id(row)))
         source = str(row.get("source_platform") or row.get("source") or row.get("connector") or "unknown")
@@ -85,11 +87,13 @@ def evidence_quality_metrics(records: list[dict[str, Any]]) -> dict[str, Any]:
         zip_code = row.get("postal_code") or row.get("zip_code")
         city = row.get("city")
         if zip_code:
-            geo_units.add(f"zip:{zip_code}")
+            zip_units.add(f"zip:{str(zip_code).strip()}")
         elif city:
-            geo_units.add(f"city:{city}")
+            city_units.add(f"city:{str(city).strip().lower()}")
         elif row.get("lat") is not None and row.get("lng") is not None:
-            geo_units.add("radius_match")
+            radius_units.add("radius_match")
+    # ZIP and city labels for the same place are not separate coverage units.
+    geo_units = zip_units or city_units or radius_units
     return {
         "sample_size": len(records),
         "unique_evidence_count": len(unique_ids),

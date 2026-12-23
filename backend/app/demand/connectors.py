@@ -11,6 +11,8 @@ from app.demand.classify import classify_consumer_record
 from app.demand.mapping import suggest_mapping
 from app.demand.parsers import map_rows, parse_bytes
 from app.demand.privacy import redact_record
+from app.demand.timestamps import normalize_timestamp
+from app.demand.transactions import strip_untrusted_transaction_claims
 from app.engine.licensing import AUTHORIZED_IMPORT, commercial_eligibility
 
 CONNECTORS = {
@@ -34,7 +36,7 @@ def normalize_text(value: Any) -> str:
 def dedupe_key(record: dict[str, Any]) -> str:
     external = str(record.get("external_id") or "").strip()
     text = normalize_text(record.get("text") or record.get("review_text"))
-    stamp = str(record.get("date") or record.get("reviewed_at") or record.get("collected_at") or "")
+    stamp = normalize_timestamp(record.get("date") or record.get("reviewed_at") or record.get("collected_at")) or ""
     raw = f"{external}|{text}|{stamp}"
     return hashlib.sha256(raw.encode("utf-8")).hexdigest()
 
@@ -99,11 +101,13 @@ def ingest_authorized_export(
         text = row.get("text")
         if text in (None, ""):
             continue
+        stamp = normalize_timestamp(row.get("date") or row.get("reviewed_at") or row.get("collected_at"))
         record = {
             **row,
             "text": str(text),
             "review_text": str(text),
-            "reviewed_at": row.get("date"),
+            "date": stamp,
+            "reviewed_at": stamp,
             "lat": row.get("latitude"),
             "lng": row.get("longitude"),
             "zip_code": row.get("postal_code"),
@@ -125,6 +129,7 @@ def ingest_authorized_export(
             "commercial_rights": declaration_ok,
             "ai_analysis_permitted": bool((rights_declaration or {}).get("ai_analysis_permitted") is True),
         }
+        record = strip_untrusted_transaction_claims(record)
         record, counts = redact_record(record, enabled=redact_pii)
         for key, value in counts.items():
             redaction_totals[key] = redaction_totals.get(key, 0) + value
@@ -157,13 +162,19 @@ def ingest_authorized_export(
 
 
 def ingest_survey_response(record: dict[str, Any], *, redact_pii: bool = True) -> dict[str, Any]:
-    payload = dict(record)
+    payload = strip_untrusted_transaction_claims(dict(record))
     payload["data_origin"] = AUTHORIZED_IMPORT
     payload["evidence_class"] = "first_party_survey"
     payload["is_synthetic"] = False
     payload["is_customer_review"] = False
     payload["connector"] = "first_party_survey"
     payload["source"] = "first_party_survey"
+    stamp = normalize_timestamp(payload.get("collected_at") or payload.get("date") or payload.get("reviewed_at"))
+    if stamp is not None:
+        payload["collected_at"] = stamp
+        payload["reviewed_at"] = stamp
+    elif payload.get("collected_at") not in (None, ""):
+        payload["collected_at"] = None
     payload["commercial_rights"] = bool(payload.get("consent_to_analyze") and payload.get("commercial_rights"))
     payload, counts = redact_record(payload, enabled=redact_pii)
     eligible, reason = commercial_eligibility(payload)

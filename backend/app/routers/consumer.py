@@ -6,12 +6,12 @@ import json
 from typing import Any
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.demand.connectors import ingest_authorized_export, ingest_survey_response, rights_declaration_valid
-from app.demand.geo_filter import filter_consumer_records
+from app.demand.geo_filter import filter_consumer_records, parse_optional_coordinate
 from app.demand.parsers import ParseError, inspect_bytes
 from app.demand.store import (
     create_survey,
@@ -47,6 +47,22 @@ class SurveyCreate(BaseModel):
     questions: list[dict[str, Any]] | None = None
     disclosure: str | None = None
 
+    @field_validator("lat", mode="before")
+    @classmethod
+    def _validate_lat(cls, value: Any) -> float | None:
+        try:
+            return parse_optional_coordinate(value, minimum=-90, maximum=90)
+        except ValueError as exc:
+            raise ValueError("latitude must be a finite number between -90 and 90") from exc
+
+    @field_validator("lng", mode="before")
+    @classmethod
+    def _validate_lng(cls, value: Any) -> float | None:
+        try:
+            return parse_optional_coordinate(value, minimum=-180, maximum=180)
+        except ValueError as exc:
+            raise ValueError("longitude must be a finite number between -180 and 180") from exc
+
 
 class SurveySubmit(BaseModel):
     answers: dict[str, Any] = Field(default_factory=dict)
@@ -64,6 +80,22 @@ class SurveySubmit(BaseModel):
     repeat_customer: bool | None = None
     transaction_id: str | None = None
     repeat_count: int | None = None
+
+    @field_validator("lat", mode="before")
+    @classmethod
+    def _validate_lat(cls, value: Any) -> float | None:
+        try:
+            return parse_optional_coordinate(value, minimum=-90, maximum=90)
+        except ValueError as exc:
+            raise ValueError("latitude must be a finite number between -90 and 90") from exc
+
+    @field_validator("lng", mode="before")
+    @classmethod
+    def _validate_lng(cls, value: Any) -> float | None:
+        try:
+            return parse_optional_coordinate(value, minimum=-180, maximum=180)
+        except ValueError as exc:
+            raise ValueError("longitude must be a finite number between -180 and 180") from exc
 
 
 def _parse_declaration(raw: str | None) -> dict[str, Any]:

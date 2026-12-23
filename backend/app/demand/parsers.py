@@ -97,7 +97,7 @@ def _flatten_gbp_reviews(reviews: list[Any]) -> list[dict[str, Any]]:
         reviewer = row.get("reviewer") if isinstance(row.get("reviewer"), dict) else {}
         out.append(
             {
-                "external_id": row.get("reviewId") or row.get("name") or row.get("external_id"),
+                "external_id": row.get("reviewId") or row.get("review_id") or row.get("external_id"),
                 "text": row.get("comment") or row.get("text") or row.get("review_text"),
                 "rating": row.get("starRating") or row.get("rating"),
                 "date": row.get("createTime") or row.get("updateTime") or row.get("date"),
@@ -113,5 +113,5 @@ def _flatten_gbp_reviews(reviews: list[Any]) -> list[dict[str, Any]]:
 
 def map_rows(rows: list[dict[str, Any]], mapping: dict[str, str | None] | None = None) -> list[dict[str, Any]]:
     columns = sorted({key for row in rows for key in row.keys()})
-    resolved = mapping or suggest_mapping(columns)
+    resolved = suggest_mapping(columns) if mapping is None else mapping
     return [apply_mapping(row, resolved) for row in rows]

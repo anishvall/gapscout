@@ -32,6 +32,20 @@ PERSONAL_KEYS = {
     "profilephotourl",
     "profile_photo_url",
 }
+PRESERVE_KEYS = {
+    "id",
+    "external_id",
+    "review_id",
+    "feedback_id",
+    "content_hash",
+    "transaction_id",
+    "processor_reference",
+    "payment_reference",
+    "order_processor_reference",
+    "survey_id",
+    "org_id",
+    "overture_id",
+}
 TEXT_KEYS = {
     "text",
     "review_text",
@@ -86,6 +100,8 @@ def _redact_value(value: Any, counts: dict[str, int], *, key: str | None = None)
     if isinstance(value, list):
         return [_redact_value(item, counts, key=key) for item in value]
     if isinstance(value, str):
+        if key_l in PRESERVE_KEYS:
+            return value
         redacted, text_counts = redact_text(value)
         _add_counts(counts, text_counts)
         return redacted

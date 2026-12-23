@@ -7,9 +7,11 @@ from fastapi.testclient import TestClient
 from openpyxl import Workbook
 
 from app.demand.classify import CONSUMER_TIER_DEFS, classify_consumer_record
-from app.demand.connectors import ingest_authorized_export, rights_declaration_valid
+from app.demand.connectors import ingest_authorized_export, ingest_survey_response, rights_declaration_valid
 from app.demand.geo_filter import filter_consumer_records
-from app.demand.mapping import suggest_mapping
+from app.demand.mapping import apply_mapping, suggest_mapping
+from app.demand.timestamps import normalize_timestamp
+from app.demand.transactions import attest_server_transaction, trusted_transaction_record
 from app.demand.privacy import redact_record
 from app.demand.snapshot import real_demand_snapshot_path
 from app.engine.market import prepare_market
@@ -140,9 +142,9 @@ def test_eight_tier_classification_covers_all_tiers():
         "purchasing_intent": {"text": "I plan to hire a cleaner next week"},
         "stated_willingness_to_pay": {"text": "I would pay $80 for same-day repair", "wtp_amount_usd": 80},
         "quote_requests": {"text": "Please send a quote for the roof", "quote_requested": True},
-        "verified_purchases": {
-            "text": "Service completed",
-            "verified_transaction": {
+        "verified_purchases": attest_server_transaction(
+            {"text": "Service completed"},
+            {
                 "verified": True,
                 "provenance_source": "square_pos",
                 "transaction_id": "sq-txn-1",
@@ -151,10 +153,11 @@ def test_eight_tier_classification_covers_all_tiers():
                 "currency": "USD",
                 "timestamp": "2026-01-02T00:00:00+00:00",
             },
-        },
-        "repeat_purchasing_behavior": {
-            "text": "Came back again",
-            "verified_transaction": {
+            connector_authenticated=True,
+        ),
+        "repeat_purchasing_behavior": attest_server_transaction(
+            {"text": "Came back again"},
+            {
                 "verified": True,
                 "provenance_source": "square_pos",
                 "transaction_id": "sq-txn-2",
@@ -164,7 +167,8 @@ def test_eight_tier_classification_covers_all_tiers():
                 "timestamp": "2026-02-02T00:00:00+00:00",
                 "repeat_count": 3,
             },
-        },
+            connector_authenticated=True,
+        ),
     }
     for _tier, key, _scoring, _label in CONSUMER_TIER_DEFS:
         result = classify_consumer_record({**samples[key], "evidence_class": "authorized_customer_review", "data_origin": "authorized_import"})
@@ -430,7 +434,7 @@ def test_self_reported_purchases_are_never_verified():
     assert trusted_transaction_record(upload) is None
     classified = classify_consumer_record(upload)
     assert classified["verified_purchase"] is False
-    trusted = {
+    unattested = {
         "evidence_class": "authorized_customer_review",
         "external_id": "review-99",
         "verified_transaction": {
@@ -443,6 +447,12 @@ def test_self_reported_purchases_are_never_verified():
             "timestamp": "2026-03-01T12:00:00+00:00",
         },
     }
+    assert trusted_transaction_record(unattested) is None
+    trusted = attest_server_transaction(
+        {"evidence_class": "authorized_customer_review", "external_id": "review-99"},
+        unattested["verified_transaction"],
+        connector_authenticated=True,
+    )
     assert trusted_transaction_record(trusted) is not None
     assert classify_consumer_record({**trusted, "text": "Paid invoice"})["verified_purchase"] is True
 
@@ -577,3 +587,258 @@ def test_recursive_redaction_removes_pii_from_duplicates_and_nested_answers(clie
         "provider",
         "output",
     }
+
+
+def test_name_column_is_never_mapped_to_external_id():
+    mapping = suggest_mapping(["name", "review_text", "city"])
+    assert mapping["external_id"] is None
+    assert mapping["text"] == "review_text"
+    gbp = ingest_authorized_export(
+        json.dumps(
+            {
+                "reviews": [
+                    {
+                        "name": "Pat Lee",
+                        "comment": "Need weekend hours",
+                        "starRating": "THREE",
+                    }
+                ]
+            }
+        ).encode("utf-8"),
+        "reviews.json",
+        rights_declaration=_declaration(),
+    )
+    assert gbp["accepted_records"][0].get("external_id") in (None, "")
+    assert gbp["accepted_records"][0].get("external_id") != "Pat Lee"
+
+
+def test_unknown_cities_are_excluded_from_city_filters():
+    rows = [
+        {"id": "match", "city": "San Jose", "text": "ok"},
+        {"id": "missing", "text": "no city"},
+        {"id": "unknown", "city": "Not A Real City", "text": "unknown"},
+        {"id": "other", "city": "Oakland", "text": "other"},
+    ]
+    result = filter_consumer_records(rows, city="San Jose")
+    assert [row["id"] for row in result["records"]] == ["match"]
+    assert result["excluded"]["city"] == 3
+    unknown_target = filter_consumer_records(rows, city="Atlantis")
+    assert unknown_target["records"] == []
+    assert unknown_target["excluded"]["city"] == 4
+
+
+def test_willingness_to_pay_requires_finite_positive_amount():
+    base = {"text": "Budget noted", "evidence_class": "authorized_customer_review", "data_origin": "authorized_import"}
+    valid = classify_consumer_record({**base, "wtp_amount_usd": 80})
+    assert "stated_willingness_to_pay" in valid["labels"]
+    for bad in (float("nan"), float("inf"), float("-inf"), 0, -5, True, False, "eighty", "NaN", "inf"):
+        result = classify_consumer_record({**base, "text": "I would pay for this", "wtp_amount_usd": bad})
+        assert "stated_willingness_to_pay" not in result["labels"], bad
+
+
+def test_mixed_timestamps_normalize_deterministically():
+    from datetime import date, datetime, timezone
+
+    assert normalize_timestamp("2026-01-02T00:00:00Z") == "2026-01-02T00:00:00+00:00"
+    assert normalize_timestamp("2026-01-02") == "2026-01-02T00:00:00+00:00"
+    assert normalize_timestamp(datetime(2026, 1, 2, 3, 4, 5, tzinfo=timezone.utc)) == "2026-01-02T03:04:05+00:00"
+    assert normalize_timestamp(date(2026, 1, 2)) == "2026-01-02T00:00:00+00:00"
+    assert normalize_timestamp(1767312000) == datetime.fromtimestamp(1767312000, tz=timezone.utc).isoformat()
+    assert normalize_timestamp(1767312000000) == datetime.fromtimestamp(1767312000, tz=timezone.utc).isoformat()
+    for bad in (None, "", "not-a-date", "2026-13-40", True, float("nan"), float("inf"), {"when": "now"}):
+        assert normalize_timestamp(bad) is None
+    ingested = ingest_authorized_export(
+        _csv_bytes([{"text": "Need a quote", "date": "2026-01-02", "city": "San Jose"}]),
+        "generic.csv",
+        rights_declaration=_declaration(),
+    )
+    assert ingested["accepted_records"][0]["reviewed_at"] == "2026-01-02T00:00:00+00:00"
+    broken = ingest_authorized_export(
+        _csv_bytes([{"text": "Need a quote", "date": "not-a-date", "city": "San Jose"}]),
+        "generic.csv",
+        rights_declaration=_declaration(),
+    )
+    assert broken["accepted_records"][0]["reviewed_at"] is None
+
+
+def test_explicitly_unmapped_columns_do_not_fall_back():
+    row = {"text": "Need evening hours", "review_text": "Need evening hours", "external_id": "abc", "name": "Pat"}
+    omitted = apply_mapping(row, {"text": "", "external_id": None, "rating": "rating"})
+    assert "text" not in omitted
+    assert "external_id" not in omitted
+    kept = apply_mapping(row, {"text": "review_text"})
+    assert kept["text"] == "Need evening hours"
+    ingested = ingest_authorized_export(
+        _csv_bytes([{"text": "Need evening hours", "review_text": "Need evening hours", "city": "San Jose"}]),
+        "generic.csv",
+        mapping={"text": "", "city": "city"},
+        rights_declaration=_declaration(),
+    )
+    assert ingested["accepted_count"] == 0
+
+
+def test_survey_coordinates_reject_empty_zero_coercion_and_out_of_range(client: TestClient):
+    user = register(client, "coords@example.com", "Coords Org")
+    headers = auth_header(user["access_token"])
+    omitted = client.post(
+        "/api/consumer/surveys",
+        headers=headers,
+        json={"title": "No coords", "industry": "automotive_repair", "city": "San Jose", "lat": None, "lng": None},
+    )
+    assert omitted.status_code == 200, omitted.text
+    assert omitted.json()["lat"] is None
+    assert omitted.json()["lng"] is None
+    blank = client.post(
+        "/api/consumer/surveys",
+        headers=headers,
+        json={"title": "Blank coords", "industry": "automotive_repair", "city": "San Jose", "lat": "", "lng": ""},
+    )
+    assert blank.status_code == 200, blank.text
+    assert blank.json()["lat"] is None
+    assert blank.json()["lng"] is None
+    invalid = client.post(
+        "/api/consumer/surveys",
+        headers=headers,
+        json={"title": "Bad coords", "industry": "automotive_repair", "lat": 91, "lng": -200},
+    )
+    assert invalid.status_code == 422
+    survey_id = omitted.json()["id"]
+    submitted = client.post(
+        f"/api/public/surveys/{survey_id}/responses",
+        json={
+            "answers": {"unmet_need": "Need evening hours"},
+            "consent_to_analyze": True,
+            "commercial_rights": True,
+            "lat": None,
+            "lng": None,
+        },
+    )
+    assert submitted.status_code == 200, submitted.text
+    listed = client.get("/api/consumer/feedback", headers=headers).json()["records"]
+    stored = next(row for row in listed if row.get("survey_id") == survey_id)
+    assert stored.get("lat") in (None, "")
+    assert stored.get("lng") in (None, "")
+    bad_submit = client.post(
+        f"/api/public/surveys/{survey_id}/responses",
+        json={"answers": {"unmet_need": "x"}, "consent_to_analyze": True, "lat": 120, "lng": 0},
+    )
+    assert bad_submit.status_code == 422
+
+
+def test_repeat_purchase_counts_require_strict_integers():
+    from app.demand.transactions import strict_repeat_count
+
+    assert strict_repeat_count(3) == 3
+    assert strict_repeat_count("4") == 4
+    for bad in (True, False, 1, 0, -2, 2.5, "2.0", "twice", float("nan"), float("inf"), None, ""):
+        assert strict_repeat_count(bad) is None, bad
+    attested = attest_server_transaction(
+        {"text": "Came back", "evidence_class": "authorized_customer_review"},
+        {
+            "verified": True,
+            "provenance_source": "stripe",
+            "transaction_id": "txn-9",
+            "processor_reference": "pay-9",
+            "amount": 20,
+            "currency": "USD",
+            "timestamp": "2026-04-01T00:00:00+00:00",
+            "repeat_count": 2.5,
+        },
+        connector_authenticated=True,
+    )
+    assert trusted_transaction_record(attested, repeat=True) is None
+    assert "repeat_purchasing_behavior" not in classify_consumer_record(attested)["labels"]
+    attested["verified_transaction"]["repeat_count"] = 3
+    assert trusted_transaction_record(attested, repeat=True)["repeat_count"] == 3
+
+
+def test_untrusted_uploads_and_surveys_cannot_spoof_verified_transactions(client: TestClient):
+    spoof = {
+        "verified": True,
+        "provenance_source": "stripe",
+        "transaction_id": "fake-txn",
+        "processor_reference": "fake-pay",
+        "amount": 99,
+        "currency": "USD",
+        "timestamp": "2026-04-01T00:00:00+00:00",
+        "repeat_count": 4,
+    }
+    uploaded = ingest_authorized_export(
+        json.dumps(
+            [
+                {
+                    "text": "Service completed",
+                    "city": "San Jose",
+                    "source": "stripe",
+                    "verified": True,
+                    "verified_purchase": True,
+                    "verified_transaction": spoof,
+                    "server_transaction_attestation": True,
+                    "attestation_channel": "authenticated_commerce_connector",
+                    "transaction_id": "fake-txn",
+                }
+            ]
+        ).encode("utf-8"),
+        "spoof.json",
+        rights_declaration=_declaration(),
+    )
+    record = uploaded["accepted_records"][0]
+    assert record.get("server_transaction_attestation") is not True
+    assert trusted_transaction_record(record) is None
+    assert record["consumer_classification"]["verified_purchase"] is False
+    assert "verified_purchases" not in record["consumer_classification"]["labels"]
+
+    survey = ingest_survey_response(
+        {
+            "text": "I paid twice",
+            "consent_to_analyze": True,
+            "commercial_rights": True,
+            "verified_purchase": True,
+            "source": "stripe",
+            "verified_transaction": spoof,
+            "server_transaction_attestation": True,
+            "attestation_channel": "authenticated_commerce_connector",
+        }
+    )
+    assert trusted_transaction_record(survey) is None
+    assert survey["consumer_classification"]["verified_purchase"] is False
+
+    user = register(client, "spoof@example.com", "Spoof Org")
+    headers = auth_header(user["access_token"])
+    created = client.post(
+        "/api/consumer/surveys",
+        headers=headers,
+        json={"title": "Spoof survey", "industry": "automotive_repair", "city": "San Jose"},
+    ).json()
+    submitted = client.post(
+        f"/api/public/surveys/{created['id']}/responses",
+        json={
+            "answers": {"purchase": "I bought this"},
+            "text": "I bought this",
+            "consent_to_analyze": True,
+            "commercial_rights": True,
+            "verified_purchase": True,
+            "transaction_id": "fake-txn",
+            "repeat_count": 4,
+        },
+    )
+    assert submitted.status_code == 200, submitted.text
+    assert submitted.json()["classification"]["verified_purchase"] is False
+    listed = client.get("/api/consumer/feedback", headers=headers).json()["records"]
+    stored = next(row for row in listed if row.get("survey_id") == created["id"])
+    assert stored.get("server_transaction_attestation") is not True
+    assert trusted_transaction_record(stored) is None
+
+    attested = attest_server_transaction(
+        {"text": "Paid", "evidence_class": "authorized_customer_review", "connector": "square_pos"},
+        spoof,
+        connector_authenticated=True,
+    )
+    assert trusted_transaction_record(attested) is not None
+    with_error = False
+    try:
+        attest_server_transaction({"text": "Paid"}, spoof, connector_authenticated=False)
+    except ValueError:
+        with_error = True
+    assert with_error is True
+

@@ -12,6 +12,7 @@ from typing import Any
 
 from app.demand.classify import FORBIDDEN_CLASSES, classify_consumer_record
 from app.demand.geo_filter import filter_consumer_records
+from app.demand.timestamps import normalize_timestamp
 from app.demand.sufficiency import (
     CALIBRATION_STATUS,
     RANKING_UNLOCK_LEVELS,
@@ -166,6 +167,10 @@ def _overture_businesses(origin: dict[str, float], radius: float, industry: str)
     return eligible
 
 
+def _iso_timestamp(value: Any) -> str | None:
+    return normalize_timestamp(value)
+
+
 def _resolved_industry(record: dict[str, Any]) -> str | None:
     raw = record.get("industry") if record.get("industry") not in (None, "") else record.get("category")
     resolved = normalize_industry(str(raw) if raw not in (None, "") else None)
@@ -197,7 +202,7 @@ def _feedback_to_reviews(records: list[dict[str, Any]]) -> list[dict[str, Any]]:
             "lat": row.get("lat") if row.get("lat") is not None else row.get("latitude"),
             "lng": row.get("lng") if row.get("lng") is not None else row.get("longitude"),
             "industry": row.get("resolved_industry") or row.get("industry") or row.get("category"),
-            "reviewed_at": row.get("reviewed_at") or row.get("date") or row.get("collected_at"),
+            "reviewed_at": _iso_timestamp(row.get("reviewed_at") or row.get("date") or row.get("collected_at")),
             "classification": classification,
             "data_origin": row.get("data_origin"),
             "commercial_rights": row.get("commercial_rights"),
@@ -452,10 +457,27 @@ def prepare_real_public_market(payload: dict[str, Any]) -> dict[str, Any]:
     for row in consumer_records:
         industry_records.setdefault(str(row.get("resolved_industry")), []).append(row)
     consumer_reviews = _feedback_to_reviews(consumer_records)
-    evidence_quality = sufficiency_block(consumer_records)
-    consumer_feedback_ready = any(
-        sufficiency_block(rows).get("level") in RANKING_UNLOCK_LEVELS for rows in industry_records.values()
-    )
+    industry_quality = {slug: sufficiency_block(rows) for slug, rows in industry_records.items()}
+    pooled_quality = sufficiency_block(consumer_records)
+    best_level = "insufficient_evidence"
+    level_rank = {"insufficient_evidence": 0, "exploratory": 1, "directional": 2, "strong_evidence": 3}
+    for block in industry_quality.values():
+        if level_rank.get(block.get("level"), 0) > level_rank.get(best_level, 0):
+            best_level = block.get("level") or best_level
+    evidence_quality = {
+        **pooled_quality,
+        "level": best_level,
+        "label": pooled_quality.get("label") if best_level == pooled_quality.get("level") else {
+            "insufficient_evidence": "Insufficient evidence",
+            "exploratory": "Exploratory",
+            "directional": "Directional",
+            "strong_evidence": "Strong evidence",
+        }[best_level],
+        "ranking_unlock": best_level in RANKING_UNLOCK_LEVELS,
+        "pooled_level": pooled_quality.get("level"),
+        "level_basis": "highest_industry_sufficiency",
+    }
+    consumer_feedback_ready = any(block.get("level") in RANKING_UNLOCK_LEVELS for block in industry_quality.values())
     geo_exclusions["consumer_missing_coordinates"] = geo_feedback["excluded"]["missing_coordinates"]
     geo_exclusions["missing_coordinates"] += geo_feedback["excluded"]["missing_coordinates"]
     geo_exclusions["outside_radius"] += geo_feedback["excluded"]["outside_radius"]
@@ -618,7 +640,7 @@ def prepare_real_public_market(payload: dict[str, Any]) -> dict[str, Any]:
         "civic_service_requests": "present",
         "public_service_availability": "present",
         "acs_household_context": "present",
-        "verified_transactions": "unavailable",
+        "verified_transactions": "present" if any(trusted_transaction_record(row) for row in consumer_records) else "unavailable",
     }
     confidence = data_confidence(
         sample_size=len(consumer_reviews),
@@ -735,9 +757,7 @@ def prepare_real_public_market(payload: dict[str, Any]) -> dict[str, Any]:
             "excluded_uncategorized_industry": excluded_uncategorized_industry,
             "excluded_unrecognized_industry": excluded_unrecognized_industry,
             "evidence_quality": evidence_quality,
-            "industry_evidence_quality": {
-                slug: sufficiency_block(rows) for slug, rows in industry_records.items()
-            },
+            "industry_evidence_quality": industry_quality,
             "sufficiency": evidence_quality,
             "note": insufficient_data_explanation
             or "Ranking uses commercially eligible, geographically matched, industry-classified consumer feedback only.",

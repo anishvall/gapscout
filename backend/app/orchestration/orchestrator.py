@@ -31,12 +31,26 @@ def _cache_key(request: dict[str, Any], dataset_path: str | None) -> str:
             "allow_synthetic": bool(request.get("allow_synthetic")),
             "allow_unknown": bool(request.get("allow_unknown")),
             "allow_unverified_public": bool(request.get("allow_unverified_public")),
+            "org_id": request.get("org_id"),
             "consumer_feedback_count": len(request.get("consumer_feedback") or []),
-            "consumer_feedback_hashes": sorted(
-                str(row.get("content_hash") or row.get("id") or "")
+            "consumer_feedback": [
+                {
+                    "content_hash": row.get("content_hash") or row.get("id"),
+                    "industry": row.get("industry") or row.get("category"),
+                    "commercial_rights": row.get("commercial_rights"),
+                    "commercially_eligible": row.get("commercially_eligible"),
+                    "rating": row.get("rating"),
+                    "city": row.get("city"),
+                    "postal_code": row.get("postal_code") or row.get("zip_code"),
+                    "lat": row.get("lat") if row.get("lat") is not None else row.get("latitude"),
+                    "lng": row.get("lng") if row.get("lng") is not None else row.get("longitude"),
+                    "text": row.get("text") or row.get("review_text"),
+                    "verified_transaction": row.get("verified_transaction"),
+                    "evidence_class": row.get("evidence_class"),
+                }
                 for row in (request.get("consumer_feedback") or [])
                 if isinstance(row, dict)
-            ),
+            ],
         },
         sort_keys=True,
     )

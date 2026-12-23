@@ -37,7 +37,7 @@ ALIASES: dict[str, tuple[str, ...]] = {
     "verified_purchase": ("verified_purchase", "verified", "verified_buyer"),
     "repeat_customer": ("repeat_customer", "repeat", "returning_customer"),
     "order_value": ("order_value", "amount", "total", "order_total"),
-    "external_id": ("external_id", "review_id", "id", "name", "feedback_id"),
+    "external_id": ("external_id", "review_id", "id", "feedback_id"),
 }
 
 STAR_WORDS = {
@@ -71,10 +71,18 @@ def suggest_mapping(columns: list[str]) -> dict[str, str | None]:
 def apply_mapping(row: dict[str, Any], mapping: dict[str, str | None]) -> dict[str, Any]:
     mapped: dict[str, Any] = dict(row)
     for field in CANONICAL_FIELDS:
-        source = mapping.get(field)
-        if source and source in row:
-            mapped[field] = row.get(source)
-        elif field in row:
+        if field in mapping:
+            source = mapping.get(field)
+            # Explicit unmap: null or "" must not fall back to auto-mapping.
+            if source in (None, ""):
+                mapped.pop(field, None)
+                continue
+            if source in row:
+                mapped[field] = row.get(source)
+            else:
+                mapped.pop(field, None)
+            continue
+        if field in row:
             mapped[field] = row.get(field)
     if mapped.get("rating") in STAR_WORDS:
         mapped["rating"] = STAR_WORDS[mapped.get("rating")]

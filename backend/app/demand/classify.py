@@ -6,10 +6,11 @@ Civic, website, government, and synthetic records are never classified as consum
 
 from __future__ import annotations
 
+import math
 import re
 from typing import Any
 
-from app.demand.transactions import self_reported_purchase, trusted_transaction_record
+from app.demand.transactions import self_reported_purchase, strict_repeat_count, trusted_transaction_record
 from app.intelligence.scoring_v2 import EVIDENCE_TIER_DEFS
 
 CONSUMER_TIER_DEFS = (
@@ -55,6 +56,30 @@ PATTERNS: dict[str, tuple[str, ...]] = {
         r"\b(quote|estimate|how much|pricing for|bid)\b",
     ),
 }
+
+
+def _positive_amount(value: Any) -> float | None:
+    if isinstance(value, bool) or value in (None, ""):
+        return None
+    if isinstance(value, str):
+        text = value.strip().replace("$", "")
+        if not text:
+            return None
+        try:
+            amount = float(text)
+        except ValueError:
+            return None
+    elif isinstance(value, (int, float)):
+        amount = float(value)
+    else:
+        return None
+    if not math.isfinite(amount) or amount <= 0:
+        return None
+    return amount
+
+
+def _repeat_count(value: Any) -> int | None:
+    return strict_repeat_count(value)
 
 
 def _truthy(value: Any) -> bool:
@@ -119,10 +144,19 @@ def classify_consumer_record(record: dict[str, Any]) -> dict[str, Any]:
             confidence = 0.9 if matched else 0.0
         elif key == "repeat_purchasing_behavior":
             matched = trusted_transaction_record(record, repeat=True) is not None
+            if record.get("repeat_count") not in (None, "") and _repeat_count(record.get("repeat_count")) is None:
+                matched = False
             confidence = 0.88 if matched else 0.0
-        elif key == "stated_willingness_to_pay" and record.get("wtp_amount_usd") not in (None, ""):
-            matched = True
-            confidence = 0.86
+        elif key == "stated_willingness_to_pay":
+            amount_present = record.get("wtp_amount_usd") not in (None, "")
+            valid_amount = _positive_amount(record.get("wtp_amount_usd")) is not None
+            if amount_present and not valid_amount:
+                matched = False
+                confidence = 0.0
+                spans = []
+            elif valid_amount:
+                matched = True
+                confidence = 0.86
         elif key == "quote_requests" and _truthy(record.get("quote_requested")):
             matched = True
             confidence = 0.84

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from typing import Any
 
 from app.geo import haversine_miles, normalize_city, normalize_zip
@@ -13,16 +14,37 @@ def _coords(record: dict[str, Any]) -> tuple[Any, Any]:
     return lat, lng
 
 
+def parse_optional_coordinate(value: Any, *, minimum: float, maximum: float) -> float | None:
+    """Return a finite in-range coordinate, or None when the value is omitted.
+
+    Empty strings and None stay omitted. Zero is a valid coordinate and is kept.
+    Invalid, non-finite, boolean, or out-of-range values raise ValueError.
+    """
+    if value is None:
+        return None
+    if isinstance(value, str) and not value.strip():
+        return None
+    if isinstance(value, bool):
+        raise ValueError("coordinate must be a finite number")
+    try:
+        number = float(value)
+    except (TypeError, ValueError) as exc:
+        raise ValueError("coordinate must be a finite number") from exc
+    if not math.isfinite(number) or number < minimum or number > maximum:
+        raise ValueError("coordinate is outside the valid range")
+    return number
+
+
 def has_valid_coords(record: dict[str, Any]) -> bool:
     lat, lng = _coords(record)
     if lat in (None, "") or lng in (None, ""):
         return False
     try:
-        lat_f = float(lat)
-        lng_f = float(lng)
-    except (TypeError, ValueError):
+        lat_f = parse_optional_coordinate(lat, minimum=-90, maximum=90)
+        lng_f = parse_optional_coordinate(lng, minimum=-180, maximum=180)
+    except ValueError:
         return False
-    return -90 <= lat_f <= 90 and -180 <= lng_f <= 180
+    return lat_f is not None and lng_f is not None
 
 
 def filter_consumer_records(
@@ -36,13 +58,21 @@ def filter_consumer_records(
 ) -> dict[str, Any]:
     kept = []
     excluded = {"city": 0, "postal_code": 0, "missing_coordinates": 0, "outside_radius": 0}
-    city_n = normalize_city(city) if city else None
+    city_requested = bool(str(city or "").strip())
+    city_n = normalize_city(city) if city_requested else None
     zip_n = normalize_zip(postal_code) if postal_code else None
     radius_active = radius_miles is not None and lat is not None and lng is not None
     for record in records:
-        if city_n and normalize_city(record.get("city")) not in {None, city_n} and normalize_city(record.get("city")) != city_n:
-            excluded["city"] += 1
-            continue
+        if city_requested:
+            # Unknown target cities and unknown/unmatched record cities are excluded.
+            if city_n is None:
+                excluded["city"] += 1
+                continue
+            record_city_raw = str(record.get("city") or "").strip()
+            record_city = normalize_city(record_city_raw) if record_city_raw else None
+            if record_city != city_n:
+                excluded["city"] += 1
+                continue
         record_zip = normalize_zip(record.get("postal_code") or record.get("zip_code"))
         if zip_n and record_zip not in {None, zip_n} and record_zip != zip_n:
             excluded["postal_code"] += 1

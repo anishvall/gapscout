@@ -33,7 +33,10 @@ export default function PublicSurveyPage() {
         text: Object.values(answers).join(" "),
         consent_to_analyze: consent,
         commercial_rights: commercial,
-        city: survey?.city,
+        city: survey?.city ?? null,
+        postal_code: survey?.postal_code ?? null,
+        lat: typeof survey?.lat === "number" && Number.isFinite(survey.lat) ? survey.lat : null,
+        lng: typeof survey?.lng === "number" && Number.isFinite(survey.lng) ? survey.lng : null,
       }),
     });
     if (!res.ok) {
