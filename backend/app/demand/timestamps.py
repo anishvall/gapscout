@@ -1,0 +1,79 @@
+"""Deterministic timestamp normalization for consumer feedback records."""
+
+from __future__ import annotations
+
+import math
+from datetime import date, datetime, timezone
+from typing import Any
+
+
+def normalize_timestamp(value: Any) -> str | None:
+    """Return a stable ISO-8601 timestamp, or None when the value is unusable.
+
+    Accepts ISO strings, date-only strings, epoch seconds or milliseconds,
+    datetime objects, and date objects. Invalid or unparseable values return
+    None instead of raising or passing the original value through.
+    """
+    if value in (None, ""):
+        return None
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, datetime):
+        parsed = value if value.tzinfo else value.replace(tzinfo=timezone.utc)
+        return parsed.isoformat()
+    if isinstance(value, date):
+        return datetime(value.year, value.month, value.day, tzinfo=timezone.utc).isoformat()
+    if isinstance(value, (int, float)):
+        return _from_epoch(value)
+    if isinstance(value, str):
+        text = value.strip()
+        if not text:
+            return None
+        if _looks_numeric(text):
+            try:
+                return _from_epoch(float(text))
+            except ValueError:
+                return None
+        return _from_iso(text)
+    return None
+
+
+def _looks_numeric(text: str) -> bool:
+    if text.count(".") > 1:
+        return False
+    body = text[1:] if text[:1] in {"+", "-"} else text
+    return bool(body) and body.replace(".", "", 1).isdigit()
+
+
+def _from_epoch(value: int | float) -> str | None:
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        return None
+    if not math.isfinite(number):
+        return None
+    # Milliseconds since epoch are 13 digits for current dates.
+    if abs(number) >= 1_000_000_000_000:
+        number = number / 1000.0
+    try:
+        parsed = datetime.fromtimestamp(number, tz=timezone.utc)
+    except (OverflowError, OSError, ValueError):
+        return None
+    return parsed.isoformat()
+
+
+def _from_iso(text: str) -> str | None:
+    candidate = text.replace("Z", "+00:00")
+    try:
+        parsed = datetime.fromisoformat(candidate)
+    except ValueError:
+        try:
+            parsed_date = date.fromisoformat(text[:10]) if len(text) >= 10 else None
+        except ValueError:
+            return None
+        if parsed_date is None or text[10:].strip() not in {"", "T00:00:00"}:
+            return None
+        return datetime(parsed_date.year, parsed_date.month, parsed_date.day, tzinfo=timezone.utc).isoformat()
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=timezone.utc)
+    return parsed.isoformat()

@@ -2,7 +2,7 @@
 
 ## Current phase
 
-Phase 2B: real consumer demand intelligence on `feature/phase-2b-real-demand`, based on `integration/gapscout-independent-review` at `7059f7dd2d5aca00415720f0c124a91269cd0cbe`.
+Phase 2C: consumer demand acquisition on `feature/phase-2c-consumer-demand`, based on corrected `feature/phase-2b-real-demand`. Phase 2B remains unmerged.
 Public deployment is not authorized. Paid APIs are not used. Do not merge until independent review.
 
 Central private repository: `https://github.com/anishvall/gapscout`
