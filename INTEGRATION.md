@@ -33,14 +33,18 @@ Created `integration/phase-2c-combined` from `integration/gapscout-independent-r
 |-----|-----|
 | `integration/gapscout-independent-review` | `7059f7dd2d5aca00415720f0c124a91269cd0cbe` |
 | PR #4 `feature/phase-2b-real-demand` | `5bd562bcac167bcf45924c76418a85c7f9956c66` |
-| PR #5 `feature/phase-2c-consumer-demand` | `e736fc40daf80ac3f129d8525f8b037fd4b41762` |
+| PR #5 `feature/phase-2c-consumer-demand` | `361b0cb4882574c4e9c2d3572ff7847149e393a4` |
 | Merge of PR #4 into `integration/phase-2c-combined` | `327fa1441e255f292543df4af85e5ba1e565d147` |
 | Merge of PR #5 into `integration/phase-2c-combined` | `3fa6db29e5ef65e6b3b6d84fc19ae713c700d6d2` |
+| Merge of updated PR #5 follow-up | `ebdd191e73d99ef0ea2d5a77052fa342596c9606` |
 | `main` / `develop` | `3345b8ed83e915c639afbe1c902bfebfae0fe34a` (untouched) |
 
 History preserved:
 
 ```
+* ebdd191 Merge updated PR #5 cleanup follow-up into Phase 2C integration
+* 361b0cb Fix Phase 2C ingest regressions from the cleanup pass
+* 7cc3fb8 Document the Phase 2C combined integration verification
 * 3fa6db2 Merge PR #5 phase 2C consumer demand into Phase 2C integration
 * 327fa14 Merge PR #4 phase 2B real demand into Phase 2C integration
 * e736fc4 Harden Phase 2C mapping, geo filters, and transaction provenance
@@ -48,12 +52,12 @@ History preserved:
 * 7059f7d Unify PR 3 competitor classification and align geographic analysis to the review center
 ```
 
-### Eight cleanup fixes verified on PR #5 head `e736fc40`
+### Eight cleanup fixes verified on PR #5 head `361b0cb4`
 
 1. Generic customer `name` is not mapped to `external_id`. Google Business Profile flattening uses `reviewId` / `review_id` / `external_id` only.
-2. City filters exclude records whose city is missing, unknown, or unmatched. An unknown requested city excludes every record.
+2. City filters exclude records whose city is missing, unknown, or unmatched. An unknown requested city excludes every record. Labels such as `San Jose, CA` resolve to San Jose.
 3. Willingness-to-pay amounts must be finite and positive. `NaN`, `Infinity`, `-Infinity`, `<= 0`, booleans, and non-numeric strings do not classify monetary evidence.
-4. Mixed timestamps (ISO strings, date-only strings, epoch seconds/milliseconds, `datetime`/`date` objects) normalize to ISO-8601. Invalid values become `None` without crashing.
+4. Mixed timestamps (ISO strings, date-only strings, US dates, spreadsheet serials, epoch seconds/milliseconds, `datetime`/`date` objects) normalize to ISO-8601. Invalid values become `None` without crashing.
 5. Explicit `column_mapping` values of `null` or `""` unmap the field and do not fall back to auto-mapping.
 6. Survey create/submit keep omitted latitude/longitude as `null`. Empty inputs are not coerced to `0`. Ranges are validated as `-90..90` and `-180..180`.
 7. Repeat-purchase counts require a strict integer `>= 2`. Booleans, floats, negatives, `NaN`/`inf`, and non-numeric strings are rejected.
@@ -61,9 +65,9 @@ History preserved:
 
 Focused regression tests for these eight items are in `backend/tests/test_consumer_demand.py`.
 
-### Verification on `integration/phase-2c-combined` at merge head `3fa6db29`
+### Verification on `integration/phase-2c-combined` at merge head `ebdd191e`
 
-- `cd backend && pytest -q` → **170 passed**
+- `cd backend && pytest -q` → **172 passed**
 - `cd frontend && npm run lint && npm run typecheck && npm run build` → lint clean, typecheck clean, production build succeeded (19 routes)
 - End-to-end commercial research, zero synthetic evidence:
 
