@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from pathlib import Path
 from typing import Any
 
 from app.engine.errors import GuardrailError
@@ -19,6 +20,16 @@ from app.orchestration.store import ResearchStore
 from app.skills.registry import execute_skill
 
 
+def _dataset_identity(dataset_path: str | None) -> dict[str, Any] | None:
+    if not dataset_path:
+        return None
+    path = Path(dataset_path)
+    if not path.exists():
+        return {"path": dataset_path, "missing": True}
+    stat = path.stat()
+    return {"path": str(path), "mtime_ns": stat.st_mtime_ns, "size": stat.st_size}
+
+
 def _cache_key(request: dict[str, Any], dataset_path: str | None) -> str:
     raw = json.dumps(
         {
@@ -27,6 +38,7 @@ def _cache_key(request: dict[str, Any], dataset_path: str | None) -> str:
             "industry": request.get("industry"),
             "budget": request.get("budget"),
             "dataset": dataset_path,
+            "dataset_identity": _dataset_identity(dataset_path),
             "opportunities": request.get("opportunities"),
             "allow_synthetic": bool(request.get("allow_synthetic")),
             "allow_unknown": bool(request.get("allow_unknown")),

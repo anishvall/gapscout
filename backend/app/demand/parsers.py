@@ -51,7 +51,10 @@ def parse_json_bytes(raw: bytes) -> list[dict[str, Any]]:
         return [row for row in payload if isinstance(row, dict)]
     if isinstance(payload, dict):
         if isinstance(payload.get("reviews"), list):
-            return _flatten_gbp_reviews(payload["reviews"])
+            reviews = [row for row in payload["reviews"] if isinstance(row, dict)]
+            if _looks_like_gbp_reviews(reviews):
+                return _flatten_gbp_reviews(reviews)
+            return reviews
         for key in ("records", "data", "items", "feedback", "responses"):
             if isinstance(payload.get(key), list):
                 return [row for row in payload[key] if isinstance(row, dict)]
@@ -87,6 +90,13 @@ def parse_xls_bytes(raw: bytes) -> list[dict[str, Any]]:
     for row_idx in range(1, sheet.nrows):
         out.append({headers[col]: sheet.cell_value(row_idx, col) for col in range(sheet.ncols)})
     return out
+
+
+def _looks_like_gbp_reviews(reviews: list[dict[str, Any]]) -> bool:
+    for row in reviews[:5]:
+        if row.get("starRating") or row.get("reviewId") or isinstance(row.get("reviewer"), dict):
+            return True
+    return False
 
 
 def _flatten_gbp_reviews(reviews: list[Any]) -> list[dict[str, Any]]:

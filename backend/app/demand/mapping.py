@@ -32,7 +32,7 @@ ALIASES: dict[str, tuple[str, ...]] = {
     "latitude": ("latitude", "lat"),
     "longitude": ("longitude", "lng", "lon", "long"),
     "business_name": ("business_name", "business", "location_name", "store", "merchant"),
-    "category": ("category", "industry", "product_handle", "item"),
+    "category": ("category", "industry"),
     "source_platform": ("source_platform", "source", "platform"),
     "verified_purchase": ("verified_purchase", "verified", "verified_buyer"),
     "repeat_customer": ("repeat_customer", "repeat", "returning_customer"),

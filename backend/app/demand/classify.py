@@ -50,7 +50,6 @@ PATTERNS: dict[str, tuple[str, ...]] = {
     ),
     "stated_willingness_to_pay": (
         r"\b(willing to pay|would pay|pay extra|budget of|up to \$|i'd pay|i would pay)\b",
-        r"\$\s?\d+",
     ),
     "quote_requests": (
         r"\b(quote|estimate|how much|pricing for|bid)\b",

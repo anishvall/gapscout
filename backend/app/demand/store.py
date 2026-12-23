@@ -23,8 +23,13 @@ def save_feedback_records(db: Session, org_id: str, records: list[dict[str, Any]
         content_hash = record.get("content_hash")
         if not content_hash or content_hash in known:
             continue
+        source_id = record.get("id")
+        if source_id not in (None, "") and record.get("external_id") in (None, ""):
+            record["external_id"] = str(source_id)
+        # Database primary keys are server-generated and tenant-safe. Upload `id`
+        # values stay on the payload as external identifiers only.
         row = ConsumerFeedbackRecord(
-            id=record.get("id") or new_id(),
+            id=new_id(),
             org_id=org_id,
             content_hash=content_hash,
             evidence_class=record.get("evidence_class") or "authorized_customer_review",

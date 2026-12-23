@@ -99,7 +99,7 @@ def filter_consumer_records(
                 excluded["city"] += 1
                 continue
         record_zip = normalize_zip(record.get("postal_code") or record.get("zip_code"))
-        if zip_n and record_zip not in {None, zip_n} and record_zip != zip_n:
+        if zip_n and record_zip != zip_n:
             excluded["postal_code"] += 1
             continue
         if radius_active:
