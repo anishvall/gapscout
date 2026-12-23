@@ -22,7 +22,10 @@ def _ids_from_clusters(clusters: list[dict[str, Any]], limit: int = 20) -> list[
 
 def handle_market_discovery(payload: dict[str, Any], market: dict[str, Any]) -> dict[str, Any]:
     query = market["query"]
-    ranked = market["opportunities"][: query.get("opportunities") or 5]
+    ranked = list(market["opportunities"])
+    if market.get("data_origin") == "real_public":
+        ranked = [row for row in ranked if row.get("ranking_eligible") is True]
+    ranked = ranked[: query.get("opportunities") or 5]
     top = ranked[0] if ranked else None
     if market.get("data_origin") == "real_public" and not market.get("sample_size"):
         summary = (
@@ -71,7 +74,7 @@ def handle_market_discovery(payload: dict[str, Any], market: dict[str, Any]) -> 
                     "industry_label": o["industry_label"],
                     "opportunity_score": (
                         o.get("commercial_opportunity_score")
-                        if market.get("ranking_eligible") is False
+                        if market.get("data_origin") == "real_public" or market.get("ranking_eligible") is False
                         else o.get("opportunity_score")
                     ),
                     "sample_size": o["sample_size"],
@@ -225,6 +228,8 @@ def handle_economic_feasibility(payload: dict[str, Any], market: dict[str, Any])
 def handle_opportunity_scoring(payload: dict[str, Any], market: dict[str, Any]) -> dict[str, Any]:
     budget = market["query"].get("budget")
     ranked = list(market["opportunities"])
+    if market.get("data_origin") == "real_public":
+        ranked = [row for row in ranked if row.get("ranking_eligible") is True]
     if budget is not None:
         fitted = [o for o in ranked if (o.get("filters") or {}).get("fits_budget")]
         ranked = fitted or ranked

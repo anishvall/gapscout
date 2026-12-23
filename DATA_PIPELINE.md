@@ -13,7 +13,7 @@
 | San Jose 311 and active building permits | Fully implemented and tested | Real public data. City of San Jose CC0. Civic requests and permits are not customer reviews. |
 | ACS household / commute / tenure context and BFS | Fully implemented and tested | Real public Census data with non-endorsement notice. |
 | Public homepage service-availability audit | Fully implemented and tested | Factual observations after robots.txt checks. Missing fields stay unavailable. |
-| First-party surveys and authorized review exports | Intake schema and templates implemented | Templates are not mixed into San Jose demand counts. Live collection requires founder-authorized intake. |
+| First-party surveys and authorized review exports | Fully implemented and tested | CSV/JSON/XLSX/XLS upload, column mapping, dedup, PII redaction, rights declarations, and manual survey collection. See `docs/PHASE_2C_CONSUMER_DEMAND_SOURCES.md` and `docs/CONSUMER_DATA_PROCUREMENT.md`. |
 | BLS wage context | Planned functionality | Public data still requires checking each dataset's license and attribution rules. |
 
 No platform scraping is implemented. The product must not bypass authentication, robots rules, or access controls.
