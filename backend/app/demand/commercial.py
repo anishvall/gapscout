@@ -15,7 +15,7 @@ from app.demand.snapshot import load_real_demand_snapshot
 from app.demand.website_audit import classify_website_observation
 from app.engine.errors import DatasetError
 from app.engine.guardrails import parse_number
-from app.engine.licensing import REAL_PUBLIC, licensing_for_origin
+from app.engine.licensing import REAL_PUBLIC, commercial_eligibility, licensing_for_origin
 from app.engine.market import parse_location
 from app.engine.public_supply import public_supply
 from app.geo import INDUSTRIES, haversine_miles
@@ -41,11 +41,82 @@ def snapshot_aggregate_statistics_count(snapshot: dict[str, Any]) -> int:
     )
 
 
+def _record_coords(row: dict[str, Any]) -> tuple[Any, Any]:
+    lat = row.get("lat") if row.get("lat") is not None else row.get("latitude")
+    lng = row.get("lng") if row.get("lng") is not None else row.get("longitude")
+    return lat, lng
+
+
+def _has_valid_coords(lat: Any, lng: Any) -> bool:
+    if lat is None or lng is None or lat == "" or lng == "":
+        return False
+    try:
+        lat_f = float(lat)
+        lng_f = float(lng)
+    except (TypeError, ValueError):
+        return False
+    return -90.0 <= lat_f <= 90.0 and -180.0 <= lng_f <= 180.0
+
+
 def _in_radius(lat: Any, lng: Any, origin: dict[str, float], radius: float) -> bool:
+    if not _has_valid_coords(lat, lng):
+        return False
     try:
         return haversine_miles(origin["lat"], origin["lng"], float(lat), float(lng)) <= radius
     except (TypeError, ValueError):
         return False
+
+
+def _filter_commercial_records(
+    rows: list[dict[str, Any]],
+    *,
+    allow_synthetic: bool = False,
+    allow_unknown: bool = False,
+    allow_unverified_public: bool = False,
+) -> tuple[list[dict[str, Any]], dict[str, int]]:
+    """Keep only records whose own commercial eligibility is established."""
+    kept: list[dict[str, Any]] = []
+    excluded = {
+        "excluded_synthetic_commercial": 0,
+        "excluded_unknown_commercial": 0,
+        "excluded_missing_commercial_rights": 0,
+    }
+    for row in rows:
+        eligible, reason = commercial_eligibility(
+            row,
+            allow_synthetic=allow_synthetic,
+            allow_unknown=allow_unknown,
+            allow_unverified_public=allow_unverified_public,
+        )
+        if eligible:
+            kept.append(row)
+            continue
+        if reason in excluded:
+            excluded[reason] += 1
+        else:
+            excluded["excluded_unknown_commercial"] += 1
+    return kept, excluded
+
+
+def _radius_scope_records(
+    rows: list[dict[str, Any]],
+    origin: dict[str, float],
+    radius: float,
+) -> tuple[list[dict[str, Any]], dict[str, int]]:
+    """Radius searches keep only records with valid coordinates inside the radius."""
+    matched: list[dict[str, Any]] = []
+    exclusions = {"missing_coordinates": 0, "insufficient_precision": 0, "outside_radius": 0, "total": 0}
+    for row in rows:
+        lat, lng = _record_coords(row)
+        if not _has_valid_coords(lat, lng):
+            exclusions["missing_coordinates"] += 1
+            continue
+        if not _in_radius(lat, lng, origin, radius):
+            exclusions["outside_radius"] += 1
+            continue
+        matched.append(row)
+    exclusions["total"] = exclusions["missing_coordinates"] + exclusions["insufficient_precision"] + exclusions["outside_radius"]
+    return matched, exclusions
 
 
 def _overture_businesses(origin: dict[str, float], radius: float, industry: str) -> list[dict[str, Any]]:
@@ -76,11 +147,14 @@ def _overture_businesses(origin: dict[str, float], radius: float, industry: str)
                 "lng": row.get("lng"),
                 "is_synthetic": False,
                 "data_origin": "real_public",
+                "commercial_rights": True,
+                "license": "CDLA-Permissive-2.0",
                 "relationship": row.get("relationship"),
                 "source": "overture_places",
             }
         )
-    return out
+    eligible, _excluded = _filter_commercial_records(out)
+    return eligible
 
 
 def _score_public_industries(
@@ -225,17 +299,48 @@ def prepare_real_public_market(payload: dict[str, Any]) -> dict[str, Any]:
         as_int=True,
     )
     origin = parsed["origin"]
-    civic_samples = [
-        row
-        for row in (snapshot.get("civic_311") or {}).get("sample_records") or []
-        if _in_radius(row.get("lat"), row.get("lng"), origin, float(radius))
-    ]
-    audits = [
+    allow_synthetic = bool(payload.get("allow_synthetic"))
+    allow_unknown = bool(payload.get("allow_unknown"))
+    allow_unverified_public = bool(payload.get("allow_unverified_public"))
+    civic_retained = list((snapshot.get("civic_311") or {}).get("sample_records") or [])
+    audit_retained = [
         row
         for row in snapshot.get("website_audits") or []
-        if (industry in ("any", None) or row.get("industry") == industry)
-        and (row.get("lat") is None or _in_radius(row.get("lat"), row.get("lng"), origin, float(radius)))
+        if industry in ("any", None) or row.get("industry") == industry
     ]
+    # Individual commercial eligibility is enforced before geo matching, evidence, scoring, or reports.
+    civic_eligible, civic_rights_exclusions = _filter_commercial_records(
+        civic_retained,
+        allow_synthetic=allow_synthetic,
+        allow_unknown=allow_unknown,
+        allow_unverified_public=allow_unverified_public,
+    )
+    audits_eligible, audit_rights_exclusions = _filter_commercial_records(
+        audit_retained,
+        allow_synthetic=allow_synthetic,
+        allow_unknown=allow_unknown,
+        allow_unverified_public=allow_unverified_public,
+    )
+    civic_samples, civic_geo_exclusions = _radius_scope_records(civic_eligible, origin, float(radius))
+    audits, audit_geo_exclusions = _radius_scope_records(audits_eligible, origin, float(radius))
+    geo_exclusions = {
+        "missing_coordinates": civic_geo_exclusions["missing_coordinates"] + audit_geo_exclusions["missing_coordinates"],
+        "insufficient_precision": civic_geo_exclusions["insufficient_precision"] + audit_geo_exclusions["insufficient_precision"],
+        "outside_radius": civic_geo_exclusions["outside_radius"] + audit_geo_exclusions["outside_radius"],
+        "total": civic_geo_exclusions["total"] + audit_geo_exclusions["total"],
+        "website_missing_coordinates": audit_geo_exclusions["missing_coordinates"],
+        "civic_missing_coordinates": civic_geo_exclusions["missing_coordinates"],
+    }
+    excluded_missing_commercial_rights = (
+        civic_rights_exclusions["excluded_missing_commercial_rights"]
+        + audit_rights_exclusions["excluded_missing_commercial_rights"]
+    )
+    excluded_synthetic_commercial = (
+        civic_rights_exclusions["excluded_synthetic_commercial"] + audit_rights_exclusions["excluded_synthetic_commercial"]
+    )
+    excluded_unknown_commercial = (
+        civic_rights_exclusions["excluded_unknown_commercial"] + audit_rights_exclusions["excluded_unknown_commercial"]
+    )
     businesses = _overture_businesses(origin, float(radius), industry)
     acs = snapshot.get("acs_household_context") or {}
     try:
@@ -322,6 +427,16 @@ def prepare_real_public_market(payload: dict[str, Any]) -> dict[str, Any]:
         "Santa Clara County food-inspection data was evaluated and not ingested because the dataset license is unspecified.",
         f"ACS households in San Jose: {acs.get('households')}. This is demand context, not a review sample.",
     ]
+    if geo_exclusions["missing_coordinates"]:
+        warnings.append(
+            f"{geo_exclusions['missing_coordinates']} radius-scoped records lacked valid latitude or longitude "
+            "and were excluded from commercial evidence."
+        )
+    if excluded_missing_commercial_rights:
+        warnings.append(
+            f"{excluded_missing_commercial_rights} records lacked established commercial processing rights "
+            "and were excluded before evidence, scoring, and reports."
+        )
     limitations = [
         "Zero synthetic consumer records were used.",
         "Customer-review evidence tiers remain unavailable until an authorized review export or first-party survey is supplied.",
@@ -336,12 +451,9 @@ def prepare_real_public_market(payload: dict[str, Any]) -> dict[str, Any]:
     civic_samples_all = (snapshot.get("civic_311") or {}).get("sample_records") or []
     aggregate_statistics_count = snapshot_aggregate_statistics_count(snapshot)
     retained_evidence_records = len(civic_samples_all) + audit_total
+    # Geo matching is computed only after individual commercial eligibility is established.
     geographically_matched_evidence = len(civic_samples) + len(audits)
-    commercially_eligible_evidence = sum(
-        1
-        for row in [*civic_samples, *audits]
-        if row.get("data_origin") == "real_public" and row.get("commercial_rights") is True
-    )
+    commercially_eligible_evidence = geographically_matched_evidence
     coverage = {
         "total_source_records_scanned": civic_total + permit_total + audit_total,
         "aggregate_statistics_count": aggregate_statistics_count,
@@ -433,7 +545,7 @@ def prepare_real_public_market(payload: dict[str, Any]) -> dict[str, Any]:
                 }
                 for b in businesses[:80]
             ],
-            "geo_exclusions": {"missing_coordinates": 0, "insufficient_precision": 0, "outside_radius": 0, "total": 0},
+            "geo_exclusions": geo_exclusions,
             "supply_density_per_city": [
                 {"city": city, "reviews": 0, "businesses": count} for city, count in city_counts.most_common()
             ],
@@ -490,11 +602,11 @@ def prepare_real_public_market(payload: dict[str, Any]) -> dict[str, Any]:
         "licensing": licensing,
         "origin_counts": {"real_public": evidence_count, "synthetic_demo": 0},
         "retained_origin_counts": {"real_public": evidence_count},
-        "excluded_synthetic": 0,
-        "excluded_synthetic_commercial": 0,
-        "excluded_unknown_commercial": 0,
-        "excluded_missing_commercial_rights": 0,
-        "geo_exclusions": {"missing_coordinates": 0, "insufficient_precision": 0, "outside_radius": 0, "total": 0},
+        "excluded_synthetic": excluded_synthetic_commercial,
+        "excluded_synthetic_commercial": excluded_synthetic_commercial,
+        "excluded_unknown_commercial": excluded_unknown_commercial,
+        "excluded_missing_commercial_rights": excluded_missing_commercial_rights,
+        "geo_exclusions": geo_exclusions,
         "warnings": warnings,
         "allow_synthetic": bool(payload.get("allow_synthetic")),
         "allow_unknown": bool(payload.get("allow_unknown")),
@@ -502,12 +614,17 @@ def prepare_real_public_market(payload: dict[str, Any]) -> dict[str, Any]:
         "real_demand": {
             "snapshot_id": dataset_meta.get("snapshot_id"),
             "retrieved_at": dataset_meta.get("retrieved_at"),
-            "civic_311": snapshot.get("civic_311"),
+            "civic_311": {
+                **(snapshot.get("civic_311") or {}),
+                "sample_records": civic_samples,
+                "sample_records_scoped_to_query": True,
+            },
             "building_permits": snapshot.get("building_permits"),
             "acs_household_context": acs,
             "bfs_california": snapshot.get("bfs_california"),
             "bfs_santa_clara_county": snapshot.get("bfs_santa_clara_county"),
             "website_audit_summary": snapshot.get("website_audit_summary"),
+            "website_audits": audits,
             "evidence": evidence,
             "sources": snapshot.get("sources") or [],
             "limitations": limitations,

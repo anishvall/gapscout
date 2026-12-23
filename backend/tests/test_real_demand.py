@@ -614,3 +614,95 @@ def test_snapshot_api_aggregate_count_matches_research(client: TestClient):
     )
     assert api["aggregate_statistics_count"] == market["data_coverage"]["aggregate_statistics_count"]
     assert api["total_source_records_scanned"] == market["data_coverage"]["total_source_records_scanned"]
+
+
+def _mutated_snapshot(tmp_path, mutator):
+    snapshot = json.loads(SNAPSHOT.read_text(encoding="utf-8"))
+    mutator(snapshot)
+    path = tmp_path / "san_jose_real_demand.json"
+    path.write_text(json.dumps(snapshot), encoding="utf-8")
+    return path
+
+
+def test_radius_search_excludes_website_audits_missing_coordinates(tmp_path):
+    missing_id = {"value": None}
+
+    def mutate(snapshot):
+        audit = snapshot["website_audits"][0]
+        missing_id["value"] = audit["id"]
+        audit["lat"] = None
+        audit["lng"] = None
+        audit.pop("latitude", None)
+        audit.pop("longitude", None)
+
+    path = _mutated_snapshot(tmp_path, mutate)
+    market = prepare_market(
+        {"location": "San Jose, CA", "radius_miles": 15, "industry": "any", "dataset_path": str(path)}
+    )
+    evidence_ids = {row.get("id") for row in (market.get("real_demand") or {}).get("evidence") or []}
+    competitor_ids = {row.get("id") for row in market.get("competitors") or []}
+    assert missing_id["value"] not in evidence_ids
+    assert missing_id["value"] not in competitor_ids
+    assert market["geo_exclusions"]["website_missing_coordinates"] >= 1
+    assert market["geo_exclusions"]["missing_coordinates"] >= 1
+    baseline = prepare_market(
+        {"location": "San Jose, CA", "radius_miles": 15, "industry": "any", "dataset_path": str(SNAPSHOT)}
+    )
+    assert market["data_coverage"]["geographically_matched_evidence"] == (
+        baseline["data_coverage"]["geographically_matched_evidence"] - 1
+    )
+
+
+def test_radius_search_excludes_website_audits_missing_only_longitude(tmp_path):
+    missing_id = {"value": None}
+
+    def mutate(snapshot):
+        audit = snapshot["website_audits"][1]
+        missing_id["value"] = audit["id"]
+        audit["lng"] = None
+        audit["longitude"] = None
+
+    path = _mutated_snapshot(tmp_path, mutate)
+    market = prepare_market(
+        {"location": "San Jose, CA", "radius_miles": 15, "dataset_path": str(path)}
+    )
+    evidence_ids = {row.get("id") for row in (market.get("real_demand") or {}).get("evidence") or []}
+    assert missing_id["value"] not in evidence_ids
+    assert market["geo_exclusions"]["website_missing_coordinates"] >= 1
+
+
+def test_commercial_eligibility_is_enforced_before_evidence_and_reports(tmp_path):
+    blocked = {"civic": None, "audit": None}
+
+    def mutate(snapshot):
+        civic = snapshot["civic_311"]["sample_records"][0]
+        audit = snapshot["website_audits"][0]
+        blocked["civic"] = civic["id"]
+        blocked["audit"] = audit["id"]
+        civic["commercial_rights"] = False
+        audit["commercial_rights"] = False
+
+    path = _mutated_snapshot(tmp_path, mutate)
+    market = prepare_market(
+        {"location": "San Jose, CA", "radius_miles": 15, "industry": "any", "dataset_path": str(path)}
+    )
+    evidence_ids = {row.get("id") for row in (market.get("real_demand") or {}).get("evidence") or []}
+    competitor_ids = {row.get("id") for row in market.get("competitors") or []}
+    assert blocked["civic"] not in evidence_ids
+    assert blocked["audit"] not in evidence_ids
+    assert blocked["audit"] not in competitor_ids
+    assert market["excluded_missing_commercial_rights"] >= 2
+    assert market["data_coverage"]["commercially_eligible_evidence"] == len(evidence_ids)
+    store = ResearchStore(tmp_path / "rights.sqlite")
+    job = ResearchOrchestrator(store).submit(
+        {
+            "location": "San Jose, CA",
+            "radius_miles": 15,
+            "industry": "any",
+            "dataset_path": str(path),
+        }
+    )
+    report_blob = json.dumps(job["result"]["report"])
+    assert blocked["civic"] not in report_blob
+    assert blocked["audit"] not in report_blob
+    assert (job["result"]["market"].get("excluded_missing_commercial_rights") or 0) >= 2
