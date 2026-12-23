@@ -25,6 +25,22 @@ from app.intelligence.scoring import data_confidence
 from app.services.geo_intel import geographic_intelligence
 
 
+def snapshot_aggregate_statistics_count(snapshot: dict[str, Any]) -> int:
+    acs = snapshot.get("acs_household_context") or {}
+    return (
+        len((snapshot.get("civic_311") or {}).get("by_service_type") or [])
+        + len((snapshot.get("civic_311") or {}).get("by_department") or [])
+        + len((snapshot.get("building_permits") or {}).get("by_permit_type") or [])
+        + sum(
+            1
+            for key in ("households", "workers_16_plus", "renter_occupied", "housing_units", "work_from_home")
+            if acs.get(key) is not None
+        )
+        + int((snapshot.get("bfs_california") or {}).get("row_count") or 0)
+        + int((snapshot.get("bfs_santa_clara_county") or {}).get("row_count") or 0)
+    )
+
+
 def _in_radius(lat: Any, lng: Any, origin: dict[str, float], radius: float) -> bool:
     try:
         return haversine_miles(origin["lat"], origin["lng"], float(lat), float(lng)) <= radius
@@ -318,14 +334,7 @@ def prepare_real_public_market(payload: dict[str, Any]) -> dict[str, Any]:
     permit_total = int((snapshot.get("building_permits") or {}).get("row_count") or 0)
     audit_total = len(snapshot.get("website_audits") or [])
     civic_samples_all = (snapshot.get("civic_311") or {}).get("sample_records") or []
-    aggregate_statistics_count = (
-        len((snapshot.get("civic_311") or {}).get("by_service_type") or [])
-        + len((snapshot.get("civic_311") or {}).get("by_department") or [])
-        + len((snapshot.get("building_permits") or {}).get("by_permit_type") or [])
-        + sum(1 for key in ("households", "workers_16_plus", "renter_occupied", "housing_units", "work_from_home") if acs.get(key) is not None)
-        + int((snapshot.get("bfs_california") or {}).get("row_count") or 0)
-        + int((snapshot.get("bfs_santa_clara_county") or {}).get("row_count") or 0)
-    )
+    aggregate_statistics_count = snapshot_aggregate_statistics_count(snapshot)
     retained_evidence_records = len(civic_samples_all) + audit_total
     geographically_matched_evidence = len(civic_samples) + len(audits)
     commercially_eligible_evidence = sum(

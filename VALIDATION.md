@@ -148,7 +148,7 @@ Measured live extracts:
 
 Commercial CLI result: `data_origin=real_public`, `synthetic_records=0`, `cost_usd=0.0`, 12 report sections. Review sample size is 0 because no authorized customer reviews were supplied. Scoring v2 therefore leaves review-derived demand, willingness-to-pay, dissatisfaction, and growth unavailable. Commercial opportunity ranking is withheld (`ranking_eligibility=ineligible_missing_consumer_demand`). Supply and ease-of-entry observations are published only as preliminary hypotheses.
 
-Radius population uses the Phase 2A ZCTA-centroid methodology and is not the citywide San Jose ACS count. Website audits emit observation states and do not treat undetected booking or hours as confirmed missing capabilities.
+Radius population uses the Phase 2A ZCTA-centroid methodology and is not the citywide San Jose ACS count. Website audits emit observation states and do not treat undetected booking or hours as confirmed missing capabilities. Snapshot and research coverage counts use the same aggregate-statistics definition.
 
 ## Live geographic verification (2026-12-22)
 

@@ -6,6 +6,7 @@ from app.deps import get_current_user
 from app.models import User
 from app.schemas import DemandQuery
 from app.services.analysis import evidence_for_reviews
+from app.demand.commercial import snapshot_aggregate_statistics_count
 from app.demand.snapshot import load_real_demand_snapshot, snapshot_available
 from app.services.demand import run_demand_query
 
@@ -32,9 +33,7 @@ def san_jose_real_demand(user: User = Depends(get_current_user)):
         "total_source_records_scanned": int((snapshot.get("civic_311") or {}).get("row_count") or 0)
         + int((snapshot.get("building_permits") or {}).get("row_count") or 0)
         + len(snapshot.get("website_audits") or []),
-        "aggregate_statistics_count": len((snapshot.get("civic_311") or {}).get("by_service_type") or [])
-        + len((snapshot.get("building_permits") or {}).get("by_permit_type") or [])
-        + int((snapshot.get("bfs_california") or {}).get("row_count") or 0),
+        "aggregate_statistics_count": snapshot_aggregate_statistics_count(snapshot),
         "retained_evidence_records": len((snapshot.get("civic_311") or {}).get("sample_records") or [])
         + len(snapshot.get("website_audits") or []),
         "geographically_matched_evidence": None,

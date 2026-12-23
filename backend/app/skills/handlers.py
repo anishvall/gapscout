@@ -69,7 +69,11 @@ def handle_market_discovery(payload: dict[str, Any], market: dict[str, Any]) -> 
                 {
                     "industry": o["industry"],
                     "industry_label": o["industry_label"],
-                    "opportunity_score": o.get("commercial_opportunity_score"),
+                    "opportunity_score": (
+                        o.get("commercial_opportunity_score")
+                        if market.get("ranking_eligible") is False
+                        else o.get("opportunity_score")
+                    ),
                     "sample_size": o["sample_size"],
                     "ranking_eligibility": o.get("ranking_eligibility"),
                     "evidence_review_ids": o.get("evidence_review_ids") or [],
@@ -337,19 +341,22 @@ def handle_agency_prospecting(payload: dict[str, Any], market: dict[str, Any]) -
     }
     for row in market["competitors"]:
         if row.get("data_origin") == "real_public":
+            state = row.get("observation_state") or "information_not_observed"
+            if state in {"confirmed_service_availability", "published_information_detected"}:
+                continue
             prospects.append(
                 {
                     "business_id": row["id"],
                     "name": row["name"],
                     "city": row["city"],
                     "industry": row["industry"],
-                    "observed_theme": row.get("observation_state") or "information_not_observed",
+                    "observed_theme": state,
                     "theme_mentions": 0,
                     "review_count": 0,
                     "suggested_service": "verify published service availability before any outreach",
                     "evidence_review_ids": row.get("evidence_review_ids") or [],
                     "observation": row.get("observation"),
-                    "observation_state": row.get("observation_state"),
+                    "observation_state": state,
                     "confirmed_weakness": False,
                 }
             )

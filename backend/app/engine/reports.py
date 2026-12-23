@@ -43,7 +43,11 @@ def _pdf_safe(text: str) -> str:
 def build_report_payload(research: dict[str, Any]) -> dict[str, Any]:
     market = research.get("market") or {}
     query = market.get("query") or research.get("query") or {}
-    opportunities = (research.get("opportunity_scoring") or {}).get("ranked") or market.get("opportunities") or []
+    scoring = research.get("opportunity_scoring") or {}
+    if market.get("ranking_eligible") is False or scoring.get("ranking_eligibility") == "ineligible_missing_consumer_demand":
+        opportunities = []
+    else:
+        opportunities = scoring.get("ranked") or market.get("opportunities") or []
     top_n = query.get("opportunities")
     if top_n is None:
         top_n = 5
@@ -353,10 +357,12 @@ def report_markdown(payload: dict[str, Any]) -> str:
         ]
     lines += ["", "## 3. Ranked business opportunities", ""]
     ranked_section = sections.get("ranked_opportunities") or {}
-    if ranked_section.get("status") == "ineligible" or not (ranked_section.get("items") or []):
+    if ranked_section.get("status") == "ineligible":
         lines.append(
             f"- Ranking unavailable / ineligible. {ranked_section.get('insufficient_data_explanation') or payload.get('insufficient_data_explanation') or ''}"
         )
+    elif not (ranked_section.get("items") or []):
+        lines.append("- No ranked opportunities matched this assignment.")
     for opp in ranked_section.get("items") or []:
         lines.append(
             f"- **{opp.get('industry_label')}**: score {opp.get('commercial_opportunity_score', opp.get('opportunity_score'))} "
@@ -394,12 +400,17 @@ def report_markdown(payload: dict[str, Any]) -> str:
     lines += ["", "## 5. Competitor weaknesses", ""]
     for row in (sections.get("competitor_weaknesses") or {}).get("competitors") or []:
         weaknesses = ", ".join(f"{name} ({count})" for name, count in (row.get("top_weaknesses") or [])[:3])
-        lines.append(
-            f"- {row.get('name')} ({row.get('city')}): n={row.get('review_count')}, "
-            f"observation {row.get('observation_state') or 'review_sample'}, "
-            f"themes: {weaknesses or 'none'}. "
-            f"{row.get('observation') or ''}"
-        )
+        if row.get("data_origin") == "real_public" or row.get("observation_state"):
+            lines.append(
+                f"- {row.get('name')} ({row.get('city')}): observation {row.get('observation_state')}. "
+                f"{row.get('observation') or ''}"
+            )
+        else:
+            lines.append(
+                f"- {row.get('name')} ({row.get('city')}): n={row.get('review_count')}, "
+                f"negative share {row.get('negative_share')}, themes: {weaknesses or 'none'}. "
+                f"Evidence IDs: {', '.join((row.get('evidence_review_ids') or [])[:4])}"
+            )
     lines += ["", "## 6. Supply-demand analysis", ""]
     for item in (sections.get("supply_demand_analysis") or {}).get("items") or []:
         lines.append(

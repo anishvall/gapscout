@@ -165,9 +165,17 @@ def classify_website_observation(audit: dict[str, Any]) -> dict[str, Any]:
     """
     skip = str(audit.get("skip_reason") or "")
     robots = audit.get("robots") or {}
-    if skip == "robots_disallowed" or robots.get("allowed") is False and robots.get("fetched"):
+    robots_status = robots.get("status")
+    if skip == "robots_disallowed" or (
+        robots.get("allowed") is False and robots.get("fetched") and robots_status == 200
+    ):
         access_state = "automated_access_prohibited"
-    elif skip in {"robots_fetch_failed", "invalid_url"} or skip.startswith("fetch_failed") or skip.startswith("http_"):
+    elif (
+        skip in {"robots_fetch_failed", "invalid_url"}
+        or skip.startswith("fetch_failed")
+        or skip.startswith("http_")
+        or (isinstance(robots_status, int) and robots_status >= 400 and robots_status != 404)
+    ):
         access_state = "website_unreachable"
     elif not audit.get("reachable"):
         access_state = "website_unreachable"
@@ -280,7 +288,11 @@ def audit_homepage(
         return result
     result["robots"] = {k: robots.get(k) for k in ("robots_url", "fetched", "status", "allowed", "reason")}
     if not robots.get("allowed"):
-        result["skip_reason"] = "robots_disallowed" if robots.get("fetched") else "robots_fetch_failed"
+        robots_status = robots.get("status")
+        if robots.get("fetched") and robots_status == 200:
+            result["skip_reason"] = "robots_disallowed"
+        else:
+            result["skip_reason"] = "robots_fetch_failed"
         result["reachable"] = False
         result.update(classify_website_observation(result))
         return result

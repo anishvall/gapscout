@@ -558,3 +558,59 @@ def test_social_host_check_does_not_match_unrelated_domains():
     )
     assert result["status"] == "published"
     assert any("fedex.com" in link for link in result["links"])
+
+
+def test_robots_http_error_is_unreachable_not_prohibited():
+    state = classify_website_observation(
+        {
+            "reachable": False,
+            "skip_reason": "robots_fetch_failed",
+            "robots": {"allowed": False, "fetched": True, "status": 403},
+        }
+    )
+    assert state["observation_state"] == "website_unreachable"
+
+
+def test_market_discovery_keeps_demo_opportunity_scores():
+    from app.engine.dataset import default_dataset_path
+
+    result = execute_skill(
+        "market-discovery",
+        {
+            "location": "San Jose, CA",
+            "radius_miles": 15,
+            "industry": "any",
+            "dataset_path": str(default_dataset_path()),
+            "allow_synthetic": True,
+        },
+    )
+    assert result["status"] == "ok"
+    scores = [item.get("opportunity_score") for item in result["result"]["candidate_industries"]]
+    assert scores and all(score is not None for score in scores)
+
+
+def test_withheld_ranking_is_not_restored_in_report(tmp_path):
+    store = ResearchStore(tmp_path / "withheld.sqlite")
+    job = ResearchOrchestrator(store).submit(
+        {
+            "location": "San Jose, CA",
+            "radius_miles": 15,
+            "dataset_path": str(SNAPSHOT),
+        }
+    )
+    report = job["result"]["report"]
+    assert report["sections"]["ranked_opportunities"]["items"] == []
+    assert report["sections"]["supply_demand_analysis"]["items"] == []
+    md = render_research_report(job["result"], fmt="md")
+    assert "negative share" not in md or "observation" in md
+
+
+def test_snapshot_api_aggregate_count_matches_research(client: TestClient):
+    user = register(client, "coverage@example.com", "Coverage Org")
+    headers = auth_header(user["access_token"])
+    api = client.get("/api/demand/real-public/san-jose", headers=headers).json()
+    market = prepare_market(
+        {"location": "San Jose, CA", "radius_miles": 15, "dataset_path": str(SNAPSHOT)}
+    )
+    assert api["aggregate_statistics_count"] == market["data_coverage"]["aggregate_statistics_count"]
+    assert api["total_source_records_scanned"] == market["data_coverage"]["total_source_records_scanned"]
