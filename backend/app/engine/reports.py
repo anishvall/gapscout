@@ -126,6 +126,14 @@ def build_report_payload(research: dict[str, Any]) -> dict[str, Any]:
             "requests": demand.get("requests") or market.get("requests") or [],
             "complaints": demand.get("complaints") or market.get("complaints") or [],
             "evidence": demand.get("evidence") or [],
+            "real_public_evidence": (market.get("real_demand") or {}).get("evidence") or demand.get("real_public_evidence") or [],
+            "civic_311": (market.get("real_demand") or {}).get("civic_311"),
+            "acs_household_context": (market.get("real_demand") or {}).get("acs_household_context"),
+            "website_audit_summary": (market.get("real_demand") or {}).get("website_audit_summary"),
+            "note": (
+                "Review-derived customer demand is reported separately from civic 311 requests, "
+                "ACS household context, and public website service-availability observations."
+            ),
         },
         "competitor_weaknesses": {
             "title": SECTION_TITLES[4],
@@ -200,6 +208,7 @@ def build_report_payload(research: dict[str, Any]) -> dict[str, Any]:
             "is_synthetic": is_synthetic,
             "disclaimer": disclaimer,
             "citations": citations,
+            "sources": (market.get("real_demand") or {}).get("sources") or [],
             "provenance_note": dataset.get("provenance_note"),
             "origin_counts": provenance["origin_counts"],
             "excluded_synthetic": provenance["excluded_synthetic"],
@@ -246,6 +255,7 @@ def report_markdown(payload: dict[str, Any]) -> str:
         f"- Radius: {(payload.get('query') or {}).get('radius_miles')} miles",
         f"- Industry: {(payload.get('query') or {}).get('industry')}",
         f"- Data origin: {payload.get('data_origin')}",
+        f"- Synthetic records: {(payload.get('provenance') or {}).get('origin_counts', {}).get('synthetic_demo', 0)}",
         f"- Provider: {payload.get('provider')} · Cost USD: {payload.get('cost_usd')}",
         f"- Origin counts: {(payload.get('provenance') or {}).get('origin_counts')}",
         f"- Pre-filter origin: {(payload.get('provenance') or {}).get('pre_filter_data_origin')}",
@@ -286,8 +296,28 @@ def report_markdown(payload: dict[str, Any]) -> str:
         examples = "; ".join(str(x) for x in (req.get("examples") or [])[:2])
         lines.append(f"- {req.get('kind')}: {req.get('count')} mentions. Examples: {examples}. Evidence IDs: {ids}")
     for ev in (demand.get("evidence") or [])[:8]:
+        if not ev.get("review_id"):
+            continue
         excerpt = (ev.get("text") or "")[:180]
         lines.append(f"- Review {ev.get('review_id')} ({ev.get('business_name')}): \"{excerpt}\"")
+    civic = demand.get("civic_311") or {}
+    if civic:
+        lines.append(
+            f"- Civic 311 source: {civic.get('row_count')} San Jose service requests; "
+            f"sample citations {len(civic.get('sample_records') or [])}. Not customer reviews."
+        )
+    acs = demand.get("acs_household_context") or {}
+    if acs:
+        lines.append(
+            f"- ACS household context: {acs.get('households')} households, "
+            f"{acs.get('renter_occupied')} renter-occupied units. Not purchasing transactions."
+        )
+    for ev in (demand.get("real_public_evidence") or [])[:8]:
+        excerpt = (ev.get("text") or ev.get("claim") or "")[:180]
+        lines.append(
+            f"- {ev.get('evidence_class')} {ev.get('id')}: {excerpt} "
+            f"Source: {ev.get('source_url') or ev.get('source')}"
+        )
     lines += ["", "## 5. Competitor weaknesses", ""]
     for row in (sections.get("competitor_weaknesses") or {}).get("competitors") or []:
         weaknesses = ", ".join(f"{name} ({count})" for name, count in (row.get("top_weaknesses") or [])[:3])

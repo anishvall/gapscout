@@ -1,0 +1,3830 @@
+{
+  "dataset": {
+    "name": "San Jose real-public demand and service-availability snapshot",
+    "dataset_kind": "real_demand_snapshot",
+    "snapshot_id": "san-jose-real-demand-2026-12-23T00:23:07+00:00",
+    "data_origin": "real_public",
+    "commercial_rights": true,
+    "is_synthetic": false,
+    "city": "San Jose",
+    "state": "CA",
+    "retrieved_at": "2026-12-23T00:23:07+00:00",
+    "license": "Mixed public sources: San Jose CC0, Census public domain, Overture CDLA-Permissive-2.0/Apache-2.0, factual public homepage observations.",
+    "attribution": "City of San Jose Open Data (CC0); U.S. Census Bureau ACS and Business Formation Statistics (not endorsed by the Census Bureau); Overture Maps Places; public business homepages after robots.txt checks.",
+    "cost_usd": 0.0,
+    "path": "backend/data/real_demand/san_jose_real_demand.json"
+  },
+  "robots": {
+    "sanjose_open_data": {
+      "url": "https://data.sanjoseca.gov/robots.txt",
+      "http_status": 200,
+      "body": "User-Agent: *\nAllow: /\nDisallow: /api/\nDisallow: /datastore/\nDisallow: /sign-in\nDisallow: /dashboard\nDisallow: /admin\nDisallow: /datasets?\nDisallow: /dataset?\n\nSitemap: https://data.sanjoseca.gov/sitemap.xml\n",
+      "note": "robots.txt disallows generic /api/ crawling. The portal developer documentation publishes the specific CSV download URL used here for licensed public files. Only those documented file downloads were requested."
+    }
+  },
+  "sources": [
+    {
+      "source_id": "sanjose_311",
+      "source_name": "City of San Jose 311 Service Request Data",
+      "license": "CC0 1.0 Universal (CC0 1.0) Public Domain Dedication",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attribution_text": "City of San Jose Open Data Portal, data.sanjoseca.gov. Dataset license CC0 1.0. Not an official City endorsement of GapScout findings.",
+      "commercial_use": "allowed_with_attribution",
+      "commercial_rights": true,
+      "data_origin": "real_public",
+      "evidence_class": "civic_service_request",
+      "source_url": "https://data.sanjoseca.gov/api/public/catalog/resources/01a2587e-7209-7164-924b-85192f0e3488/download?format=csv",
+      "dataset_page": "https://data.sanjoseca.gov/dataset/311-service-request-data",
+      "dataset_page_status": 200,
+      "retrieved_at": "2026-12-23T00:23:07+00:00",
+      "row_count": 327895,
+      "release": "2026 Service Requests CSV, daily update"
+    },
+    {
+      "source_id": "sanjose_building_permits",
+      "source_name": "City of San Jose Active Building Permits",
+      "license": "CC0 1.0 Universal (CC0 1.0) Public Domain Dedication",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attribution_text": "City of San Jose Open Data Portal, data.sanjoseca.gov. Dataset license CC0 1.0. Not an official City endorsement of GapScout findings.",
+      "commercial_use": "allowed_with_attribution",
+      "commercial_rights": true,
+      "data_origin": "real_public",
+      "evidence_class": "public_permit_activity",
+      "source_url": "https://data.sanjoseca.gov/api/public/catalog/resources/01a2587e-740f-77fe-9757-1539fb23a483/download?format=csv",
+      "dataset_page": "https://data.sanjoseca.gov/dataset/active-building-permits",
+      "dataset_page_status": 200,
+      "retrieved_at": "2026-12-23T00:23:10+00:00",
+      "row_count": 17168,
+      "release": "Active Building Permits CSV, daily update"
+    },
+    {
+      "source_id": "census_acs",
+      "source_name": "U.S. Census Bureau American Community Survey 5-year estimates",
+      "license": "U.S. Government work / public domain (17 U.S.C. 105); Census citation and non-endorsement rules apply",
+      "license_url": "https://www.census.gov/data/developers/about/terms-of-service.html",
+      "attribution_text": "This product uses U.S. Census Bureau data and is not endorsed or certified by the Census Bureau. Conclusions drawn from analysis of Census Bureau data are the sole responsibility of GapScout.",
+      "commercial_use": "allowed_with_attribution",
+      "commercial_rights": true,
+      "data_origin": "real_public",
+      "evidence_class": "acs_household_demand_context",
+      "source_urls": [
+        "https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF/data/5YRData/acsdt5y2024-b11001.dat",
+        "https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF/data/5YRData/acsdt5y2024-b08301.dat",
+        "https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF/data/5YRData/acsdt5y2024-b25003.dat",
+        "https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF/data/5YRData/acsdt5y2024-b25001.dat"
+      ],
+      "retrieved_at": "2026-12-23T00:23:12+00:00",
+      "release": "2020-2024 ACS 5-year"
+    },
+    {
+      "source_id": "census_bfs",
+      "source_name": "U.S. Census Bureau Business Formation Statistics",
+      "license": "U.S. Government work / public domain (17 U.S.C. 105); Census citation and non-endorsement rules apply",
+      "license_url": "https://www.census.gov/econ/bfs/about_the_data.html",
+      "attribution_text": "This product uses U.S. Census Bureau data and is not endorsed or certified by the Census Bureau. Conclusions drawn from analysis of Census Bureau data are the sole responsibility of GapScout.",
+      "commercial_use": "allowed_with_attribution",
+      "commercial_rights": true,
+      "data_origin": "real_public",
+      "evidence_class": "business_formation_activity",
+      "source_url": "https://www.census.gov/econ/bfs/csv/bfs_monthly.csv",
+      "retrieved_at": "2026-12-23T00:23:12+00:00",
+      "row_count": 485,
+      "county_source_url": "https://www.census.gov/econ/bfs/xlsx/bfs_county_apps_annual.xlsx",
+      "county_available": true
+    },
+    {
+      "source_id": "overture_websites",
+      "source_name": "Overture Maps Places website URLs",
+      "license": "CDLA-Permissive-2.0 and Apache-2.0 (no OSM share-alike)",
+      "license_url": "https://docs.overturemaps.org/attribution/",
+      "attribution_text": "Place locations and published website URLs from Overture Maps Foundation Places. CDLA-Permissive-2.0 / Apache-2.0. Places contains no OpenStreetMap data.",
+      "commercial_use": "allowed_with_attribution",
+      "commercial_rights": true,
+      "data_origin": "real_public",
+      "evidence_class": "public_place_website",
+      "source_url": "s3://overturemaps-us-west-2/release/2026-12-16.0/theme=places/type=place/",
+      "release": "2026-12-16.0",
+      "matched_with_website": 8042
+    },
+    {
+      "source_id": "public_website_audit",
+      "source_name": "Public business homepage service-availability audit",
+      "license": "Factual observations from publicly reachable pages after robots.txt checks. Page copyright remains with the site owner.",
+      "license_url": null,
+      "attribution_text": "Homepage URL, retrieval timestamp, robots.txt outcome, and extracted public attributes only.",
+      "commercial_use": "factual_public_observation",
+      "commercial_rights": true,
+      "data_origin": "real_public",
+      "evidence_class": "public_service_availability",
+      "retrieved_at": "2026-12-23T00:23:07+00:00",
+      "audited": 50
+    }
+  ],
+  "civic_311": {
+    "source": {
+      "source_id": "sanjose_311",
+      "source_name": "City of San Jose 311 Service Request Data",
+      "license": "CC0 1.0 Universal (CC0 1.0) Public Domain Dedication",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attribution_text": "City of San Jose Open Data Portal, data.sanjoseca.gov. Dataset license CC0 1.0. Not an official City endorsement of GapScout findings.",
+      "commercial_use": "allowed_with_attribution",
+      "commercial_rights": true,
+      "data_origin": "real_public",
+      "evidence_class": "civic_service_request"
+    },
+    "source_url": "https://data.sanjoseca.gov/api/public/catalog/resources/01a2587e-7209-7164-924b-85192f0e3488/download?format=csv",
+    "dataset_page": "https://data.sanjoseca.gov/dataset/311-service-request-data",
+    "retrieved_at": "2026-12-23T00:23:07+00:00",
+    "row_count": 327895,
+    "dated_count": 327895,
+    "with_coordinates": 327895,
+    "by_service_type": [
+      [
+        "Junk pickup",
+        90634
+      ],
+      [
+        "Other Issues",
+        54417
+      ],
+      [
+        "Graffiti",
+        36910
+      ],
+      [
+        "Vehicle Concerns",
+        32414
+      ],
+      [
+        "RGR?CCC",
+        30450
+      ],
+      [
+        "Illegal Dumping",
+        28934
+      ],
+      [
+        "Container Issues",
+        19820
+      ],
+      [
+        "unspecified",
+        7597
+      ],
+      [
+        "Streetlight Outage",
+        6925
+      ],
+      [
+        "Water",
+        5434
+      ],
+      [
+        "Missed Collection",
+        5418
+      ],
+      [
+        "Encampment Concerns",
+        5379
+      ],
+      [
+        "Pothole",
+        1917
+      ],
+      [
+        "Illegal Fireworks",
+        808
+      ],
+      [
+        "Start New Services",
+        344
+      ],
+      [
+        "Street Sweeping Service",
+        222
+      ],
+      [
+        "Community WiFi",
+        153
+      ],
+      [
+        "Eviction Prevention",
+        57
+      ],
+      [
+        "Storm/Sewer Water",
+        57
+      ],
+      [
+        "Garbage and Recycling",
+        4
+      ],
+      [
+        "Abandoned Vehicle",
+        1
+      ]
+    ],
+    "by_department": [
+      [
+        "unspecified",
+        123369
+      ],
+      [
+        "ESD",
+        73958
+      ],
+      [
+        "DOT",
+        54884
+      ],
+      [
+        "Parks and Recreation",
+        37596
+      ],
+      [
+        "Information Technology",
+        6874
+      ],
+      [
+        "BSJ",
+        6037
+      ],
+      [
+        "External",
+        4253
+      ],
+      [
+        "HSG",
+        3128
+      ],
+      [
+        "Code Enforcement",
+        2666
+      ],
+      [
+        "Police",
+        2365
+      ],
+      [
+        "Finance",
+        2319
+      ],
+      [
+        "Housing",
+        2078
+      ],
+      [
+        "Planning Building",
+        2077
+      ],
+      [
+        "Animal Care & Services",
+        1322
+      ],
+      [
+        "CCC",
+        1207
+      ]
+    ],
+    "by_status": {
+      "Closed": 281913,
+      "Open": 32036,
+      "In Progress": 12664,
+      "ReAssigned": 1277,
+      "Referred": 5
+    },
+    "sample_records": [
+      {
+        "id": "sj311-2117594",
+        "evidence_class": "civic_service_request",
+        "data_origin": "real_public",
+        "commercial_rights": true,
+        "is_customer_review": false,
+        "is_verified_transaction": false,
+        "service_type": "Other Issues",
+        "department": "Police",
+        "status": "Closed",
+        "lat": 37.399977000001,
+        "lng": -121.925974500002,
+        "created_at": "1/1/2026 12:01:31 AM",
+        "source": "sanjose_311",
+        "source_url": "https://data.sanjoseca.gov/api/public/catalog/resources/01a2587e-7209-7164-924b-85192f0e3488/download?format=csv",
+        "license": "CC0 1.0 Universal (CC0 1.0) Public Domain Dedication",
+        "retrieved_at": "2026-12-23T00:23:07+00:00",
+        "city": "San Jose",
+        "text": "San Jose 311 civic service request: Other Issues (Police, Closed). Not a customer review."
+      },
+      {
+        "id": "sj311-2117595",
+        "evidence_class": "civic_service_request",
+        "data_origin": "real_public",
+        "commercial_rights": true,
+        "is_customer_review": false,
+        "is_verified_transaction": false,
+        "service_type": "Illegal Fireworks",
+        "department": "Code Enforcement",
+        "status": "Closed",
+        "lat": 37.349721000001,
+        "lng": -121.801437000002,
+        "created_at": "1/1/2026 12:06:39 AM",
+        "source": "sanjose_311",
+        "source_url": "https://data.sanjoseca.gov/api/public/catalog/resources/01a2587e-7209-7164-924b-85192f0e3488/download?format=csv",
+        "license": "CC0 1.0 Universal (CC0 1.0) Public Domain Dedication",
+        "retrieved_at": "2026-12-23T00:23:07+00:00",
+        "city": "San Jose",
+        "text": "San Jose 311 civic service request: Illegal Fireworks (Code Enforcement, Closed). Not a customer review."
+      },
+      {
+        "id": "sj311-2117596",
+        "evidence_class": "civic_service_request",
+        "data_origin": "real_public",
+        "commercial_rights": true,
+        "is_customer_review": false,
+        "is_verified_transaction": false,
+        "service_type": "Illegal Fireworks",
+        "department": "Code Enforcement",
+        "status": "Closed",
+        "lat": 37.257876000001,
+        "lng": -121.819990500002,
+        "created_at": "1/1/2026 12:06:40 AM",
+        "source": "sanjose_311",
+        "source_url": "https://data.sanjoseca.gov/api/public/catalog/resources/01a2587e-7209-7164-924b-85192f0e3488/download?format=csv",
+        "license": "CC0 1.0 Universal (CC0 1.0) Public Domain Dedication",
+        "retrieved_at": "2026-12-23T00:23:07+00:00",
+        "city": "San Jose",
+        "text": "San Jose 311 civic service request: Illegal Fireworks (Code Enforcement, Closed). Not a customer review."
+      },
+      {
+        "id": "sj311-2117597",
+        "evidence_class": "civic_service_request",
+        "data_origin": "real_public",
+        "commercial_rights": true,
+        "is_customer_review": false,
+        "is_verified_transaction": false,
+        "service_type": "Illegal Fireworks",
+        "department": "Code Enforcement",
+        "status": "Closed",
+        "lat": 37.290681000001,
+        "lng": -121.824391500002,
+        "created_at": "1/1/2026 12:08:21 AM",
+        "source": "sanjose_311",
+        "source_url": "https://data.sanjoseca.gov/api/public/catalog/resources/01a2587e-7209-7164-924b-85192f0e3488/download?format=csv",
+        "license": "CC0 1.0 Universal (CC0 1.0) Public Domain Dedication",
+        "retrieved_at": "2026-12-23T00:23:07+00:00",
+        "city": "San Jose",
+        "text": "San Jose 311 civic service request: Illegal Fireworks (Code Enforcement, Closed). Not a customer review."
+      },
+      {
+        "id": "sj311-2117598",
+        "evidence_class": "civic_service_request",
+        "data_origin": "real_public",
+        "commercial_rights": true,
+        "is_customer_review": false,
+        "is_verified_transaction": false,
+        "service_type": "Illegal Fireworks",
+        "department": "Code Enforcement",
+        "status": "Closed",
+        "lat": 37.353510000001,
+        "lng": -121.859721000002,
+        "created_at": "1/1/2026 12:08:28 AM",
+        "source": "sanjose_311",
+        "source_url": "https://data.sanjoseca.gov/api/public/catalog/resources/01a2587e-7209-7164-924b-85192f0e3488/download?format=csv",
+        "license": "CC0 1.0 Universal (CC0 1.0) Public Domain Dedication",
+        "retrieved_at": "2026-12-23T00:23:07+00:00",
+        "city": "San Jose",
+        "text": "San Jose 311 civic service request: Illegal Fireworks (Code Enforcement, Closed). Not a customer review."
+      },
+      {
+        "id": "sj311-2117599",
+        "evidence_class": "civic_service_request",
+        "data_origin": "real_public",
+        "commercial_rights": true,
+        "is_customer_review": false,
+        "is_verified_transaction": false,
+        "service_type": "Illegal Fireworks",
+        "department": "Code Enforcement",
+        "status": "Closed",
+        "lat": 37.246734000001,
+        "lng": -121.876470000002,
+        "created_at": "1/1/2026 12:09:36 AM",
+        "source": "sanjose_311",
+        "source_url": "https://data.sanjoseca.gov/api/public/catalog/resources/01a2587e-7209-7164-924b-85192f0e3488/download?format=csv",
+        "license": "CC0 1.0 Universal (CC0 1.0) Public Domain Dedication",
+        "retrieved_at": "2026-12-23T00:23:07+00:00",
+        "city": "San Jose",
+        "text": "San Jose 311 civic service request: Illegal Fireworks (Code Enforcement, Closed). Not a customer review."
+      },
+      {
+        "id": "sj311-2117600",
+        "evidence_class": "civic_service_request",
+        "data_origin": "real_public",
+        "commercial_rights": true,
+        "is_customer_review": false,
+        "is_verified_transaction": false,
+        "service_type": "Illegal Fireworks",
+        "department": "Code Enforcement",
+        "status": "Closed",
+        "lat": 37.350558000001,
+        "lng": -121.882333500002,
+        "created_at": "1/1/2026 12:09:52 AM",
+        "source": "sanjose_311",
+        "source_url": "https://data.sanjoseca.gov/api/public/catalog/resources/01a2587e-7209-7164-924b-85192f0e3488/download?format=csv",
+        "license": "CC0 1.0 Universal (CC0 1.0) Public Domain Dedication",
+        "retrieved_at": "2026-12-23T00:23:07+00:00",
+        "city": "San Jose",
+        "text": "San Jose 311 civic service request: Illegal Fireworks (Code Enforcement, Closed). Not a customer review."
+      },
+      {
+        "id": "sj311-2117601",
+        "evidence_class": "civic_service_request",
+        "data_origin": "real_public",
+        "commercial_rights": true,
+        "is_customer_review": false,
+        "is_verified_transaction": false,
+        "service_type": "Illegal Fireworks",
+        "department": "Code Enforcement",
+        "status": "Closed",
+        "lat": 37.355517000001,
+        "lng": -121.826938500002,
+        "created_at": "1/1/2026 12:10:02 AM",
+        "source": "sanjose_311",
+        "source_url": "https://data.sanjoseca.gov/api/public/catalog/resources/01a2587e-7209-7164-924b-85192f0e3488/download?format=csv",
+        "license": "CC0 1.0 Universal (CC0 1.0) Public Domain Dedication",
+        "retrieved_at": "2026-12-23T00:23:07+00:00",
+        "city": "San Jose",
+        "text": "San Jose 311 civic service request: Illegal Fireworks (Code Enforcement, Closed). Not a customer review."
+      },
+      {
+        "id": "sj311-2117602",
+        "evidence_class": "civic_service_request",
+        "data_origin": "real_public",
+        "commercial_rights": true,
+        "is_customer_review": false,
+        "is_verified_transaction": false,
+        "service_type": "Illegal Fireworks",
+        "department": "Code Enforcement",
+        "status": "Closed",
+        "lat": 37.299573000001,
+        "lng": -121.952331000002,
+        "created_at": "1/1/2026 12:10:20 AM",
+        "source": "sanjose_311",
+        "source_url": "https://data.sanjoseca.gov/api/public/catalog/resources/01a2587e-7209-7164-924b-85192f0e3488/download?format=csv",
+        "license": "CC0 1.0 Universal (CC0 1.0) Public Domain Dedication",
+        "retrieved_at": "2026-12-23T00:23:07+00:00",
+        "city": "San Jose",
+        "text": "San Jose 311 civic service request: Illegal Fireworks (Code Enforcement, Closed). Not a customer review."
+      },
+      {
+        "id": "sj311-2117603",
+        "evidence_class": "civic_service_request",
+        "data_origin": "real_public",
+        "commercial_rights": true,
+        "is_customer_review": false,
+        "is_verified_transaction": false,
+        "service_type": "Illegal Fireworks",
+        "department": "Code Enforcement",
+        "status": "Closed",
+        "lat": 37.291698000001,
+        "lng": -121.976968500002,
+        "created_at": "1/1/2026 12:12:35 AM",
+        "source": "sanjose_311",
+        "source_url": "https://data.sanjoseca.gov/api/public/catalog/resources/01a2587e-7209-7164-924b-85192f0e3488/download?format=csv",
+        "license": "CC0 1.0 Universal (CC0 1.0) Public Domain Dedication",
+        "retrieved_at": "2026-12-23T00:23:07+00:00",
+        "city": "San Jose",
+        "text": "San Jose 311 civic service request: Illegal Fireworks (Code Enforcement, Closed). Not a customer review."
+      },
+      {
+        "id": "sj311-2117604",
+        "evidence_class": "civic_service_request",
+        "data_origin": "real_public",
+        "commercial_rights": true,
+        "is_customer_review": false,
+        "is_verified_transaction": false,
+        "service_type": "Illegal Fireworks",
+        "department": "Code Enforcement",
+        "status": "Closed",
+        "lat": 37.334412000001,
+        "lng": -121.937269500002,
+        "created_at": "1/1/2026 12:13:01 AM",
+        "source": "sanjose_311",
+        "source_url": "https://data.sanjoseca.gov/api/public/catalog/resources/01a2587e-7209-7164-924b-85192f0e3488/download?format=csv",
+        "license": "CC0 1.0 Universal (CC0 1.0) Public Domain Dedication",
+        "retrieved_at": "2026-12-23T00:23:07+00:00",
+        "city": "San Jose",
+        "text": "San Jose 311 civic service request: Illegal Fireworks (Code Enforcement, Closed). Not a customer review."
+      },
+      {
+        "id": "sj311-2117605",
+        "evidence_class": "civic_service_request",
+        "data_origin": "real_public",
+        "commercial_rights": true,
+        "is_customer_review": false,
+        "is_verified_transaction": false,
+        "service_type": "Illegal Fireworks",
+        "department": "Code Enforcement",
+        "status": "Closed",
+        "lat": 37.244313000001,
+        "lng": -121.862110500002,
+        "created_at": "1/1/2026 12:13:17 AM",
+        "source": "sanjose_311",
+        "source_url": "https://data.sanjoseca.gov/api/public/catalog/resources/01a2587e-7209-7164-924b-85192f0e3488/download?format=csv",
+        "license": "CC0 1.0 Universal (CC0 1.0) Public Domain Dedication",
+        "retrieved_at": "2026-12-23T00:23:07+00:00",
+        "city": "San Jose",
+        "text": "San Jose 311 civic service request: Illegal Fireworks (Code Enforcement, Closed). Not a customer review."
+      },
+      {
+        "id": "sj311-2117606",
+        "evidence_class": "civic_service_request",
+        "data_origin": "real_public",
+        "commercial_rights": true,
+        "is_customer_review": false,
+        "is_verified_transaction": false,
+        "service_type": "Other Issues",
+        "department": "Information Technology",
+        "status": "Closed",
+        "lat": 0.0,
+        "lng": 0.0,
+        "created_at": "1/1/2026 12:14:55 AM",
+        "source": "sanjose_311",
+        "source_url": "https://data.sanjoseca.gov/api/public/catalog/resources/01a2587e-7209-7164-924b-85192f0e3488/download?format=csv",
+        "license": "CC0 1.0 Universal (CC0 1.0) Public Domain Dedication",
+        "retrieved_at": "2026-12-23T00:23:07+00:00",
+        "city": "San Jose",
+        "text": "San Jose 311 civic service request: Other Issues (Information Technology, Closed). Not a customer review."
+      },
+      {
+        "id": "sj311-2117607",
+        "evidence_class": "civic_service_request",
+        "data_origin": "real_public",
+        "commercial_rights": true,
+        "is_customer_review": false,
+        "is_verified_transaction": false,
+        "service_type": "Illegal Fireworks",
+        "department": "Code Enforcement",
+        "status": "Closed",
+        "lat": 37.354077000001,
+        "lng": -121.886014500002,
+        "created_at": "1/1/2026 12:15:06 AM",
+        "source": "sanjose_311",
+        "source_url": "https://data.sanjoseca.gov/api/public/catalog/resources/01a2587e-7209-7164-924b-85192f0e3488/download?format=csv",
+        "license": "CC0 1.0 Universal (CC0 1.0) Public Domain Dedication",
+        "retrieved_at": "2026-12-23T00:23:07+00:00",
+        "city": "San Jose",
+        "text": "San Jose 311 civic service request: Illegal Fireworks (Code Enforcement, Closed). Not a customer review."
+      },
+      {
+        "id": "sj311-2117608",
+        "evidence_class": "civic_service_request",
+        "data_origin": "real_public",
+        "commercial_rights": true,
+        "is_customer_review": false,
+        "is_verified_transaction": false,
+        "service_type": "Illegal Fireworks",
+        "department": "Code Enforcement",
+        "status": "Closed",
+        "lat": 37.231200000001,
+        "lng": -121.803484500002,
+        "created_at": "1/1/2026 12:17:00 AM",
+        "source": "sanjose_311",
+        "source_url": "https://data.sanjoseca.gov/api/public/catalog/resources/01a2587e-7209-7164-924b-85192f0e3488/download?format=csv",
+        "license": "CC0 1.0 Universal (CC0 1.0) Public Domain Dedication",
+        "retrieved_at": "2026-12-23T00:23:07+00:00",
+        "city": "San Jose",
+        "text": "San Jose 311 civic service request: Illegal Fireworks (Code Enforcement, Closed). Not a customer review."
+      },
+      {
+        "id": "sj311-2117609",
+        "evidence_class": "civic_service_request",
+        "data_origin": "real_public",
+        "commercial_rights": true,
+        "is_customer_review": false,
+        "is_verified_transaction": false,
+        "service_type": "Illegal Fireworks",
+        "department": "Code Enforcement",
+        "status": "Closed",
+        "lat": 37.330011000001,
+        "lng": -121.941171000002,
+        "created_at": "1/1/2026 12:17:29 AM",
+        "source": "sanjose_311",
+        "source_url": "https://data.sanjoseca.gov/api/public/catalog/resources/01a2587e-7209-7164-924b-85192f0e3488/download?format=csv",
+        "license": "CC0 1.0 Universal (CC0 1.0) Public Domain Dedication",
+        "retrieved_at": "2026-12-23T00:23:07+00:00",
+        "city": "San Jose",
+        "text": "San Jose 311 civic service request: Illegal Fireworks (Code Enforcement, Closed). Not a customer review."
+      },
+      {
+        "id": "sj311-2117610",
+        "evidence_class": "civic_service_request",
+        "data_origin": "real_public",
+        "commercial_rights": true,
+        "is_customer_review": false,
+        "is_verified_transaction": false,
+        "service_type": "Illegal Fireworks",
+        "department": "Code Enforcement",
+        "status": "Closed",
+        "lat": 37.273212000001,
+        "lng": -121.917915000002,
+        "created_at": "1/1/2026 12:21:49 AM",
+        "source": "sanjose_311",
+        "source_url": "https://data.sanjoseca.gov/api/public/catalog/resources/01a2587e-7209-7164-924b-85192f0e3488/download?format=csv",
+        "license": "CC0 1.0 Universal (CC0 1.0) Public Domain Dedication",
+        "retrieved_at": "2026-12-23T00:23:07+00:00",
+        "city": "San Jose",
+        "text": "San Jose 311 civic service request: Illegal Fireworks (Code Enforcement, Closed). Not a customer review."
+      },
+      {
+        "id": "sj311-2117611",
+        "evidence_class": "civic_service_request",
+        "data_origin": "real_public",
+        "commercial_rights": true,
+        "is_customer_review": false,
+        "is_verified_transaction": false,
+        "service_type": "Illegal Fireworks",
+        "department": "Code Enforcement",
+        "status": "Closed",
+        "lat": 37.249938000001,
+        "lng": -121.882878000002,
+        "created_at": "1/1/2026 12:21:55 AM",
+        "source": "sanjose_311",
+        "source_url": "https://data.sanjoseca.gov/api/public/catalog/resources/01a2587e-7209-7164-924b-85192f0e3488/download?format=csv",
+        "license": "CC0 1.0 Universal (CC0 1.0) Public Domain Dedication",
+        "retrieved_at": "2026-12-23T00:23:07+00:00",
+        "city": "San Jose",
+        "text": "San Jose 311 civic service request: Illegal Fireworks (Code Enforcement, Closed). Not a customer review."
+      },
+      {
+        "id": "sj311-2117612",
+        "evidence_class": "civic_service_request",
+        "data_origin": "real_public",
+        "commercial_rights": true,
+        "is_customer_review": false,
+        "is_verified_transaction": false,
+        "service_type": "Illegal Fireworks",
+        "department": "Code Enforcement",
+        "status": "Closed",
+        "lat": 37.323081000001,
+        "lng": -121.917492000002,
+        "created_at": "1/1/2026 12:22:51 AM",
+        "source": "sanjose_311",
+        "source_url": "https://data.sanjoseca.gov/api/public/catalog/resources/01a2587e-7209-7164-924b-85192f0e3488/download?format=csv",
+        "license": "CC0 1.0 Universal (CC0 1.0) Public Domain Dedication",
+        "retrieved_at": "2026-12-23T00:23:07+00:00",
+        "city": "San Jose",
+        "text": "San Jose 311 civic service request: Illegal Fireworks (Code Enforcement, Closed). Not a customer review."
+      },
+      {
+        "id": "sj311-2117613",
+        "evidence_class": "civic_service_request",
+        "data_origin": "real_public",
+        "commercial_rights": true,
+        "is_customer_review": false,
+        "is_verified_transaction": false,
+        "service_type": "Container Issues",
+        "department": "unspecified",
+        "status": "Open",
+        "lat": 0.0,
+        "lng": 0.0,
+        "created_at": "1/1/2026 12:29:55 AM",
+        "source": "sanjose_311",
+        "source_url": "https://data.sanjoseca.gov/api/public/catalog/resources/01a2587e-7209-7164-924b-85192f0e3488/download?format=csv",
+        "license": "CC0 1.0 Universal (CC0 1.0) Public Domain Dedication",
+        "retrieved_at": "2026-12-23T00:23:07+00:00",
+        "city": "San Jose",
+        "text": "San Jose 311 civic service request: Container Issues (unspecified, Open). Not a customer review."
+      },
+      {
+        "id": "sj311-2117614",
+        "evidence_class": "civic_service_request",
+        "data_origin": "real_public",
+        "commercial_rights": true,
+        "is_customer_review": false,
+        "is_verified_transaction": false,
+        "service_type": "Illegal Fireworks",
+        "department": "Code Enforcement",
+        "status": "Closed",
+        "lat": 37.274994000001,
+        "lng": -121.847332500002,
+        "created_at": "1/1/2026 12:33:15 AM",
+        "source": "sanjose_311",
+        "source_url": "https://data.sanjoseca.gov/api/public/catalog/resources/01a2587e-7209-7164-924b-85192f0e3488/download?format=csv",
+        "license": "CC0 1.0 Universal (CC0 1.0) Public Domain Dedication",
+        "retrieved_at": "2026-12-23T00:23:07+00:00",
+        "city": "San Jose",
+        "text": "San Jose 311 civic service request: Illegal Fireworks (Code Enforcement, Closed). Not a customer review."
+      },
+      {
+        "id": "sj311-2117615",
+        "evidence_class": "civic_service_request",
+        "data_origin": "real_public",
+        "commercial_rights": true,
+        "is_customer_review": false,
+        "is_verified_transaction": false,
+        "service_type": "Illegal Fireworks",
+        "department": "Code Enforcement",
+        "status": "Closed",
+        "lat": 37.257876000001,
+        "lng": -121.819990500002,
+        "created_at": "1/1/2026 12:59:44 AM",
+        "source": "sanjose_311",
+        "source_url": "https://data.sanjoseca.gov/api/public/catalog/resources/01a2587e-7209-7164-924b-85192f0e3488/download?format=csv",
+        "license": "CC0 1.0 Universal (CC0 1.0) Public Domain Dedication",
+        "retrieved_at": "2026-12-23T00:23:07+00:00",
+        "city": "San Jose",
+        "text": "San Jose 311 civic service request: Illegal Fireworks (Code Enforcement, Closed). Not a customer review."
+      },
+      {
+        "id": "sj311-2117616",
+        "evidence_class": "civic_service_request",
+        "data_origin": "real_public",
+        "commercial_rights": true,
+        "is_customer_review": false,
+        "is_verified_transaction": false,
+        "service_type": "Junk pickup",
+        "department": "unspecified",
+        "status": "Closed",
+        "lat": 0.0,
+        "lng": 0.0,
+        "created_at": "1/1/2026 1:01:16 AM",
+        "source": "sanjose_311",
+        "source_url": "https://data.sanjoseca.gov/api/public/catalog/resources/01a2587e-7209-7164-924b-85192f0e3488/download?format=csv",
+        "license": "CC0 1.0 Universal (CC0 1.0) Public Domain Dedication",
+        "retrieved_at": "2026-12-23T00:23:07+00:00",
+        "city": "San Jose",
+        "text": "San Jose 311 civic service request: Junk pickup (unspecified, Closed). Not a customer review."
+      },
+      {
+        "id": "sj311-2117617",
+        "evidence_class": "civic_service_request",
+        "data_origin": "real_public",
+        "commercial_rights": true,
+        "is_customer_review": false,
+        "is_verified_transaction": false,
+        "service_type": "Container Issues",
+        "department": "unspecified",
+        "status": "Closed",
+        "lat": 0.0,
+        "lng": 0.0,
+        "created_at": "1/1/2026 1:02:19 AM",
+        "source": "sanjose_311",
+        "source_url": "https://data.sanjoseca.gov/api/public/catalog/resources/01a2587e-7209-7164-924b-85192f0e3488/download?format=csv",
+        "license": "CC0 1.0 Universal (CC0 1.0) Public Domain Dedication",
+        "retrieved_at": "2026-12-23T00:23:07+00:00",
+        "city": "San Jose",
+        "text": "San Jose 311 civic service request: Container Issues (unspecified, Closed). Not a customer review."
+      },
+      {
+        "id": "sj311-2117618",
+        "evidence_class": "civic_service_request",
+        "data_origin": "real_public",
+        "commercial_rights": true,
+        "is_customer_review": false,
+        "is_verified_transaction": false,
+        "service_type": "Junk pickup",
+        "department": "unspecified",
+        "status": "Closed",
+        "lat": 0.0,
+        "lng": 0.0,
+        "created_at": "1/1/2026 1:09:15 AM",
+        "source": "sanjose_311",
+        "source_url": "https://data.sanjoseca.gov/api/public/catalog/resources/01a2587e-7209-7164-924b-85192f0e3488/download?format=csv",
+        "license": "CC0 1.0 Universal (CC0 1.0) Public Domain Dedication",
+        "retrieved_at": "2026-12-23T00:23:07+00:00",
+        "city": "San Jose",
+        "text": "San Jose 311 civic service request: Junk pickup (unspecified, Closed). Not a customer review."
+      },
+      {
+        "id": "sj311-2117619",
+        "evidence_class": "civic_service_request",
+        "data_origin": "real_public",
+        "commercial_rights": true,
+        "is_customer_review": false,
+        "is_verified_transaction": false,
+        "service_type": "Other Issues",
+        "department": "External",
+        "status": "Closed",
+        "lat": 37.359315000001,
+        "lng": -121.850500500002,
+        "created_at": "1/1/2026 1:18:08 AM",
+        "source": "sanjose_311",
+        "source_url": "https://data.sanjoseca.gov/api/public/catalog/resources/01a2587e-7209-7164-924b-85192f0e3488/download?format=csv",
+        "license": "CC0 1.0 Universal (CC0 1.0) Public Domain Dedication",
+        "retrieved_at": "2026-12-23T00:23:07+00:00",
+        "city": "San Jose",
+        "text": "San Jose 311 civic service request: Other Issues (External, Closed). Not a customer review."
+      },
+      {
+        "id": "sj311-2117620",
+        "evidence_class": "civic_service_request",
+        "data_origin": "real_public",
+        "commercial_rights": true,
+        "is_customer_review": false,
+        "is_verified_transaction": false,
+        "service_type": "Junk pickup",
+        "department": "unspecified",
+        "status": "Closed",
+        "lat": 0.0,
+        "lng": 0.0,
+        "created_at": "1/1/2026 1:21:57 AM",
+        "source": "sanjose_311",
+        "source_url": "https://data.sanjoseca.gov/api/public/catalog/resources/01a2587e-7209-7164-924b-85192f0e3488/download?format=csv",
+        "license": "CC0 1.0 Universal (CC0 1.0) Public Domain Dedication",
+        "retrieved_at": "2026-12-23T00:23:07+00:00",
+        "city": "San Jose",
+        "text": "San Jose 311 civic service request: Junk pickup (unspecified, Closed). Not a customer review."
+      },
+      {
+        "id": "sj311-2117621",
+        "evidence_class": "civic_service_request",
+        "data_origin": "real_public",
+        "commercial_rights": true,
+        "is_customer_review": false,
+        "is_verified_transaction": false,
+        "service_type": "Junk pickup",
+        "department": "unspecified",
+        "status": "Closed",
+        "lat": 0.0,
+        "lng": 0.0,
+        "created_at": "1/1/2026 1:42:58 AM",
+        "source": "sanjose_311",
+        "source_url": "https://data.sanjoseca.gov/api/public/catalog/resources/01a2587e-7209-7164-924b-85192f0e3488/download?format=csv",
+        "license": "CC0 1.0 Universal (CC0 1.0) Public Domain Dedication",
+        "retrieved_at": "2026-12-23T00:23:07+00:00",
+        "city": "San Jose",
+        "text": "San Jose 311 civic service request: Junk pickup (unspecified, Closed). Not a customer review."
+      },
+      {
+        "id": "sj311-2117622",
+        "evidence_class": "civic_service_request",
+        "data_origin": "real_public",
+        "commercial_rights": true,
+        "is_customer_review": false,
+        "is_verified_transaction": false,
+        "service_type": "Other Issues",
+        "department": "DOT",
+        "status": "Closed",
+        "lat": 37.340253000001,
+        "lng": -121.831857000002,
+        "created_at": "1/1/2026 1:45:35 AM",
+        "source": "sanjose_311",
+        "source_url": "https://data.sanjoseca.gov/api/public/catalog/resources/01a2587e-7209-7164-924b-85192f0e3488/download?format=csv",
+        "license": "CC0 1.0 Universal (CC0 1.0) Public Domain Dedication",
+        "retrieved_at": "2026-12-23T00:23:07+00:00",
+        "city": "San Jose",
+        "text": "San Jose 311 civic service request: Other Issues (DOT, Closed). Not a customer review."
+      },
+      {
+        "id": "sj311-2117623",
+        "evidence_class": "civic_service_request",
+        "data_origin": "real_public",
+        "commercial_rights": true,
+        "is_customer_review": false,
+        "is_verified_transaction": false,
+        "service_type": "Junk pickup",
+        "department": "unspecified",
+        "status": "Closed",
+        "lat": 0.0,
+        "lng": 0.0,
+        "created_at": "1/1/2026 1:59:07 AM",
+        "source": "sanjose_311",
+        "source_url": "https://data.sanjoseca.gov/api/public/catalog/resources/01a2587e-7209-7164-924b-85192f0e3488/download?format=csv",
+        "license": "CC0 1.0 Universal (CC0 1.0) Public Domain Dedication",
+        "retrieved_at": "2026-12-23T00:23:07+00:00",
+        "city": "San Jose",
+        "text": "San Jose 311 civic service request: Junk pickup (unspecified, Closed). Not a customer review."
+      },
+      {
+        "id": "sj311-2117624",
+        "evidence_class": "civic_service_request",
+        "data_origin": "real_public",
+        "commercial_rights": true,
+        "is_customer_review": false,
+        "is_verified_transaction": false,
+        "service_type": "Other Issues",
+        "department": "Police",
+        "status": "Closed",
+        "lat": 37.3808091450708,
+        "lng": -121.837377530356,
+        "created_at": "1/1/2026 2:16:27 AM",
+        "source": "sanjose_311",
+        "source_url": "https://data.sanjoseca.gov/api/public/catalog/resources/01a2587e-7209-7164-924b-85192f0e3488/download?format=csv",
+        "license": "CC0 1.0 Universal (CC0 1.0) Public Domain Dedication",
+        "retrieved_at": "2026-12-23T00:23:07+00:00",
+        "city": "San Jose",
+        "text": "San Jose 311 civic service request: Other Issues (Police, Closed). Not a customer review."
+      },
+      {
+        "id": "sj311-2117625",
+        "evidence_class": "civic_service_request",
+        "data_origin": "real_public",
+        "commercial_rights": true,
+        "is_customer_review": false,
+        "is_verified_transaction": false,
+        "service_type": "Illegal Fireworks",
+        "department": "Code Enforcement",
+        "status": "Closed",
+        "lat": 37.257876000001,
+        "lng": -121.819990500002,
+        "created_at": "1/1/2026 2:18:47 AM",
+        "source": "sanjose_311",
+        "source_url": "https://data.sanjoseca.gov/api/public/catalog/resources/01a2587e-7209-7164-924b-85192f0e3488/download?format=csv",
+        "license": "CC0 1.0 Universal (CC0 1.0) Public Domain Dedication",
+        "retrieved_at": "2026-12-23T00:23:07+00:00",
+        "city": "San Jose",
+        "text": "San Jose 311 civic service request: Illegal Fireworks (Code Enforcement, Closed). Not a customer review."
+      },
+      {
+        "id": "sj311-2117626",
+        "evidence_class": "civic_service_request",
+        "data_origin": "real_public",
+        "commercial_rights": true,
+        "is_customer_review": false,
+        "is_verified_transaction": false,
+        "service_type": "Other Issues",
+        "department": "DOT",
+        "status": "Closed",
+        "lat": 0.0,
+        "lng": 0.0,
+        "created_at": "1/1/2026 2:46:20 AM",
+        "source": "sanjose_311",
+        "source_url": "https://data.sanjoseca.gov/api/public/catalog/resources/01a2587e-7209-7164-924b-85192f0e3488/download?format=csv",
+        "license": "CC0 1.0 Universal (CC0 1.0) Public Domain Dedication",
+        "retrieved_at": "2026-12-23T00:23:07+00:00",
+        "city": "San Jose",
+        "text": "San Jose 311 civic service request: Other Issues (DOT, Closed). Not a customer review."
+      },
+      {
+        "id": "sj311-2117627",
+        "evidence_class": "civic_service_request",
+        "data_origin": "real_public",
+        "commercial_rights": true,
+        "is_customer_review": false,
+        "is_verified_transaction": false,
+        "service_type": "Junk pickup",
+        "department": "unspecified",
+        "status": "Closed",
+        "lat": 0.0,
+        "lng": 0.0,
+        "created_at": "1/1/2026 3:47:26 AM",
+        "source": "sanjose_311",
+        "source_url": "https://data.sanjoseca.gov/api/public/catalog/resources/01a2587e-7209-7164-924b-85192f0e3488/download?format=csv",
+        "license": "CC0 1.0 Universal (CC0 1.0) Public Domain Dedication",
+        "retrieved_at": "2026-12-23T00:23:07+00:00",
+        "city": "San Jose",
+        "text": "San Jose 311 civic service request: Junk pickup (unspecified, Closed). Not a customer review."
+      },
+      {
+        "id": "sj311-2117628",
+        "evidence_class": "civic_service_request",
+        "data_origin": "real_public",
+        "commercial_rights": true,
+        "is_customer_review": false,
+        "is_verified_transaction": false,
+        "service_type": "Junk pickup",
+        "department": "unspecified",
+        "status": "Closed",
+        "lat": 0.0,
+        "lng": 0.0,
+        "created_at": "1/1/2026 4:22:40 AM",
+        "source": "sanjose_311",
+        "source_url": "https://data.sanjoseca.gov/api/public/catalog/resources/01a2587e-7209-7164-924b-85192f0e3488/download?format=csv",
+        "license": "CC0 1.0 Universal (CC0 1.0) Public Domain Dedication",
+        "retrieved_at": "2026-12-23T00:23:07+00:00",
+        "city": "San Jose",
+        "text": "San Jose 311 civic service request: Junk pickup (unspecified, Closed). Not a customer review."
+      },
+      {
+        "id": "sj311-2117629",
+        "evidence_class": "civic_service_request",
+        "data_origin": "real_public",
+        "commercial_rights": true,
+        "is_customer_review": false,
+        "is_verified_transaction": false,
+        "service_type": "Other Issues",
+        "department": "External",
+        "status": "Closed",
+        "lat": 37.2903401642781,
+        "lng": -121.888374169535,
+        "created_at": "1/1/2026 4:38:58 AM",
+        "source": "sanjose_311",
+        "source_url": "https://data.sanjoseca.gov/api/public/catalog/resources/01a2587e-7209-7164-924b-85192f0e3488/download?format=csv",
+        "license": "CC0 1.0 Universal (CC0 1.0) Public Domain Dedication",
+        "retrieved_at": "2026-12-23T00:23:07+00:00",
+        "city": "San Jose",
+        "text": "San Jose 311 civic service request: Other Issues (External, Closed). Not a customer review."
+      },
+      {
+        "id": "sj311-2117630",
+        "evidence_class": "civic_service_request",
+        "data_origin": "real_public",
+        "commercial_rights": true,
+        "is_customer_review": false,
+        "is_verified_transaction": false,
+        "service_type": "Junk pickup",
+        "department": "unspecified",
+        "status": "Closed",
+        "lat": 0.0,
+        "lng": 0.0,
+        "created_at": "1/1/2026 5:07:04 AM",
+        "source": "sanjose_311",
+        "source_url": "https://data.sanjoseca.gov/api/public/catalog/resources/01a2587e-7209-7164-924b-85192f0e3488/download?format=csv",
+        "license": "CC0 1.0 Universal (CC0 1.0) Public Domain Dedication",
+        "retrieved_at": "2026-12-23T00:23:07+00:00",
+        "city": "San Jose",
+        "text": "San Jose 311 civic service request: Junk pickup (unspecified, Closed). Not a customer review."
+      },
+      {
+        "id": "sj311-2117631",
+        "evidence_class": "civic_service_request",
+        "data_origin": "real_public",
+        "commercial_rights": true,
+        "is_customer_review": false,
+        "is_verified_transaction": false,
+        "service_type": "Other Issues",
+        "department": "Parks and Recreation",
+        "status": "Closed",
+        "lat": 37.3300643036875,
+        "lng": -121.894335922484,
+        "created_at": "1/1/2026 5:44:29 AM",
+        "source": "sanjose_311",
+        "source_url": "https://data.sanjoseca.gov/api/public/catalog/resources/01a2587e-7209-7164-924b-85192f0e3488/download?format=csv",
+        "license": "CC0 1.0 Universal (CC0 1.0) Public Domain Dedication",
+        "retrieved_at": "2026-12-23T00:23:07+00:00",
+        "city": "San Jose",
+        "text": "San Jose 311 civic service request: Other Issues (Parks and Recreation, Closed). Not a customer review."
+      },
+      {
+        "id": "sj311-2117632",
+        "evidence_class": "civic_service_request",
+        "data_origin": "real_public",
+        "commercial_rights": true,
+        "is_customer_review": false,
+        "is_verified_transaction": false,
+        "service_type": "Other Issues",
+        "department": "DOT",
+        "status": "Closed",
+        "lat": 0.0,
+        "lng": 0.0,
+        "created_at": "1/1/2026 5:55:52 AM",
+        "source": "sanjose_311",
+        "source_url": "https://data.sanjoseca.gov/api/public/catalog/resources/01a2587e-7209-7164-924b-85192f0e3488/download?format=csv",
+        "license": "CC0 1.0 Universal (CC0 1.0) Public Domain Dedication",
+        "retrieved_at": "2026-12-23T00:23:07+00:00",
+        "city": "San Jose",
+        "text": "San Jose 311 civic service request: Other Issues (DOT, Closed). Not a customer review."
+      },
+      {
+        "id": "sj311-2117633",
+        "evidence_class": "civic_service_request",
+        "data_origin": "real_public",
+        "commercial_rights": true,
+        "is_customer_review": false,
+        "is_verified_transaction": false,
+        "service_type": "Junk pickup",
+        "department": "unspecified",
+        "status": "Closed",
+        "lat": 0.0,
+        "lng": 0.0,
+        "created_at": "1/1/2026 6:00:35 AM",
+        "source": "sanjose_311",
+        "source_url": "https://data.sanjoseca.gov/api/public/catalog/resources/01a2587e-7209-7164-924b-85192f0e3488/download?format=csv",
+        "license": "CC0 1.0 Universal (CC0 1.0) Public Domain Dedication",
+        "retrieved_at": "2026-12-23T00:23:07+00:00",
+        "city": "San Jose",
+        "text": "San Jose 311 civic service request: Junk pickup (unspecified, Closed). Not a customer review."
+      }
+    ],
+    "limitation": "311 records are municipal civic service requests. They measure resident reports to city government, not private-business customer reviews, willingness to pay, or verified transactions."
+  },
+  "building_permits": {
+    "source": {
+      "source_id": "sanjose_building_permits",
+      "source_name": "City of San Jose Active Building Permits",
+      "license": "CC0 1.0 Universal (CC0 1.0) Public Domain Dedication",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attribution_text": "City of San Jose Open Data Portal, data.sanjoseca.gov. Dataset license CC0 1.0. Not an official City endorsement of GapScout findings.",
+      "commercial_use": "allowed_with_attribution",
+      "commercial_rights": true,
+      "data_origin": "real_public",
+      "evidence_class": "public_permit_activity"
+    },
+    "source_url": "https://data.sanjoseca.gov/api/public/catalog/resources/01a2587e-740f-77fe-9757-1539fb23a483/download?format=csv",
+    "dataset_page": "https://data.sanjoseca.gov/dataset/active-building-permits",
+    "retrieved_at": "2026-12-23T00:23:10+00:00",
+    "row_count": 17168,
+    "columns": [
+      "Status",
+      "gx_location",
+      "ASSESSORS_PARCEL_NUMBER",
+      "FOLDERNUMBER",
+      "FOLDERDESC",
+      "FOLDERNAME",
+      "SUBTYPEDESCRIPTION",
+      "WORKDESCRIPTION",
+      "PERMITAPPROVALS",
+      "ISSUEDATE",
+      "FINALDATE",
+      "DWELLINGUNITS",
+      "PERMITVALUATION",
+      "SQUAREFOOTAGE",
+      "FOLDERRSN"
+    ],
+    "by_permit_type": [
+      [
+        "unspecified",
+        17168
+      ]
+    ],
+    "by_status": {
+      "Active": 17168
+    },
+    "limitation": "Active building permits measure permitted construction activity, not consumer demand for local services.",
+    "pii_columns_suppressed": [
+      "APPLICANT",
+      "OWNERNAME",
+      "CONTRACTOR"
+    ]
+  },
+  "acs_household_context": {
+    "source": {
+      "source_id": "census_acs",
+      "source_name": "U.S. Census Bureau American Community Survey 5-year estimates",
+      "license": "U.S. Government work / public domain (17 U.S.C. 105); Census citation and non-endorsement rules apply",
+      "license_url": "https://www.census.gov/data/developers/about/terms-of-service.html",
+      "attribution_text": "This product uses U.S. Census Bureau data and is not endorsed or certified by the Census Bureau. Conclusions drawn from analysis of Census Bureau data are the sole responsibility of GapScout.",
+      "commercial_use": "allowed_with_attribution",
+      "commercial_rights": true,
+      "data_origin": "real_public",
+      "evidence_class": "acs_household_demand_context"
+    },
+    "retrieved_at": "2026-12-23T00:23:12+00:00",
+    "vintage": "2020-2024 ACS 5-year",
+    "acs_geo_id": "1600000US0668000",
+    "source_urls": [
+      "https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF/data/5YRData/acsdt5y2024-b11001.dat",
+      "https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF/data/5YRData/acsdt5y2024-b08301.dat",
+      "https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF/data/5YRData/acsdt5y2024-b25003.dat",
+      "https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF/data/5YRData/acsdt5y2024-b25001.dat"
+    ],
+    "households": 328550.0,
+    "households_moe": 1862.0,
+    "workers_16_plus": 504395.0,
+    "drove_alone": 317404.0,
+    "public_transport": 12050.0,
+    "work_from_home": 102421.0,
+    "occupied_housing_units": 328550.0,
+    "owner_occupied": 183331.0,
+    "renter_occupied": 145219.0,
+    "housing_units": 345066.0,
+    "limitation": "ACS household, commute, and tenure figures are population demand-context indicators. They are not customer reviews or purchasing transactions.",
+    "data_origin": "real_public",
+    "commercial_rights": true,
+    "evidence_class": "acs_household_demand_context"
+  },
+  "bfs_california": {
+    "source": {
+      "source_id": "census_bfs",
+      "source_name": "U.S. Census Bureau Business Formation Statistics",
+      "license": "U.S. Government work / public domain (17 U.S.C. 105); Census citation and non-endorsement rules apply",
+      "license_url": "https://www.census.gov/econ/bfs/about_the_data.html",
+      "attribution_text": "This product uses U.S. Census Bureau data and is not endorsed or certified by the Census Bureau. Conclusions drawn from analysis of Census Bureau data are the sole responsibility of GapScout.",
+      "commercial_use": "allowed_with_attribution",
+      "commercial_rights": true,
+      "data_origin": "real_public",
+      "evidence_class": "business_formation_activity"
+    },
+    "source_url": "https://www.census.gov/econ/bfs/csv/bfs_monthly.csv",
+    "retrieved_at": "2026-12-23T00:23:12+00:00",
+    "geography": "California",
+    "geography_note": "Monthly BFS in this file is published for the United States and states, not San Jose city.",
+    "row_count": 485,
+    "latest_unadjusted_total_applications": {
+      "sa": "U",
+      "naics_sector": "TOTAL",
+      "series": "BA_BA",
+      "geo": "CA",
+      "year": "2004",
+      "jan": "",
+      "feb": "",
+      "mar": "",
+      "apr": "",
+      "may": "",
+      "jun": "",
+      "jul": "18111",
+      "aug": "18325",
+      "sep": "17001",
+      "oct": "22060",
+      "nov": "18790",
+      "dec": "20075"
+    },
+    "data_origin": "real_public",
+    "commercial_rights": true,
+    "evidence_class": "business_formation_activity",
+    "limitation": "Business applications measure formation filings, not consumer demand or completed purchases."
+  },
+  "bfs_santa_clara_county": {
+    "source": {
+      "source_id": "census_bfs",
+      "source_name": "U.S. Census Bureau Business Formation Statistics",
+      "license": "U.S. Government work / public domain (17 U.S.C. 105); Census citation and non-endorsement rules apply",
+      "license_url": "https://www.census.gov/econ/bfs/about_the_data.html",
+      "attribution_text": "This product uses U.S. Census Bureau data and is not endorsed or certified by the Census Bureau. Conclusions drawn from analysis of Census Bureau data are the sole responsibility of GapScout.",
+      "commercial_use": "allowed_with_attribution",
+      "commercial_rights": true,
+      "data_origin": "real_public",
+      "evidence_class": "business_formation_activity"
+    },
+    "source_url": "https://www.census.gov/econ/bfs/xlsx/bfs_county_apps_annual.xlsx",
+    "retrieved_at": "2026-12-23T00:23:13+00:00",
+    "http_status": 200,
+    "county_fips": "06085",
+    "county_name": "Santa Clara County, CA",
+    "data_origin": "real_public",
+    "commercial_rights": true,
+    "evidence_class": "business_formation_activity",
+    "available": true,
+    "rows": [
+      [
+        "CA",
+        "Santa Clara County",
+        "06085",
+        "06",
+        "085",
+        "12171",
+        "13275",
+        "13367",
+        "12875",
+        "12255",
+        "13112",
+        "13791",
+        "13960",
+        "13898",
+        "15035",
+        "14973",
+        "15009",
+        "15318",
+        "16678",
+        "16061",
+        "17241",
+        "19637",
+        "18322",
+        "22520",
+        "22274",
+        "24043"
+      ]
+    ],
+    "row_count": 1,
+    "limitation": "County business applications are formation filings for Santa Clara County, not San Jose customer reviews."
+  },
+  "overture_websites": {
+    "release": "2026-12-16.0",
+    "source_url": "s3://overturemaps-us-west-2/release/2026-12-16.0/theme=places/type=place/",
+    "san_jose_snapshot_places": 12109,
+    "matched_with_website": 8042,
+    "sample_size": 50
+  },
+  "website_audits": [
+    {
+      "url": "http://www.furniturerestorations.us/",
+      "industry": "home_services",
+      "evidence_class": "public_service_availability",
+      "data_origin": "real_public",
+      "commercial_rights": true,
+      "is_customer_review": false,
+      "is_verified_transaction": false,
+      "license": "Factual observations from publicly reachable pages after robots.txt checks. Page copyright remains with the site owner.",
+      "http_status": 200,
+      "reachable": true,
+      "robots": {
+        "robots_url": "http://www.furniturerestorations.us/robots.txt",
+        "fetched": true,
+        "status": 200,
+        "allowed": true,
+        "reason": "allowed by robots.txt"
+      },
+      "online_booking": {
+        "status": "published",
+        "links": [],
+        "text_mention": true
+      },
+      "opening_hours": {
+        "status": "unavailable",
+        "values": [],
+        "weekend_mentioned": "unavailable",
+        "evening_mentioned": "unavailable"
+      },
+      "service_keywords": {
+        "status": "unavailable",
+        "industry_keywords": [],
+        "service_hints": []
+      },
+      "title": "Furniture Repair & Restoration | Mon-Thurs. 9-7,",
+      "limitation": "Missing homepage fields are marked unavailable. Capabilities are never inferred.",
+      "content_type": "text/html; charset=UTF-8",
+      "json_ld_blocks": 0,
+      "id": "web-4f5fa53d-ac82-4a54-b4bc-725432ec7fc9",
+      "overture_id": "4f5fa53d-ac82-4a54-b4bc-725432ec7fc9",
+      "business_name": "Furniture Repair",
+      "city": "San Jose",
+      "lat": 37.278107,
+      "lng": -121.987823,
+      "source": "public_website_audit",
+      "source_url": "http://www.furniturerestorations.us/"
+    },
+    {
+      "url": "http://www.buckeyelandscapeinc.com/",
+      "industry": "home_services",
+      "evidence_class": "public_service_availability",
+      "data_origin": "real_public",
+      "commercial_rights": true,
+      "is_customer_review": false,
+      "is_verified_transaction": false,
+      "license": "Factual observations from publicly reachable pages after robots.txt checks. Page copyright remains with the site owner.",
+      "http_status": 200,
+      "reachable": true,
+      "robots": {
+        "robots_url": "http://www.buckeyelandscapeinc.com/robots.txt",
+        "fetched": true,
+        "status": 200,
+        "allowed": true,
+        "reason": "allowed by robots.txt"
+      },
+      "online_booking": {
+        "status": "unavailable",
+        "links": []
+      },
+      "opening_hours": {
+        "status": "unavailable",
+        "values": [],
+        "weekend_mentioned": "unavailable",
+        "evening_mentioned": "unavailable"
+      },
+      "service_keywords": {
+        "status": "unavailable",
+        "industry_keywords": [],
+        "service_hints": []
+      },
+      "title": "Buckeye Landscape Inc. | Transform Your Outdoor Space Today",
+      "limitation": "Missing homepage fields are marked unavailable. Capabilities are never inferred.",
+      "content_type": "text/html;charset=utf-8",
+      "json_ld_blocks": 4,
+      "id": "web-c4308afc-8e64-4644-bf67-7c788d2c1e6e",
+      "overture_id": "c4308afc-8e64-4644-bf67-7c788d2c1e6e",
+      "business_name": "Buckeye Landscape",
+      "city": "San Jose",
+      "lat": 37.278046,
+      "lng": -121.981323,
+      "source": "public_website_audit",
+      "source_url": "http://www.buckeyelandscapeinc.com/"
+    },
+    {
+      "url": "http://www.OurHappyHomeDaycare.com/",
+      "industry": "home_services",
+      "evidence_class": "public_service_availability",
+      "data_origin": "real_public",
+      "commercial_rights": true,
+      "is_customer_review": false,
+      "is_verified_transaction": false,
+      "license": "Factual observations from publicly reachable pages after robots.txt checks. Page copyright remains with the site owner.",
+      "http_status": 200,
+      "reachable": true,
+      "robots": {
+        "robots_url": "http://www.OurHappyHomeDaycare.com/robots.txt",
+        "fetched": true,
+        "status": 404,
+        "allowed": true,
+        "reason": "robots.txt returned 404; treated as no published disallow rules."
+      },
+      "online_booking": {
+        "status": "published",
+        "links": [
+          "http://www.OurHappyHomeDaycare.com/schedule.html"
+        ],
+        "text_mention": true
+      },
+      "opening_hours": {
+        "status": "unavailable",
+        "values": [],
+        "weekend_mentioned": "unavailable",
+        "evening_mentioned": "unavailable"
+      },
+      "service_keywords": {
+        "status": "unavailable",
+        "industry_keywords": [],
+        "service_hints": []
+      },
+      "title": "Home",
+      "limitation": "Missing homepage fields are marked unavailable. Capabilities are never inferred.",
+      "content_type": "text/html",
+      "json_ld_blocks": 0,
+      "id": "web-bb752f2b-7486-4655-b924-79a9cfa9ccb7",
+      "overture_id": "bb752f2b-7486-4655-b924-79a9cfa9ccb7",
+      "business_name": "Our Happy Home Daycare",
+      "city": "San Jose",
+      "lat": 37.276573,
+      "lng": -121.981674,
+      "source": "public_website_audit",
+      "source_url": "http://www.OurHappyHomeDaycare.com/"
+    },
+    {
+      "url": "http://www.gsdesignandbuild1.com/",
+      "industry": "home_services",
+      "evidence_class": "public_service_availability",
+      "data_origin": "real_public",
+      "commercial_rights": true,
+      "is_customer_review": false,
+      "is_verified_transaction": false,
+      "license": "Factual observations from publicly reachable pages after robots.txt checks. Page copyright remains with the site owner.",
+      "http_status": 200,
+      "reachable": true,
+      "robots": {
+        "robots_url": "http://www.gsdesignandbuild1.com/robots.txt",
+        "fetched": true,
+        "status": 200,
+        "allowed": true,
+        "reason": "allowed by robots.txt"
+      },
+      "online_booking": {
+        "status": "published",
+        "links": [
+          "https://www.facebook.com/Gs-design-and-build-105637531467731",
+          "https://www.facebook.com/Gs-design-and-build-105637531467731",
+          "https://www.facebook.com/Gs-design-and-build-105637531467731"
+        ],
+        "text_mention": true
+      },
+      "opening_hours": {
+        "status": "unavailable",
+        "values": [],
+        "weekend_mentioned": "unavailable",
+        "evening_mentioned": "unavailable"
+      },
+      "service_keywords": {
+        "status": "published",
+        "industry_keywords": [
+          "contractor"
+        ],
+        "service_hints": [
+          "delivery",
+          "24 hour"
+        ]
+      },
+      "title": "Gs design and build Inc",
+      "limitation": "Missing homepage fields are marked unavailable. Capabilities are never inferred.",
+      "content_type": "text/html;charset=UTF-8",
+      "json_ld_blocks": 1,
+      "id": "web-377ea626-37c5-4278-9804-36d75f926726",
+      "overture_id": "377ea626-37c5-4278-9804-36d75f926726",
+      "business_name": "Gs design and build",
+      "city": "San Jose",
+      "lat": 37.2803,
+      "lng": -121.970779,
+      "source": "public_website_audit",
+      "source_url": "http://www.gsdesignandbuild1.com/"
+    },
+    {
+      "url": "https://twisttaste.us/",
+      "industry": "restaurants",
+      "evidence_class": "public_service_availability",
+      "data_origin": "real_public",
+      "commercial_rights": true,
+      "is_customer_review": false,
+      "is_verified_transaction": false,
+      "license": "Factual observations from publicly reachable pages after robots.txt checks. Page copyright remains with the site owner.",
+      "http_status": 200,
+      "reachable": true,
+      "robots": {
+        "robots_url": "https://twisttaste.us/robots.txt",
+        "fetched": true,
+        "status": 200,
+        "allowed": true,
+        "reason": "allowed by robots.txt"
+      },
+      "online_booking": {
+        "status": "published",
+        "links": [
+          "https://www.fb.com/twisttaste.us"
+        ],
+        "text_mention": true
+      },
+      "opening_hours": {
+        "status": "published",
+        "values": [
+          "Mo-Su 12:00-22:00"
+        ],
+        "weekend_mentioned": true,
+        "evening_mentioned": true
+      },
+      "service_keywords": {
+        "status": "unavailable",
+        "industry_keywords": [],
+        "service_hints": []
+      },
+      "title": "twist&taste | Mediterranean Food Truck & Catering in San Jose, CA",
+      "limitation": "Missing homepage fields are marked unavailable. Capabilities are never inferred.",
+      "content_type": "text/html",
+      "json_ld_blocks": 1,
+      "id": "web-c0955f35-c4eb-4280-9d34-cda524cec265",
+      "overture_id": "c0955f35-c4eb-4280-9d34-cda524cec265",
+      "business_name": "Twist & Taste",
+      "city": "San Jose",
+      "lat": 37.258148,
+      "lng": -121.947884,
+      "source": "public_website_audit",
+      "source_url": "https://twisttaste.us/"
+    },
+    {
+      "url": "http://www.SurgicalWeightLossGoodSamSanJoseFB.com/",
+      "industry": "beauty_wellness",
+      "evidence_class": "public_service_availability",
+      "data_origin": "real_public",
+      "commercial_rights": true,
+      "is_customer_review": false,
+      "is_verified_transaction": false,
+      "license": "Factual observations from publicly reachable pages after robots.txt checks. Page copyright remains with the site owner.",
+      "http_status": null,
+      "reachable": false,
+      "robots": {
+        "robots_url": "http://www.SurgicalWeightLossGoodSamSanJoseFB.com/robots.txt",
+        "fetched": false,
+        "status": null,
+        "allowed": false,
+        "reason": "robots.txt fetch failed: HTTP fetch failed for http://www.SurgicalWeightLossGoodSamSanJoseFB.com/robots.txt: Remote end closed connection without response"
+      },
+      "online_booking": {
+        "status": "unavailable",
+        "links": []
+      },
+      "opening_hours": {
+        "status": "unavailable",
+        "values": []
+      },
+      "service_keywords": {
+        "status": "unavailable",
+        "industry_keywords": [],
+        "service_hints": []
+      },
+      "title": "unavailable",
+      "limitation": "Missing homepage fields are marked unavailable. Capabilities are never inferred.",
+      "skip_reason": "robots_fetch_failed",
+      "id": "web-3633422e-5a14-4b4d-98c0-90185a8171df",
+      "overture_id": "3633422e-5a14-4b4d-98c0-90185a8171df",
+      "business_name": "Good Samaritan Center For Surgical Weight Loss",
+      "city": "San Jose",
+      "lat": 37.252083,
+      "lng": -121.946953,
+      "source": "public_website_audit",
+      "source_url": "http://www.SurgicalWeightLossGoodSamSanJoseFB.com/"
+    },
+    {
+      "url": "https://www.lerevewellness.com/",
+      "industry": "beauty_wellness",
+      "evidence_class": "public_service_availability",
+      "data_origin": "real_public",
+      "commercial_rights": true,
+      "is_customer_review": false,
+      "is_verified_transaction": false,
+      "license": "Factual observations from publicly reachable pages after robots.txt checks. Page copyright remains with the site owner.",
+      "http_status": 200,
+      "reachable": true,
+      "robots": {
+        "robots_url": "https://www.lerevewellness.com/robots.txt",
+        "fetched": true,
+        "status": 200,
+        "allowed": true,
+        "reason": "allowed by robots.txt"
+      },
+      "online_booking": {
+        "status": "published",
+        "links": [
+          "https://www.facebook.com/LeReveWellness/",
+          "https://www.facebook.com/LeReveWellness/",
+          "https://www.facebook.com/",
+          "https://www.facebook.com/",
+          "https://www.facebook.com/",
+          "https://www.facebook.com/LeReveWellness/"
+        ],
+        "text_mention": true
+      },
+      "opening_hours": {
+        "status": "unavailable",
+        "values": [],
+        "weekend_mentioned": "unavailable",
+        "evening_mentioned": "unavailable"
+      },
+      "service_keywords": {
+        "status": "published",
+        "industry_keywords": [
+          "beauty",
+          "facial"
+        ],
+        "service_hints": []
+      },
+      "title": "Home - Lereve",
+      "limitation": "Missing homepage fields are marked unavailable. Capabilities are never inferred.",
+      "content_type": "text/html; charset=UTF-8",
+      "json_ld_blocks": 1,
+      "id": "web-6b7898a3-614d-461f-8f2e-43447a6b806e",
+      "overture_id": "6b7898a3-614d-461f-8f2e-43447a6b806e",
+      "business_name": "LeR\u00eave Regenerative Wellness",
+      "city": "San Jose",
+      "lat": 37.263275,
+      "lng": -121.94426,
+      "source": "public_website_audit",
+      "source_url": "https://www.lerevewellness.com/"
+    },
+    {
+      "url": "https://www.halalgyroexpress.com",
+      "industry": "restaurants",
+      "evidence_class": "public_service_availability",
+      "data_origin": "real_public",
+      "commercial_rights": true,
+      "is_customer_review": false,
+      "is_verified_transaction": false,
+      "license": "Factual observations from publicly reachable pages after robots.txt checks. Page copyright remains with the site owner.",
+      "http_status": 200,
+      "reachable": true,
+      "robots": {
+        "robots_url": "https://www.halalgyroexpress.com/robots.txt",
+        "fetched": true,
+        "status": 200,
+        "allowed": true,
+        "reason": "allowed by robots.txt"
+      },
+      "online_booking": {
+        "status": "unavailable",
+        "links": []
+      },
+      "opening_hours": {
+        "status": "unavailable",
+        "values": [],
+        "weekend_mentioned": "unavailable",
+        "evening_mentioned": "unavailable"
+      },
+      "service_keywords": {
+        "status": "published",
+        "industry_keywords": [],
+        "service_hints": [
+          "delivery"
+        ]
+      },
+      "title": "RAJACOVID \u3154 LINK SITUS SLOT RESMI GACOR TERPERCAYA BANJIR MAXWIN MALAM HARI INI",
+      "limitation": "Missing homepage fields are marked unavailable. Capabilities are never inferred.",
+      "content_type": "text/html; charset=utf-8",
+      "json_ld_blocks": 3,
+      "id": "web-e4166dbe-cbbf-4c76-a416-fd0f2389cd79",
+      "overture_id": "e4166dbe-cbbf-4c76-a416-fd0f2389cd79",
+      "business_name": "Halal Gyro Express",
+      "city": "San Jose",
+      "lat": 37.266209,
+      "lng": -121.941734,
+      "source": "public_website_audit",
+      "source_url": "https://www.halalgyroexpress.com"
+    },
+    {
+      "url": "https://zoomcaffe.com",
+      "industry": "coffee_shops",
+      "evidence_class": "public_service_availability",
+      "data_origin": "real_public",
+      "commercial_rights": true,
+      "is_customer_review": false,
+      "is_verified_transaction": false,
+      "license": "Factual observations from publicly reachable pages after robots.txt checks. Page copyright remains with the site owner.",
+      "http_status": 200,
+      "reachable": true,
+      "robots": {
+        "robots_url": "https://zoomcaffe.com/robots.txt",
+        "fetched": true,
+        "status": 200,
+        "allowed": true,
+        "reason": "allowed by robots.txt"
+      },
+      "online_booking": {
+        "status": "published",
+        "links": [
+          "https://www.facebook.com/ZoomCaffe2",
+          "https://www.facebook.com/ZoomCaffe2",
+          "https://www.facebook.com/ZoomCaffe2",
+          "https://www.facebook.com/ZoomCaffe2",
+          "https://www.facebook.com/ZoomCaffe2",
+          "https://www.facebook.com/ZoomCaffe2"
+        ],
+        "text_mention": true
+      },
+      "opening_hours": {
+        "status": "unavailable",
+        "values": [],
+        "weekend_mentioned": "unavailable",
+        "evening_mentioned": "unavailable"
+      },
+      "service_keywords": {
+        "status": "published",
+        "industry_keywords": [
+          "coffee",
+          "cafe"
+        ],
+        "service_hints": []
+      },
+      "title": "ZOOMCAFFE HOME | COFFEE & CAFE | STANFORD - ZoomCaffe",
+      "limitation": "Missing homepage fields are marked unavailable. Capabilities are never inferred.",
+      "content_type": "text/html; charset=UTF-8",
+      "json_ld_blocks": 1,
+      "id": "web-04546062-f6d0-4c1e-afc8-5fdc7ef0a782",
+      "overture_id": "04546062-f6d0-4c1e-afc8-5fdc7ef0a782",
+      "business_name": "Zoom Caffe",
+      "city": "San Jose",
+      "lat": 37.253254,
+      "lng": -121.950226,
+      "source": "public_website_audit",
+      "source_url": "https://zoomcaffe.com"
+    },
+    {
+      "url": "http://www.lerevewellness.com/",
+      "industry": "beauty_wellness",
+      "evidence_class": "public_service_availability",
+      "data_origin": "real_public",
+      "commercial_rights": true,
+      "is_customer_review": false,
+      "is_verified_transaction": false,
+      "license": "Factual observations from publicly reachable pages after robots.txt checks. Page copyright remains with the site owner.",
+      "http_status": 200,
+      "reachable": true,
+      "robots": {
+        "robots_url": "https://www.lerevewellness.com/robots.txt",
+        "fetched": true,
+        "status": 200,
+        "allowed": true,
+        "reason": "allowed by robots.txt"
+      },
+      "online_booking": {
+        "status": "published",
+        "links": [
+          "https://www.facebook.com/LeReveWellness/",
+          "https://www.facebook.com/LeReveWellness/",
+          "https://www.facebook.com/",
+          "https://www.facebook.com/",
+          "https://www.facebook.com/",
+          "https://www.facebook.com/LeReveWellness/"
+        ],
+        "text_mention": true
+      },
+      "opening_hours": {
+        "status": "unavailable",
+        "values": [],
+        "weekend_mentioned": "unavailable",
+        "evening_mentioned": "unavailable"
+      },
+      "service_keywords": {
+        "status": "published",
+        "industry_keywords": [
+          "beauty",
+          "facial"
+        ],
+        "service_hints": []
+      },
+      "title": "Home - Lereve",
+      "limitation": "Missing homepage fields are marked unavailable. Capabilities are never inferred.",
+      "content_type": "text/html; charset=UTF-8",
+      "json_ld_blocks": 1,
+      "id": "web-72deae3f-794a-455d-bc2d-02a29132b1a9",
+      "overture_id": "72deae3f-794a-455d-bc2d-02a29132b1a9",
+      "business_name": "Le Reve Regenerative Wellness",
+      "city": "San Jose",
+      "lat": 37.25161,
+      "lng": -121.950432,
+      "source": "public_website_audit",
+      "source_url": "http://www.lerevewellness.com/"
+    },
+    {
+      "url": "https://jgreenandco.com",
+      "industry": "beauty_wellness",
+      "evidence_class": "public_service_availability",
+      "data_origin": "real_public",
+      "commercial_rights": true,
+      "is_customer_review": false,
+      "is_verified_transaction": false,
+      "license": "Factual observations from publicly reachable pages after robots.txt checks. Page copyright remains with the site owner.",
+      "http_status": 200,
+      "reachable": true,
+      "robots": {
+        "robots_url": "https://jgreenandco.com/robots.txt",
+        "fetched": true,
+        "status": 200,
+        "allowed": true,
+        "reason": "allowed by robots.txt"
+      },
+      "online_booking": {
+        "status": "unavailable",
+        "links": []
+      },
+      "opening_hours": {
+        "status": "unavailable",
+        "values": [],
+        "weekend_mentioned": "unavailable",
+        "evening_mentioned": "unavailable"
+      },
+      "service_keywords": {
+        "status": "unavailable",
+        "industry_keywords": [],
+        "service_hints": []
+      },
+      "title": "JGreen&Co.",
+      "limitation": "Missing homepage fields are marked unavailable. Capabilities are never inferred.",
+      "content_type": "text/html;charset=utf-8",
+      "json_ld_blocks": 1,
+      "id": "web-c787b930-3b9a-4d32-9a02-915cc1755248",
+      "overture_id": "c787b930-3b9a-4d32-9a02-915cc1755248",
+      "business_name": "American Laser Center",
+      "city": "San Jose",
+      "lat": 37.253555,
+      "lng": -121.950836,
+      "source": "public_website_audit",
+      "source_url": "https://jgreenandco.com"
+    },
+    {
+      "url": "http://www.beauty-redefined.com",
+      "industry": "beauty_wellness",
+      "evidence_class": "public_service_availability",
+      "data_origin": "real_public",
+      "commercial_rights": true,
+      "is_customer_review": false,
+      "is_verified_transaction": false,
+      "license": "Factual observations from publicly reachable pages after robots.txt checks. Page copyright remains with the site owner.",
+      "http_status": null,
+      "reachable": false,
+      "robots": {
+        "robots_url": "http://www.beauty-redefined.com/robots.txt",
+        "fetched": false,
+        "status": null,
+        "allowed": false,
+        "reason": "robots.txt fetch failed: HTTP fetch failed for http://www.beauty-redefined.com/robots.txt: Remote end closed connection without response"
+      },
+      "online_booking": {
+        "status": "unavailable",
+        "links": []
+      },
+      "opening_hours": {
+        "status": "unavailable",
+        "values": []
+      },
+      "service_keywords": {
+        "status": "unavailable",
+        "industry_keywords": [],
+        "service_hints": []
+      },
+      "title": "unavailable",
+      "limitation": "Missing homepage fields are marked unavailable. Capabilities are never inferred.",
+      "skip_reason": "robots_fetch_failed",
+      "id": "web-62c44805-7412-4f76-86b5-07c499c499f9",
+      "overture_id": "62c44805-7412-4f76-86b5-07c499c499f9",
+      "business_name": "Beauty Redefined",
+      "city": "San Jose",
+      "lat": 37.252171,
+      "lng": -121.948349,
+      "source": "public_website_audit",
+      "source_url": "http://www.beauty-redefined.com"
+    },
+    {
+      "url": "https://www.lilliemaesbbq.com/",
+      "industry": "restaurants",
+      "evidence_class": "public_service_availability",
+      "data_origin": "real_public",
+      "commercial_rights": true,
+      "is_customer_review": false,
+      "is_verified_transaction": false,
+      "license": "Factual observations from publicly reachable pages after robots.txt checks. Page copyright remains with the site owner.",
+      "http_status": 200,
+      "reachable": true,
+      "robots": {
+        "robots_url": "https://www.lilliemaesbbq.com/robots.txt",
+        "fetched": true,
+        "status": 200,
+        "allowed": true,
+        "reason": "allowed by robots.txt"
+      },
+      "online_booking": {
+        "status": "unavailable",
+        "links": []
+      },
+      "opening_hours": {
+        "status": "unavailable",
+        "values": [],
+        "weekend_mentioned": "unavailable",
+        "evening_mentioned": "unavailable"
+      },
+      "service_keywords": {
+        "status": "unavailable",
+        "industry_keywords": [],
+        "service_hints": []
+      },
+      "title": "Home | My Site",
+      "limitation": "Missing homepage fields are marked unavailable. Capabilities are never inferred.",
+      "content_type": "text/html; charset=utf-8",
+      "json_ld_blocks": 0,
+      "id": "web-c529b57a-6372-4775-abdb-3c35a5edbd18",
+      "overture_id": "c529b57a-6372-4775-abdb-3c35a5edbd18",
+      "business_name": "LillieMae\u2019s House Of Soul Food",
+      "city": "San Jose",
+      "lat": 37.253208,
+      "lng": -121.949219,
+      "source": "public_website_audit",
+      "source_url": "https://www.lilliemaesbbq.com/"
+    },
+    {
+      "url": "https://zenmid.com/",
+      "industry": "home_services",
+      "evidence_class": "public_service_availability",
+      "data_origin": "real_public",
+      "commercial_rights": true,
+      "is_customer_review": false,
+      "is_verified_transaction": false,
+      "license": "Factual observations from publicly reachable pages after robots.txt checks. Page copyright remains with the site owner.",
+      "http_status": 200,
+      "reachable": true,
+      "robots": {
+        "robots_url": "https://zenmid.com/robots.txt",
+        "fetched": true,
+        "status": 200,
+        "allowed": true,
+        "reason": "allowed by robots.txt"
+      },
+      "online_booking": {
+        "status": "unavailable",
+        "links": []
+      },
+      "opening_hours": {
+        "status": "unavailable",
+        "values": [],
+        "weekend_mentioned": "unavailable",
+        "evening_mentioned": "unavailable"
+      },
+      "service_keywords": {
+        "status": "unavailable",
+        "industry_keywords": [],
+        "service_hints": []
+      },
+      "title": "Contact Support",
+      "limitation": "Missing homepage fields are marked unavailable. Capabilities are never inferred.",
+      "content_type": "text/html",
+      "json_ld_blocks": 0,
+      "id": "web-76cc23b1-abee-47cf-9812-5642e4b43187",
+      "overture_id": "76cc23b1-abee-47cf-9812-5642e4b43187",
+      "business_name": "Zenmid Solutions",
+      "city": "San Jose",
+      "lat": 37.257221,
+      "lng": -121.94841,
+      "source": "public_website_audit",
+      "source_url": "https://zenmid.com/"
+    },
+    {
+      "url": "http://www.dona-maria-restaurant.com/",
+      "industry": "restaurants",
+      "evidence_class": "public_service_availability",
+      "data_origin": "real_public",
+      "commercial_rights": true,
+      "is_customer_review": false,
+      "is_verified_transaction": false,
+      "license": "Factual observations from publicly reachable pages after robots.txt checks. Page copyright remains with the site owner.",
+      "http_status": 200,
+      "reachable": true,
+      "robots": {
+        "robots_url": "http://www.dona-maria-restaurant.com/robots.txt",
+        "fetched": true,
+        "status": 200,
+        "allowed": true,
+        "reason": "allowed by robots.txt"
+      },
+      "online_booking": {
+        "status": "published",
+        "links": [],
+        "text_mention": true
+      },
+      "opening_hours": {
+        "status": "unavailable",
+        "values": [],
+        "weekend_mentioned": "unavailable",
+        "evening_mentioned": "unavailable"
+      },
+      "service_keywords": {
+        "status": "published",
+        "industry_keywords": [
+          "restaurant",
+          "dining",
+          "dinner"
+        ],
+        "service_hints": [
+          "take-out"
+        ]
+      },
+      "title": "Dona Maria Mexican Restaurant | Mexican Cuisine in San Jose & Los Gatos, CA",
+      "limitation": "Missing homepage fields are marked unavailable. Capabilities are never inferred.",
+      "content_type": "text/html",
+      "json_ld_blocks": 0,
+      "id": "web-25011419-c76d-4b0d-bc4c-d08df1d367a1",
+      "overture_id": "25011419-c76d-4b0d-bc4c-d08df1d367a1",
+      "business_name": "Do\u00f1a Mar\u00eda",
+      "city": "San Jose",
+      "lat": 37.25853,
+      "lng": -121.94767,
+      "source": "public_website_audit",
+      "source_url": "http://www.dona-maria-restaurant.com/"
+    },
+    {
+      "url": "http://www.producefreshness.com",
+      "industry": "ice_cream_dessert",
+      "evidence_class": "public_service_availability",
+      "data_origin": "real_public",
+      "commercial_rights": true,
+      "is_customer_review": false,
+      "is_verified_transaction": false,
+      "license": "Factual observations from publicly reachable pages after robots.txt checks. Page copyright remains with the site owner.",
+      "http_status": 200,
+      "reachable": true,
+      "robots": {
+        "robots_url": "http://www.producefreshness.com/robots.txt",
+        "fetched": true,
+        "status": 404,
+        "allowed": true,
+        "reason": "robots.txt returned 404; treated as no published disallow rules."
+      },
+      "online_booking": {
+        "status": "published",
+        "links": [],
+        "text_mention": true
+      },
+      "opening_hours": {
+        "status": "unavailable",
+        "values": [],
+        "weekend_mentioned": "unavailable",
+        "evening_mentioned": "unavailable"
+      },
+      "service_keywords": {
+        "status": "unavailable",
+        "industry_keywords": [],
+        "service_hints": []
+      },
+      "title": "Vegetable & Fruit Freshness",
+      "limitation": "Missing homepage fields are marked unavailable. Capabilities are never inferred.",
+      "content_type": "text/html",
+      "json_ld_blocks": 0,
+      "id": "web-46e71bdb-fe86-4cf4-8c27-435c8ecfc776",
+      "overture_id": "46e71bdb-fe86-4cf4-8c27-435c8ecfc776",
+      "business_name": "Bascom Donuts",
+      "city": "San Jose",
+      "lat": 37.258827,
+      "lng": -121.947433,
+      "source": "public_website_audit",
+      "source_url": "http://www.producefreshness.com"
+    },
+    {
+      "url": "https://carpetcleaningsanjose.vip/",
+      "industry": "residential_cleaning",
+      "evidence_class": "public_service_availability",
+      "data_origin": "real_public",
+      "commercial_rights": true,
+      "is_customer_review": false,
+      "is_verified_transaction": false,
+      "license": "Factual observations from publicly reachable pages after robots.txt checks. Page copyright remains with the site owner.",
+      "http_status": 200,
+      "reachable": true,
+      "robots": {
+        "robots_url": "https://carpetcleaningsanjose.vip/robots.txt",
+        "fetched": true,
+        "status": 200,
+        "allowed": true,
+        "reason": "allowed by robots.txt"
+      },
+      "online_booking": {
+        "status": "published",
+        "links": [],
+        "text_mention": true
+      },
+      "opening_hours": {
+        "status": "published",
+        "values": [
+          "Su 0800-1800,Mo 0800-2000,Tu 0800-2000,We 0800-2000,Th 0800-2000,Fr 0800-2000,Sa 0800-1800"
+        ],
+        "weekend_mentioned": true,
+        "evening_mentioned": false
+      },
+      "service_keywords": {
+        "status": "published",
+        "industry_keywords": [
+          "cleaning",
+          "deep clean"
+        ],
+        "service_hints": []
+      },
+      "title": "San Jose Carpet Cleaning Call Us: (669) 600-0560",
+      "limitation": "Missing homepage fields are marked unavailable. Capabilities are never inferred.",
+      "content_type": "text/html;charset=UTF-8",
+      "json_ld_blocks": 2,
+      "id": "web-c9fe5dfb-c19d-4982-8a28-fe7dfda0415a",
+      "overture_id": "c9fe5dfb-c19d-4982-8a28-fe7dfda0415a",
+      "business_name": "Morning Light Carpet Cleaners",
+      "city": "San Jose",
+      "lat": 37.250767,
+      "lng": -121.946152,
+      "source": "public_website_audit",
+      "source_url": "https://carpetcleaningsanjose.vip/"
+    },
+    {
+      "url": "http://www.plurcafe.com/",
+      "industry": "coffee_shops",
+      "evidence_class": "public_service_availability",
+      "data_origin": "real_public",
+      "commercial_rights": true,
+      "is_customer_review": false,
+      "is_verified_transaction": false,
+      "license": "Factual observations from publicly reachable pages after robots.txt checks. Page copyright remains with the site owner.",
+      "http_status": 200,
+      "reachable": true,
+      "robots": {
+        "robots_url": "http://www.plurcafe.com/robots.txt",
+        "fetched": true,
+        "status": 200,
+        "allowed": true,
+        "reason": "allowed by robots.txt"
+      },
+      "online_booking": {
+        "status": "unavailable",
+        "links": []
+      },
+      "opening_hours": {
+        "status": "unavailable",
+        "values": [],
+        "weekend_mentioned": "unavailable",
+        "evening_mentioned": "unavailable"
+      },
+      "service_keywords": {
+        "status": "published",
+        "industry_keywords": [
+          "coffee"
+        ],
+        "service_hints": []
+      },
+      "title": "Order Online | Plur coffee",
+      "limitation": "Missing homepage fields are marked unavailable. Capabilities are never inferred.",
+      "content_type": "text/html; charset=utf-8",
+      "json_ld_blocks": 0,
+      "id": "web-f7d52138-15f0-4c23-8514-1a786ca00fb0",
+      "overture_id": "f7d52138-15f0-4c23-8514-1a786ca00fb0",
+      "business_name": "PLUR Coffee",
+      "city": "San Jose",
+      "lat": 37.252029,
+      "lng": -121.947075,
+      "source": "public_website_audit",
+      "source_url": "http://www.plurcafe.com/"
+    },
+    {
+      "url": "https://www.oilstopinc.com/oil-change-locations/campbell",
+      "industry": "automotive_repair",
+      "evidence_class": "public_service_availability",
+      "data_origin": "real_public",
+      "commercial_rights": true,
+      "is_customer_review": false,
+      "is_verified_transaction": false,
+      "license": "Factual observations from publicly reachable pages after robots.txt checks. Page copyright remains with the site owner.",
+      "http_status": 200,
+      "reachable": true,
+      "robots": {
+        "robots_url": "https://www.oilstopinc.com/robots.txt",
+        "fetched": true,
+        "status": 200,
+        "allowed": true,
+        "reason": "allowed by robots.txt"
+      },
+      "online_booking": {
+        "status": "published",
+        "links": [
+          "https://www.facebook.com/Oilstop"
+        ],
+        "text_mention": false
+      },
+      "opening_hours": {
+        "status": "unavailable",
+        "values": [],
+        "weekend_mentioned": "unavailable",
+        "evening_mentioned": "unavailable"
+      },
+      "service_keywords": {
+        "status": "published",
+        "industry_keywords": [
+          "oil change"
+        ],
+        "service_hints": []
+      },
+      "title": "Campbell",
+      "limitation": "Missing homepage fields are marked unavailable. Capabilities are never inferred.",
+      "content_type": "text/html; charset=utf-8",
+      "json_ld_blocks": 0,
+      "id": "web-592b9ce9-b6bd-43bc-8b5e-66ed327710b8",
+      "overture_id": "592b9ce9-b6bd-43bc-8b5e-66ed327710b8",
+      "business_name": "Oilstop Drive Thru Oil Change",
+      "city": "San Jose",
+      "lat": 37.266491,
+      "lng": -121.942009,
+      "source": "public_website_audit",
+      "source_url": "https://www.oilstopinc.com/oil-change-locations/campbell"
+    },
+    {
+      "url": "http://www.smogdoctor.com",
+      "industry": "automotive_repair",
+      "evidence_class": "public_service_availability",
+      "data_origin": "real_public",
+      "commercial_rights": true,
+      "is_customer_review": false,
+      "is_verified_transaction": false,
+      "license": "Factual observations from publicly reachable pages after robots.txt checks. Page copyright remains with the site owner.",
+      "http_status": 200,
+      "reachable": true,
+      "robots": {
+        "robots_url": "http://www.smogdoctor.com/robots.txt",
+        "fetched": true,
+        "status": 200,
+        "allowed": true,
+        "reason": "allowed by robots.txt"
+      },
+      "online_booking": {
+        "status": "unavailable",
+        "links": []
+      },
+      "opening_hours": {
+        "status": "unavailable",
+        "values": [],
+        "weekend_mentioned": "unavailable",
+        "evening_mentioned": "unavailable"
+      },
+      "service_keywords": {
+        "status": "unavailable",
+        "industry_keywords": [],
+        "service_hints": []
+      },
+      "title": "unavailable",
+      "limitation": "Missing homepage fields are marked unavailable. Capabilities are never inferred.",
+      "content_type": "text/html",
+      "json_ld_blocks": 0,
+      "id": "web-c763ebd2-2964-4982-9cb7-cdc8daa31189",
+      "overture_id": "c763ebd2-2964-4982-9cb7-cdc8daa31189",
+      "business_name": "Smog Doctor",
+      "city": "San Jose",
+      "lat": 37.26651,
+      "lng": -121.942039,
+      "source": "public_website_audit",
+      "source_url": "http://www.smogdoctor.com"
+    },
+    {
+      "url": "https://www.phillips66.com",
+      "industry": "automotive_repair",
+      "evidence_class": "public_service_availability",
+      "data_origin": "real_public",
+      "commercial_rights": true,
+      "is_customer_review": false,
+      "is_verified_transaction": false,
+      "license": "Factual observations from publicly reachable pages after robots.txt checks. Page copyright remains with the site owner.",
+      "http_status": 200,
+      "reachable": true,
+      "robots": {
+        "robots_url": "https://www.phillips66.com/robots.txt",
+        "fetched": true,
+        "status": 200,
+        "allowed": true,
+        "reason": "allowed by robots.txt"
+      },
+      "online_booking": {
+        "status": "published",
+        "links": [
+          "https://www.facebook.com/Phillips66Co"
+        ],
+        "text_mention": true
+      },
+      "opening_hours": {
+        "status": "unavailable",
+        "values": [],
+        "weekend_mentioned": "unavailable",
+        "evening_mentioned": "unavailable"
+      },
+      "service_keywords": {
+        "status": "unavailable",
+        "industry_keywords": [],
+        "service_hints": []
+      },
+      "title": "Leader in Energy Solutions | Phillips 66",
+      "limitation": "Missing homepage fields are marked unavailable. Capabilities are never inferred.",
+      "content_type": "text/html; charset=UTF-8",
+      "json_ld_blocks": 2,
+      "id": "web-80326bcb-b145-4103-a5a5-536652a61a21",
+      "overture_id": "80326bcb-b145-4103-a5a5-536652a61a21",
+      "business_name": "76 Auto Repair And Service",
+      "city": "San Jose",
+      "lat": 37.266655,
+      "lng": -121.941086,
+      "source": "public_website_audit",
+      "source_url": "https://www.phillips66.com"
+    },
+    {
+      "url": "https://www.wingstop.com/location/wingstop-783-campbell-ca-95008/menu?y_source=1_NTUyMDc2MjAtNTU5LWxvY2F0aW9uLndlYnNpdGU%3D",
+      "industry": "restaurants",
+      "evidence_class": "public_service_availability",
+      "data_origin": "real_public",
+      "commercial_rights": true,
+      "is_customer_review": false,
+      "is_verified_transaction": false,
+      "license": "Factual observations from publicly reachable pages after robots.txt checks. Page copyright remains with the site owner.",
+      "http_status": 200,
+      "reachable": true,
+      "robots": {
+        "robots_url": "https://www.wingstop.com/robots.txt",
+        "fetched": true,
+        "status": 200,
+        "allowed": true,
+        "reason": "allowed by robots.txt"
+      },
+      "online_booking": {
+        "status": "unavailable",
+        "links": []
+      },
+      "opening_hours": {
+        "status": "unavailable",
+        "values": [],
+        "weekend_mentioned": "unavailable",
+        "evening_mentioned": "unavailable"
+      },
+      "service_keywords": {
+        "status": "unavailable",
+        "industry_keywords": [],
+        "service_hints": []
+      },
+      "title": "Wingstop",
+      "limitation": "Missing homepage fields are marked unavailable. Capabilities are never inferred.",
+      "content_type": "text/html",
+      "json_ld_blocks": 1,
+      "id": "web-a99e7a86-4406-4aff-a26b-b61afa1d450d",
+      "overture_id": "a99e7a86-4406-4aff-a26b-b61afa1d450d",
+      "business_name": "Wingstop",
+      "city": "San Jose",
+      "lat": 37.26609,
+      "lng": -121.941597,
+      "source": "public_website_audit",
+      "source_url": "https://www.wingstop.com/location/wingstop-783-campbell-ca-95008/menu?y_source=1_NTUyMDc2MjAtNTU5LWxvY2F0aW9uLndlYnNpdGU%3D"
+    },
+    {
+      "url": "https://www.carpet-cleaningcampbell.com/",
+      "industry": "residential_cleaning",
+      "evidence_class": "public_service_availability",
+      "data_origin": "real_public",
+      "commercial_rights": true,
+      "is_customer_review": false,
+      "is_verified_transaction": false,
+      "license": "Factual observations from publicly reachable pages after robots.txt checks. Page copyright remains with the site owner.",
+      "http_status": null,
+      "reachable": false,
+      "robots": {
+        "robots_url": "https://www.carpet-cleaningcampbell.com/robots.txt",
+        "fetched": true,
+        "status": 403,
+        "allowed": false,
+        "reason": "robots.txt returned HTTP 403; homepage fetch skipped."
+      },
+      "online_booking": {
+        "status": "unavailable",
+        "links": []
+      },
+      "opening_hours": {
+        "status": "unavailable",
+        "values": []
+      },
+      "service_keywords": {
+        "status": "unavailable",
+        "industry_keywords": [],
+        "service_hints": []
+      },
+      "title": "unavailable",
+      "limitation": "Missing homepage fields are marked unavailable. Capabilities are never inferred.",
+      "skip_reason": "robots_disallowed",
+      "id": "web-e7710bbe-43f8-4494-a924-41bb5f0cecae",
+      "overture_id": "e7710bbe-43f8-4494-a924-41bb5f0cecae",
+      "business_name": "Carpet Cleaning Campbell",
+      "city": "San Jose",
+      "lat": 37.270329,
+      "lng": -121.938011,
+      "source": "public_website_audit",
+      "source_url": "https://www.carpet-cleaningcampbell.com/"
+    },
+    {
+      "url": "http://www.actioncleaningsvc.com/",
+      "industry": "residential_cleaning",
+      "evidence_class": "public_service_availability",
+      "data_origin": "real_public",
+      "commercial_rights": true,
+      "is_customer_review": false,
+      "is_verified_transaction": false,
+      "license": "Factual observations from publicly reachable pages after robots.txt checks. Page copyright remains with the site owner.",
+      "http_status": null,
+      "reachable": false,
+      "robots": {
+        "robots_url": "http://www.actioncleaningsvc.com/robots.txt",
+        "fetched": false,
+        "status": null,
+        "allowed": false,
+        "reason": "robots.txt fetch failed: HTTP fetch failed for http://www.actioncleaningsvc.com/robots.txt: Remote end closed connection without response"
+      },
+      "online_booking": {
+        "status": "unavailable",
+        "links": []
+      },
+      "opening_hours": {
+        "status": "unavailable",
+        "values": []
+      },
+      "service_keywords": {
+        "status": "unavailable",
+        "industry_keywords": [],
+        "service_hints": []
+      },
+      "title": "unavailable",
+      "limitation": "Missing homepage fields are marked unavailable. Capabilities are never inferred.",
+      "skip_reason": "robots_fetch_failed",
+      "id": "web-983ce975-2527-4015-9a48-617f2f8bdee0",
+      "overture_id": "983ce975-2527-4015-9a48-617f2f8bdee0",
+      "business_name": "Action Cleaning Service",
+      "city": "San Jose",
+      "lat": 37.262661,
+      "lng": -121.93354,
+      "source": "public_website_audit",
+      "source_url": "http://www.actioncleaningsvc.com/"
+    },
+    {
+      "url": "https://parisbaguette.com/locations/ca/san-jose/2053-camden-ave/",
+      "industry": "ice_cream_dessert",
+      "evidence_class": "public_service_availability",
+      "data_origin": "real_public",
+      "commercial_rights": true,
+      "is_customer_review": false,
+      "is_verified_transaction": false,
+      "license": "Factual observations from publicly reachable pages after robots.txt checks. Page copyright remains with the site owner.",
+      "http_status": 200,
+      "reachable": true,
+      "robots": {
+        "robots_url": "https://parisbaguette.com/robots.txt",
+        "fetched": true,
+        "status": 200,
+        "allowed": true,
+        "reason": "allowed by robots.txt"
+      },
+      "online_booking": {
+        "status": "published",
+        "links": [
+          "https://www.facebook.com/parisbaguetteus/",
+          "https://www.facebook.com/parisbaguetteus/"
+        ],
+        "text_mention": true
+      },
+      "opening_hours": {
+        "status": "published",
+        "values": [
+          "{\"@type\": \"OpeningHoursSpecification\", \"closes\": \"21:00:00\", \"dayOfWeek\": \"https://schema.org/Sunday\", \"opens\": \"06:00:00\"}",
+          "{\"@type\": \"OpeningHoursSpecification\", \"closes\": \"21:00:00\", \"dayOfWeek\": \"https://schema.org/Monday\", \"opens\": \"06:00:00\"}",
+          "{\"@type\": \"OpeningHoursSpecification\", \"closes\": \"21:00:00\", \"dayOfWeek\": \"https://schema.org/Tuesday\", \"opens\": \"06:00:00\"}",
+          "{\"@type\": \"OpeningHoursSpecification\", \"closes\": \"21:00:00\", \"dayOfWeek\": \"https://schema.org/Wednesday\", \"opens\": \"06:00:00\"}",
+          "{\"@type\": \"OpeningHoursSpecification\", \"closes\": \"21:00:00\", \"dayOfWeek\": \"https://schema.org/Thursday\", \"opens\": \"06:00:00\"}",
+          "{\"@type\": \"OpeningHoursSpecification\", \"closes\": \"21:00:00\", \"dayOfWeek\": \"https://schema.org/Friday\", \"opens\": \"06:00:00\"}",
+          "{\"@type\": \"OpeningHoursSpecification\", \"closes\": \"21:00:00\", \"dayOfWeek\": \"https://schema.org/Saturday\", \"opens\": \"06:00:00\"}"
+        ],
+        "weekend_mentioned": true,
+        "evening_mentioned": true
+      },
+      "service_keywords": {
+        "status": "published",
+        "industry_keywords": [],
+        "service_hints": [
+          "delivery"
+        ]
+      },
+      "title": "Paris Baguette at 2053 Camden Ave, San Jose, CA | Cakes, Coffee, PastriesFacebookInstagramTikTokTwitterLinkedIn",
+      "limitation": "Missing homepage fields are marked unavailable. Capabilities are never inferred.",
+      "content_type": "text/html; charset=utf-8",
+      "json_ld_blocks": 1,
+      "id": "web-9e805f0d-eec4-4387-80c1-3ae754c97b49",
+      "overture_id": "9e805f0d-eec4-4387-80c1-3ae754c97b49",
+      "business_name": "Paris Baguette",
+      "city": "San Jose",
+      "lat": 37.262741,
+      "lng": -121.933678,
+      "source": "public_website_audit",
+      "source_url": "https://parisbaguette.com/locations/ca/san-jose/2053-camden-ave/"
+    },
+    {
+      "url": "http://www.curtnerunionsmog.com",
+      "industry": "automotive_repair",
+      "evidence_class": "public_service_availability",
+      "data_origin": "real_public",
+      "commercial_rights": true,
+      "is_customer_review": false,
+      "is_verified_transaction": false,
+      "license": "Factual observations from publicly reachable pages after robots.txt checks. Page copyright remains with the site owner.",
+      "http_status": null,
+      "reachable": false,
+      "robots": {
+        "robots_url": "http://www.curtnerunionsmog.com/robots.txt",
+        "fetched": false,
+        "status": null,
+        "allowed": false,
+        "reason": "robots.txt fetch failed: HTTP fetch failed for http://www.curtnerunionsmog.com/robots.txt: Remote end closed connection without response"
+      },
+      "online_booking": {
+        "status": "unavailable",
+        "links": []
+      },
+      "opening_hours": {
+        "status": "unavailable",
+        "values": []
+      },
+      "service_keywords": {
+        "status": "unavailable",
+        "industry_keywords": [],
+        "service_hints": []
+      },
+      "title": "unavailable",
+      "limitation": "Missing homepage fields are marked unavailable. Capabilities are never inferred.",
+      "skip_reason": "robots_fetch_failed",
+      "id": "web-a888c23d-0f22-4511-bd67-603b547270fe",
+      "overture_id": "a888c23d-0f22-4511-bd67-603b547270fe",
+      "business_name": "Curtner Union Smog Check",
+      "city": "San Jose",
+      "lat": 37.272896,
+      "lng": -121.932655,
+      "source": "public_website_audit",
+      "source_url": "http://www.curtnerunionsmog.com"
+    },
+    {
+      "url": "http://www.crossfitcampbell.com",
+      "industry": "gyms_fitness",
+      "evidence_class": "public_service_availability",
+      "data_origin": "real_public",
+      "commercial_rights": true,
+      "is_customer_review": false,
+      "is_verified_transaction": false,
+      "license": "Factual observations from publicly reachable pages after robots.txt checks. Page copyright remains with the site owner.",
+      "http_status": 200,
+      "reachable": true,
+      "robots": {
+        "robots_url": "http://www.crossfitcampbell.com/robots.txt",
+        "fetched": true,
+        "status": 404,
+        "allowed": true,
+        "reason": "robots.txt returned 404; treated as no published disallow rules."
+      },
+      "online_booking": {
+        "status": "published",
+        "links": [
+          "https://www.catamountfitness.com/schedule",
+          "https://catamountfitness.wodify.com/OnlineSalesPortal/ViewSchedule.aspx?LocationId=7882&IsMobile=False&OnlineMembershipId=137209",
+          "https://www.catamountfitness.com/schedule",
+          "https://facebook.com/crossfitcampbellca"
+        ],
+        "text_mention": true
+      },
+      "opening_hours": {
+        "status": "unavailable",
+        "values": [],
+        "weekend_mentioned": "unavailable",
+        "evening_mentioned": "unavailable"
+      },
+      "service_keywords": {
+        "status": "published",
+        "industry_keywords": [
+          "gym",
+          "fitness",
+          "crossfit"
+        ],
+        "service_hints": []
+      },
+      "title": "Catamount Fitness | strength training | 186 East Sunnyoaks Avenue, Campbell, CA, USA",
+      "limitation": "Missing homepage fields are marked unavailable. Capabilities are never inferred.",
+      "content_type": "text/html; charset=UTF-8",
+      "json_ld_blocks": 1,
+      "id": "web-d3f4cccb-b12a-4492-a5e4-cd650bf69b6f",
+      "overture_id": "d3f4cccb-b12a-4492-a5e4-cd650bf69b6f",
+      "business_name": "CrossFit Campbell",
+      "city": "San Jose",
+      "lat": 37.260845,
+      "lng": -121.932648,
+      "source": "public_website_audit",
+      "source_url": "http://www.crossfitcampbell.com"
+    },
+    {
+      "url": "http://www.fastactiontraining.com/",
+      "industry": "gyms_fitness",
+      "evidence_class": "public_service_availability",
+      "data_origin": "real_public",
+      "commercial_rights": true,
+      "is_customer_review": false,
+      "is_verified_transaction": false,
+      "license": "Factual observations from publicly reachable pages after robots.txt checks. Page copyright remains with the site owner.",
+      "http_status": 200,
+      "reachable": true,
+      "robots": {
+        "robots_url": "http://www.fastactiontraining.com/robots.txt",
+        "fetched": true,
+        "status": 404,
+        "allowed": true,
+        "reason": "robots.txt returned 404; treated as no published disallow rules."
+      },
+      "online_booking": {
+        "status": "published",
+        "links": [
+          "https://www.facebook.com/method3fitness"
+        ],
+        "text_mention": true
+      },
+      "opening_hours": {
+        "status": "unavailable",
+        "values": [],
+        "weekend_mentioned": "unavailable",
+        "evening_mentioned": "unavailable"
+      },
+      "service_keywords": {
+        "status": "published",
+        "industry_keywords": [
+          "fitness",
+          "workout",
+          "personal training"
+        ],
+        "service_hints": []
+      },
+      "title": "Method3 Fitness | Strength & Longevity Coaching for Adults 45+ in San Jose",
+      "limitation": "Missing homepage fields are marked unavailable. Capabilities are never inferred.",
+      "content_type": "text/html; charset=utf-8",
+      "json_ld_blocks": 2,
+      "id": "web-8aa2ebb0-4ca1-4c93-8757-856065963c39",
+      "overture_id": "8aa2ebb0-4ca1-4c93-8757-856065963c39",
+      "business_name": "Fast Action Training",
+      "city": "San Jose",
+      "lat": 37.267597,
+      "lng": -121.931511,
+      "source": "public_website_audit",
+      "source_url": "http://www.fastactiontraining.com/"
+    },
+    {
+      "url": "https://www.ibokrescue.org/info/display?PageID=21948",
+      "industry": "coffee_shops",
+      "evidence_class": "public_service_availability",
+      "data_origin": "real_public",
+      "commercial_rights": true,
+      "is_customer_review": false,
+      "is_verified_transaction": false,
+      "license": "Factual observations from publicly reachable pages after robots.txt checks. Page copyright remains with the site owner.",
+      "http_status": 200,
+      "reachable": true,
+      "robots": {
+        "robots_url": "https://www.ibokrescue.org/robots.txt",
+        "fetched": true,
+        "status": 200,
+        "allowed": true,
+        "reason": "allowed by robots.txt"
+      },
+      "online_booking": {
+        "status": "published",
+        "links": [
+          "https://www.facebook.com/ibokrescue.org",
+          "https://bookeo.com/itty-bitty-kitty-cafe",
+          "https://bookeo.com/itty-bitty-kitty-cafe",
+          "https://www.facebook.com/ibokrescue.org"
+        ],
+        "text_mention": true
+      },
+      "opening_hours": {
+        "status": "unavailable",
+        "values": [],
+        "weekend_mentioned": "unavailable",
+        "evening_mentioned": "unavailable"
+      },
+      "service_keywords": {
+        "status": "published",
+        "industry_keywords": [
+          "cafe"
+        ],
+        "service_hints": []
+      },
+      "title": "IBOK Cafe",
+      "limitation": "Missing homepage fields are marked unavailable. Capabilities are never inferred.",
+      "content_type": "text/html; charset=UTF-8",
+      "json_ld_blocks": 0,
+      "id": "web-d7045d55-2112-43c6-baca-741ce63413b2",
+      "overture_id": "d7045d55-2112-43c6-baca-741ce63413b2",
+      "business_name": "Itty Bitty Kitty Cafe",
+      "city": "San Jose",
+      "lat": 37.259186,
+      "lng": -121.931061,
+      "source": "public_website_audit",
+      "source_url": "https://www.ibokrescue.org/info/display?PageID=21948"
+    },
+    {
+      "url": "http://www.qtucarcare.com/",
+      "industry": "automotive_repair",
+      "evidence_class": "public_service_availability",
+      "data_origin": "real_public",
+      "commercial_rights": true,
+      "is_customer_review": false,
+      "is_verified_transaction": false,
+      "license": "Factual observations from publicly reachable pages after robots.txt checks. Page copyright remains with the site owner.",
+      "http_status": 200,
+      "reachable": true,
+      "robots": {
+        "robots_url": "http://www.qtucarcare.com/robots.txt",
+        "fetched": true,
+        "status": 200,
+        "allowed": true,
+        "reason": "allowed by robots.txt"
+      },
+      "online_booking": {
+        "status": "published",
+        "links": [
+          "http://www.qtucarcare.com/factory-scheduled-maintenance",
+          "https://www.facebook.com/qtusb/"
+        ],
+        "text_mention": true
+      },
+      "opening_hours": {
+        "status": "published",
+        "values": [
+          "Mon-Sat 09:00-17:00",
+          "Mon-Fri 08:00-18:00",
+          "Sat 08:00-17:00",
+          "Mon-Fri 08:00-18:00",
+          "Sat 08:00-17:00",
+          "Mon-Sat 08:30-17:00",
+          "Mon-Fri 08:00-17:30",
+          "Sat 08:00-17:00",
+          "Mon-Fri 09:00-18:00",
+          "Sat 09:00-17:00"
+        ],
+        "weekend_mentioned": true,
+        "evening_mentioned": true
+      },
+      "service_keywords": {
+        "status": "published",
+        "industry_keywords": [
+          "auto repair",
+          "mechanic",
+          "car repair",
+          "automotive",
+          "oil change",
+          "brake"
+        ],
+        "service_hints": [
+          "weekend"
+        ]
+      },
+      "title": "Silicon Valley Auto Repair - Quality Tune Up Car Care Center Quality Tune-Up Car Care is committed to ensuring effective communication and digital accessibility to all users. We are continually improving the user experience for everyone, and apply the relevant accessibility standards to achieve these goals. We welcome your feedback. Please call Quality Tune-Up Car Care Center - Fremont (510) 790-0675, Quality Tune-Up Car Care Center - Milpitas (408) 262-3211, Quality Tune-Up Car Care Center - San Jose Bascom (408) 377-4764, Quality Tune-Up Car Care Center - San Jose McKee (408) 923-5430, Quality Tune-Up Car Care Center - San Jose Blossom Hill (408) 629-1371, Quality Tune-Up Car Care Center - San Jose Winchester (408) 557-8157 if you have any issues in accessing any area of our website.",
+      "limitation": "Missing homepage fields are marked unavailable. Capabilities are never inferred.",
+      "content_type": "text/html; charset=utf-8",
+      "json_ld_blocks": 1,
+      "id": "web-7bded328-8bd2-4044-a797-868b8043f825",
+      "overture_id": "7bded328-8bd2-4044-a797-868b8043f825",
+      "business_name": "Quality Tune-Up and Car Care Center",
+      "city": "San Jose",
+      "lat": 37.266216,
+      "lng": -121.940414,
+      "source": "public_website_audit",
+      "source_url": "http://www.qtucarcare.com/"
+    },
+    {
+      "url": "http://www.cakeworks.com/",
+      "industry": "ice_cream_dessert",
+      "evidence_class": "public_service_availability",
+      "data_origin": "real_public",
+      "commercial_rights": true,
+      "is_customer_review": false,
+      "is_verified_transaction": false,
+      "license": "Factual observations from publicly reachable pages after robots.txt checks. Page copyright remains with the site owner.",
+      "http_status": 200,
+      "reachable": true,
+      "robots": {
+        "robots_url": "http://www.cakeworks.com/robots.txt",
+        "fetched": true,
+        "status": 200,
+        "allowed": true,
+        "reason": "allowed by robots.txt"
+      },
+      "online_booking": {
+        "status": "published",
+        "links": [
+          "https://cakeworks.com/class-schedule/",
+          "https://www.facebook.com/The-Cake-Works-119772691376875",
+          "https://cakeworks.com/class-schedule/"
+        ],
+        "text_mention": true
+      },
+      "opening_hours": {
+        "status": "unavailable",
+        "values": [],
+        "weekend_mentioned": "unavailable",
+        "evening_mentioned": "unavailable"
+      },
+      "service_keywords": {
+        "status": "unavailable",
+        "industry_keywords": [],
+        "service_hints": []
+      },
+      "title": "The Cake WorksInstagram icon",
+      "limitation": "Missing homepage fields are marked unavailable. Capabilities are never inferred.",
+      "content_type": "text/html; charset=UTF-8",
+      "json_ld_blocks": 0,
+      "id": "web-d42dbbb8-aefd-4f9e-8def-8257b09f0f42",
+      "overture_id": "d42dbbb8-aefd-4f9e-8def-8257b09f0f42",
+      "business_name": "Cake Works - Wedding Works",
+      "city": "San Jose",
+      "lat": 37.269833,
+      "lng": -121.938507,
+      "source": "public_website_audit",
+      "source_url": "http://www.cakeworks.com/"
+    },
+    {
+      "url": "http://www.liptonlawoffices.com/",
+      "industry": "pet_grooming",
+      "evidence_class": "public_service_availability",
+      "data_origin": "real_public",
+      "commercial_rights": true,
+      "is_customer_review": false,
+      "is_verified_transaction": false,
+      "license": "Factual observations from publicly reachable pages after robots.txt checks. Page copyright remains with the site owner.",
+      "http_status": null,
+      "reachable": false,
+      "robots": {
+        "robots_url": "http://www.liptonlawoffices.com/robots.txt",
+        "fetched": true,
+        "status": 403,
+        "allowed": false,
+        "reason": "robots.txt returned HTTP 403; homepage fetch skipped."
+      },
+      "online_booking": {
+        "status": "unavailable",
+        "links": []
+      },
+      "opening_hours": {
+        "status": "unavailable",
+        "values": []
+      },
+      "service_keywords": {
+        "status": "unavailable",
+        "industry_keywords": [],
+        "service_hints": []
+      },
+      "title": "unavailable",
+      "limitation": "Missing homepage fields are marked unavailable. Capabilities are never inferred.",
+      "skip_reason": "robots_disallowed",
+      "id": "web-6df9a576-eee6-4a18-8217-56bdbb90c18b",
+      "overture_id": "6df9a576-eee6-4a18-8217-56bdbb90c18b",
+      "business_name": "Andrea & Monika's Grooming",
+      "city": "San Jose",
+      "lat": 37.269714,
+      "lng": -121.938278,
+      "source": "public_website_audit",
+      "source_url": "http://www.liptonlawoffices.com/"
+    },
+    {
+      "url": "https://merkautodetail.com/",
+      "industry": "mobile_detailing",
+      "evidence_class": "public_service_availability",
+      "data_origin": "real_public",
+      "commercial_rights": true,
+      "is_customer_review": false,
+      "is_verified_transaction": false,
+      "license": "Factual observations from publicly reachable pages after robots.txt checks. Page copyright remains with the site owner.",
+      "http_status": 200,
+      "reachable": true,
+      "robots": {
+        "robots_url": "https://merkautodetail.com/robots.txt",
+        "fetched": true,
+        "status": 200,
+        "allowed": true,
+        "reason": "allowed by robots.txt"
+      },
+      "online_booking": {
+        "status": "unavailable",
+        "links": []
+      },
+      "opening_hours": {
+        "status": "published",
+        "values": [
+          "{\"@type\": \"OpeningHoursSpecification\", \"closes\": \"21:00\", \"dayOfWeek\": [\"Monday\", \"Thursday\", \"Saturday\", \"Sunday\"], \"opens\": \"09:00\"}",
+          "{\"@type\": \"OpeningHoursSpecification\", \"closes\": \"15:15\", \"dayOfWeek\": [\"Tuesday\", \"Wednesday\", \"Friday\"], \"opens\": \"09:00\"}"
+        ],
+        "weekend_mentioned": true,
+        "evening_mentioned": true
+      },
+      "service_keywords": {
+        "status": "published",
+        "industry_keywords": [
+          "detailing",
+          "auto detailing"
+        ],
+        "service_hints": []
+      },
+      "title": "Mobile Auto Detailing San Jose, CA | Merk Auto Detailing",
+      "limitation": "Missing homepage fields are marked unavailable. Capabilities are never inferred.",
+      "content_type": "text/html; charset=utf-8",
+      "json_ld_blocks": 1,
+      "id": "web-137dced2-cd64-4364-be61-8f693b680215",
+      "overture_id": "137dced2-cd64-4364-be61-8f693b680215",
+      "business_name": "Merk Auto Detailing",
+      "city": "San Jose",
+      "lat": 37.267963,
+      "lng": -121.935539,
+      "source": "public_website_audit",
+      "source_url": "https://merkautodetail.com/"
+    },
+    {
+      "url": "https://www.fusionpilatesnow.com",
+      "industry": "gyms_fitness",
+      "evidence_class": "public_service_availability",
+      "data_origin": "real_public",
+      "commercial_rights": true,
+      "is_customer_review": false,
+      "is_verified_transaction": false,
+      "license": "Factual observations from publicly reachable pages after robots.txt checks. Page copyright remains with the site owner.",
+      "http_status": 200,
+      "reachable": true,
+      "robots": {
+        "robots_url": "https://www.fusionpilatesnow.com/robots.txt",
+        "fetched": true,
+        "status": 200,
+        "allowed": true,
+        "reason": "allowed by robots.txt"
+      },
+      "online_booking": {
+        "status": "published",
+        "links": [
+          "https://www.facebook.com/pages/category/Pilates-Studio/Fusion-Pilates-517630368743817/",
+          "https://www.facebook.com/pages/category/Pilates-Studio/Fusion-Pilates-517630368743817/"
+        ],
+        "text_mention": true
+      },
+      "opening_hours": {
+        "status": "unavailable",
+        "values": [],
+        "weekend_mentioned": "unavailable",
+        "evening_mentioned": "unavailable"
+      },
+      "service_keywords": {
+        "status": "published",
+        "industry_keywords": [
+          "fitness",
+          "workout"
+        ],
+        "service_hints": []
+      },
+      "title": "Pilates Studio San Jose, CA | Home | Fusion Pilates Studiochevron-leftchevron-rightchevron-upchevron-rightchevron-leftarrow-backstarphonequotecheckbox-checkedsearchwrenchinfoshieldplayconnectionmobilecoin-dollarspoon-knifeticketpushpinlocationgiftfirefeedbubbleshomeheartcalendarprice-tagcredit-cardclockenvelopfacebookinstagramtwitteryoutubepinterestyelpgoogleredditlinkedinenvelopebbbpinteresthomeadvisorangiesfacebookinstagram",
+      "limitation": "Missing homepage fields are marked unavailable. Capabilities are never inferred.",
+      "content_type": "text/html; charset=UTF-8",
+      "json_ld_blocks": 1,
+      "id": "web-0ca4319e-886c-45a6-aea0-cc9194da9b2e",
+      "overture_id": "0ca4319e-886c-45a6-aea0-cc9194da9b2e",
+      "business_name": "Fusion Pilates Studio",
+      "city": "San Jose",
+      "lat": 37.261494,
+      "lng": -121.933891,
+      "source": "public_website_audit",
+      "source_url": "https://www.fusionpilatesnow.com"
+    },
+    {
+      "url": "http://www.coldstonecreamery.com/",
+      "industry": "ice_cream_dessert",
+      "evidence_class": "public_service_availability",
+      "data_origin": "real_public",
+      "commercial_rights": true,
+      "is_customer_review": false,
+      "is_verified_transaction": false,
+      "license": "Factual observations from publicly reachable pages after robots.txt checks. Page copyright remains with the site owner.",
+      "http_status": 200,
+      "reachable": true,
+      "robots": {
+        "robots_url": "http://www.coldstonecreamery.com/robots.txt",
+        "fetched": true,
+        "status": 200,
+        "allowed": true,
+        "reason": "allowed by robots.txt"
+      },
+      "online_booking": {
+        "status": "published",
+        "links": [
+          "https://www.facebook.com/coldstonecreamery"
+        ],
+        "text_mention": true
+      },
+      "opening_hours": {
+        "status": "unavailable",
+        "values": [],
+        "weekend_mentioned": "unavailable",
+        "evening_mentioned": "unavailable"
+      },
+      "service_keywords": {
+        "status": "published",
+        "industry_keywords": [
+          "ice cream"
+        ],
+        "service_hints": []
+      },
+      "title": "Cold Stone Creamery\u00ae | Premium Ice Cream, Cakes & Shakes",
+      "limitation": "Missing homepage fields are marked unavailable. Capabilities are never inferred.",
+      "content_type": "text/html; charset=UTF-8",
+      "json_ld_blocks": 4,
+      "id": "web-3b0bdb5d-8d6d-4b7b-a8b3-c03142cde50d",
+      "overture_id": "3b0bdb5d-8d6d-4b7b-a8b3-c03142cde50d",
+      "business_name": "Cold Stone Creamery",
+      "city": "San Jose",
+      "lat": 37.262142,
+      "lng": -121.93335,
+      "source": "public_website_audit",
+      "source_url": "http://www.coldstonecreamery.com/"
+    },
+    {
+      "url": "https://www.yogurtland.com/locations/view/1198",
+      "industry": "ice_cream_dessert",
+      "evidence_class": "public_service_availability",
+      "data_origin": "real_public",
+      "commercial_rights": true,
+      "is_customer_review": false,
+      "is_verified_transaction": false,
+      "license": "Factual observations from publicly reachable pages after robots.txt checks. Page copyright remains with the site owner.",
+      "http_status": 200,
+      "reachable": true,
+      "robots": {
+        "robots_url": "https://www.yogurtland.com/robots.txt",
+        "fetched": true,
+        "status": 200,
+        "allowed": true,
+        "reason": "allowed by robots.txt"
+      },
+      "online_booking": {
+        "status": "published",
+        "links": [
+          "https://www.facebook.com/yogurtland"
+        ],
+        "text_mention": true
+      },
+      "opening_hours": {
+        "status": "unavailable",
+        "values": [],
+        "weekend_mentioned": "unavailable",
+        "evening_mentioned": "unavailable"
+      },
+      "service_keywords": {
+        "status": "published",
+        "industry_keywords": [
+          "ice cream",
+          "frozen yogurt"
+        ],
+        "service_hints": []
+      },
+      "title": "Yogurtland: Locations | Camden Park San Jose",
+      "limitation": "Missing homepage fields are marked unavailable. Capabilities are never inferred.",
+      "content_type": "text/html; charset=UTF-8",
+      "json_ld_blocks": 0,
+      "id": "web-7253a790-758a-4023-a55f-18bbb502afbf",
+      "overture_id": "7253a790-758a-4023-a55f-18bbb502afbf",
+      "business_name": "Yogurtland San Jose",
+      "city": "San Jose",
+      "lat": 37.262238,
+      "lng": -121.93325,
+      "source": "public_website_audit",
+      "source_url": "https://www.yogurtland.com/locations/view/1198"
+    },
+    {
+      "url": "https://www.peets.com/pages/store-locator?stockist-query=San+Jose%2C+CA%2C+USA&selected=Camden+Park",
+      "industry": "coffee_shops",
+      "evidence_class": "public_service_availability",
+      "data_origin": "real_public",
+      "commercial_rights": true,
+      "is_customer_review": false,
+      "is_verified_transaction": false,
+      "license": "Factual observations from publicly reachable pages after robots.txt checks. Page copyright remains with the site owner.",
+      "http_status": 200,
+      "reachable": true,
+      "robots": {
+        "robots_url": "https://www.peets.com/robots.txt",
+        "fetched": true,
+        "status": 200,
+        "allowed": true,
+        "reason": "allowed by robots.txt"
+      },
+      "online_booking": {
+        "status": "published",
+        "links": [
+          "http://www.facebook.com/peets"
+        ],
+        "text_mention": true
+      },
+      "opening_hours": {
+        "status": "unavailable",
+        "values": [],
+        "weekend_mentioned": "unavailable",
+        "evening_mentioned": "unavailable"
+      },
+      "service_keywords": {
+        "status": "published",
+        "industry_keywords": [
+          "coffee",
+          "espresso",
+          "coffee shop"
+        ],
+        "service_hints": []
+      },
+      "title": "Peet's Coffee Store Locator | Find a Peet's Near You",
+      "limitation": "Missing homepage fields are marked unavailable. Capabilities are never inferred.",
+      "content_type": "text/html; charset=utf-8",
+      "json_ld_blocks": 3,
+      "id": "web-84438a49-b700-4233-a689-d09d6cc89e64",
+      "overture_id": "84438a49-b700-4233-a689-d09d6cc89e64",
+      "business_name": "Peet's Coffee",
+      "city": "San Jose",
+      "lat": 37.262119,
+      "lng": -121.933273,
+      "source": "public_website_audit",
+      "source_url": "https://www.peets.com/pages/store-locator?stockist-query=San+Jose%2C+CA%2C+USA&selected=Camden+Park"
+    },
+    {
+      "url": "https://www.eatmydustjanitorial.com",
+      "industry": "residential_cleaning",
+      "evidence_class": "public_service_availability",
+      "data_origin": "real_public",
+      "commercial_rights": true,
+      "is_customer_review": false,
+      "is_verified_transaction": false,
+      "license": "Factual observations from publicly reachable pages after robots.txt checks. Page copyright remains with the site owner.",
+      "http_status": 202,
+      "reachable": true,
+      "robots": {
+        "robots_url": "https://www.eatmydustjanitorial.com/robots.txt",
+        "fetched": true,
+        "status": 202,
+        "allowed": true,
+        "reason": "allowed by robots.txt"
+      },
+      "online_booking": {
+        "status": "unavailable",
+        "links": []
+      },
+      "opening_hours": {
+        "status": "unavailable",
+        "values": [],
+        "weekend_mentioned": "unavailable",
+        "evening_mentioned": "unavailable"
+      },
+      "service_keywords": {
+        "status": "unavailable",
+        "industry_keywords": [],
+        "service_hints": []
+      },
+      "title": "unavailable",
+      "limitation": "Missing homepage fields are marked unavailable. Capabilities are never inferred.",
+      "content_type": "text/html",
+      "json_ld_blocks": 0,
+      "id": "web-5a6fc924-616c-4d5a-aba6-bfdf8447757d",
+      "overture_id": "5a6fc924-616c-4d5a-aba6-bfdf8447757d",
+      "business_name": "Eat My Dust Inc",
+      "city": "San Jose",
+      "lat": 37.262615,
+      "lng": -121.933907,
+      "source": "public_website_audit",
+      "source_url": "https://www.eatmydustjanitorial.com"
+    },
+    {
+      "url": "https://cleaningsvccampbell.com/",
+      "industry": "residential_cleaning",
+      "evidence_class": "public_service_availability",
+      "data_origin": "real_public",
+      "commercial_rights": true,
+      "is_customer_review": false,
+      "is_verified_transaction": false,
+      "license": "Factual observations from publicly reachable pages after robots.txt checks. Page copyright remains with the site owner.",
+      "http_status": null,
+      "reachable": false,
+      "robots": {
+        "robots_url": "https://cleaningsvccampbell.com/robots.txt",
+        "fetched": false,
+        "status": null,
+        "allowed": false,
+        "reason": "robots.txt fetch failed: HTTP fetch failed for https://cleaningsvccampbell.com/robots.txt: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1001)>"
+      },
+      "online_booking": {
+        "status": "unavailable",
+        "links": []
+      },
+      "opening_hours": {
+        "status": "unavailable",
+        "values": []
+      },
+      "service_keywords": {
+        "status": "unavailable",
+        "industry_keywords": [],
+        "service_hints": []
+      },
+      "title": "unavailable",
+      "limitation": "Missing homepage fields are marked unavailable. Capabilities are never inferred.",
+      "skip_reason": "robots_fetch_failed",
+      "id": "web-596ce15a-63f7-4459-9980-459535323615",
+      "overture_id": "596ce15a-63f7-4459-9980-459535323615",
+      "business_name": "A Building Maintenance",
+      "city": "San Jose",
+      "lat": 37.281372,
+      "lng": -121.933449,
+      "source": "public_website_audit",
+      "source_url": "https://cleaningsvccampbell.com/"
+    },
+    {
+      "url": "https://www.lushspaw.com",
+      "industry": "pet_grooming",
+      "evidence_class": "public_service_availability",
+      "data_origin": "real_public",
+      "commercial_rights": true,
+      "is_customer_review": false,
+      "is_verified_transaction": false,
+      "license": "Factual observations from publicly reachable pages after robots.txt checks. Page copyright remains with the site owner.",
+      "http_status": 200,
+      "reachable": true,
+      "robots": {
+        "robots_url": "https://www.lushspaw.com/robots.txt",
+        "fetched": true,
+        "status": 200,
+        "allowed": true,
+        "reason": "allowed by robots.txt"
+      },
+      "online_booking": {
+        "status": "published",
+        "links": [
+          "https://www.facebook.com/share/189ARaAjAH/?mibextid=wwXIfr",
+          "https://www.lushspaw.com/book",
+          "https://www.lushspaw.com/book",
+          "https://squareup.com/appointments/book/u02m38wjzu9qyr/N4DP5MV6SGGTA/services",
+          "https://squareup.com/appointments/book/u02m38wjzu9qyr/YC1XAQHA7X3XG/services",
+          "https://book.squareup.com/appointments/u02m38wjzu9qyr/location/LM4ZT2V4VN5PE/services",
+          "https://www.lushspaw.com/book",
+          "https://www.facebook.com/share/189ARaAjAH/?mibextid=wwXIfr"
+        ],
+        "text_mention": true
+      },
+      "opening_hours": {
+        "status": "unavailable",
+        "values": [],
+        "weekend_mentioned": "unavailable",
+        "evening_mentioned": "unavailable"
+      },
+      "service_keywords": {
+        "status": "published",
+        "industry_keywords": [
+          "groomer"
+        ],
+        "service_hints": []
+      },
+      "title": "Home | Lush Spaw",
+      "limitation": "Missing homepage fields are marked unavailable. Capabilities are never inferred.",
+      "content_type": "text/html; charset=UTF-8",
+      "json_ld_blocks": 1,
+      "id": "web-75bc9647-20d9-4f9e-a42a-0855a33d6bac",
+      "overture_id": "75bc9647-20d9-4f9e-a42a-0855a33d6bac",
+      "business_name": "Lush Spaw",
+      "city": "San Jose",
+      "lat": 37.27483,
+      "lng": -121.932945,
+      "source": "public_website_audit",
+      "source_url": "https://www.lushspaw.com"
+    },
+    {
+      "url": "http://lfbastudios.com",
+      "industry": "gyms_fitness",
+      "evidence_class": "public_service_availability",
+      "data_origin": "real_public",
+      "commercial_rights": true,
+      "is_customer_review": false,
+      "is_verified_transaction": false,
+      "license": "Factual observations from publicly reachable pages after robots.txt checks. Page copyright remains with the site owner.",
+      "http_status": 200,
+      "reachable": true,
+      "robots": {
+        "robots_url": "http://lfbastudios.com/robots.txt",
+        "fetched": true,
+        "status": 200,
+        "allowed": true,
+        "reason": "allowed by robots.txt"
+      },
+      "online_booking": {
+        "status": "published",
+        "links": [
+          "http://lfbastudios.com/lagreeschedule",
+          "http://lfbastudios.com/lagreeschedule",
+          "http://lfbastudios.com/lagreeschedule"
+        ],
+        "text_mention": true
+      },
+      "opening_hours": {
+        "status": "unavailable",
+        "values": [],
+        "weekend_mentioned": "unavailable",
+        "evening_mentioned": "unavailable"
+      },
+      "service_keywords": {
+        "status": "published",
+        "industry_keywords": [
+          "fitness"
+        ],
+        "service_hints": []
+      },
+      "title": "Lagree Fitness & Heated Strength in the Bay Area \u2014 LFBA",
+      "limitation": "Missing homepage fields are marked unavailable. Capabilities are never inferred.",
+      "content_type": "text/html;charset=utf-8",
+      "json_ld_blocks": 1,
+      "id": "web-05796876-eb08-45e8-ac12-140a5a56fb83",
+      "overture_id": "05796876-eb08-45e8-ac12-140a5a56fb83",
+      "business_name": "LFBA Studios - Campbell",
+      "city": "San Jose",
+      "lat": 37.278381,
+      "lng": -121.932297,
+      "source": "public_website_audit",
+      "source_url": "http://lfbastudios.com"
+    },
+    {
+      "url": "https://www.futurewash.com/",
+      "industry": "mobile_detailing",
+      "evidence_class": "public_service_availability",
+      "data_origin": "real_public",
+      "commercial_rights": true,
+      "is_customer_review": false,
+      "is_verified_transaction": false,
+      "license": "Factual observations from publicly reachable pages after robots.txt checks. Page copyright remains with the site owner.",
+      "http_status": 200,
+      "reachable": true,
+      "robots": {
+        "robots_url": "https://www.futurewash.com/robots.txt",
+        "fetched": true,
+        "status": 200,
+        "allowed": true,
+        "reason": "allowed by robots.txt"
+      },
+      "online_booking": {
+        "status": "published",
+        "links": [
+          "https://www.futurewash.com/book",
+          "https://www.futurewash.com/book/home",
+          "https://www.futurewash.com/book",
+          "https://www.facebook.com/thefuturewash/",
+          "https://www.futurewash.com/book"
+        ],
+        "text_mention": true
+      },
+      "opening_hours": {
+        "status": "unavailable",
+        "values": [],
+        "weekend_mentioned": "unavailable",
+        "evening_mentioned": "unavailable"
+      },
+      "service_keywords": {
+        "status": "published",
+        "industry_keywords": [
+          "car wash"
+        ],
+        "service_hints": []
+      },
+      "title": "Future Wash | Premium Waterless Car Care in the Bay Area",
+      "limitation": "Missing homepage fields are marked unavailable. Capabilities are never inferred.",
+      "content_type": "text/html; charset=utf-8",
+      "json_ld_blocks": 2,
+      "id": "web-a932658f-0dc5-40d3-b5a2-bf14fcb30054",
+      "overture_id": "a932658f-0dc5-40d3-b5a2-bf14fcb30054",
+      "business_name": "FutureWash",
+      "city": "San Jose",
+      "lat": 37.260044,
+      "lng": -121.931213,
+      "source": "public_website_audit",
+      "source_url": "https://www.futurewash.com/"
+    },
+    {
+      "url": "http://www.nc.fit/campbell",
+      "industry": "gyms_fitness",
+      "evidence_class": "public_service_availability",
+      "data_origin": "real_public",
+      "commercial_rights": true,
+      "is_customer_review": false,
+      "is_verified_transaction": false,
+      "license": "Factual observations from publicly reachable pages after robots.txt checks. Page copyright remains with the site owner.",
+      "http_status": 200,
+      "reachable": true,
+      "robots": {
+        "robots_url": "http://www.nc.fit/robots.txt",
+        "fetched": true,
+        "status": 200,
+        "allowed": true,
+        "reason": "allowed by robots.txt"
+      },
+      "online_booking": {
+        "status": "published",
+        "links": [
+          "http://www.nc.fit/schedule",
+          "http://www.nc.fit/schedule"
+        ],
+        "text_mention": true
+      },
+      "opening_hours": {
+        "status": "published",
+        "values": [
+          "{\"@type\": \"OpeningHoursSpecification\", \"closes\": \"19:30\", \"dayOfWeek\": [\"Monday\", \"Tuesday\", \"Wednesday\", \"Thursday\", \"Friday\"], \"opens\": \"05:00\"}",
+          "{\"@type\": \"OpeningHoursSpecification\", \"closes\": \"11:00\", \"dayOfWeek\": [\"Saturday\"], \"opens\": \"06:20\"}",
+          "{\"@type\": \"OpeningHoursSpecification\", \"closes\": \"11:00\", \"dayOfWeek\": [\"Sunday\"], \"opens\": \"07:30\"}"
+        ],
+        "weekend_mentioned": true,
+        "evening_mentioned": true
+      },
+      "service_keywords": {
+        "status": "published",
+        "industry_keywords": [
+          "gym",
+          "fitness",
+          "workout",
+          "crossfit",
+          "personal training"
+        ],
+        "service_hints": []
+      },
+      "title": "NCFIT Campbell | Best CrossFit Gym in Campbell, CAA black and white icon of a calendar with a check mark on it.A black and white line drawing of a fist holding a dumbbell.A drawing of a muscle with three arrows pointing up.A pair of black quotation marks on a white background.A pair of black quotation marks on a white background.A pair of black quotation marks on a white background.Font Awesome IconsWodify Iframe",
+      "limitation": "Missing homepage fields are marked unavailable. Capabilities are never inferred.",
+      "content_type": "text/html;charset=utf-8",
+      "json_ld_blocks": 2,
+      "id": "web-b7a82dc8-71d0-4ceb-83cb-27eae688ab9c",
+      "overture_id": "b7a82dc8-71d0-4ceb-83cb-27eae688ab9c",
+      "business_name": "NCFIT",
+      "city": "San Jose",
+      "lat": 37.28191,
+      "lng": -121.931412,
+      "source": "public_website_audit",
+      "source_url": "http://www.nc.fit/campbell"
+    },
+    {
+      "url": "http://www.heartbeatcafe.com",
+      "industry": "coffee_shops",
+      "evidence_class": "public_service_availability",
+      "data_origin": "real_public",
+      "commercial_rights": true,
+      "is_customer_review": false,
+      "is_verified_transaction": false,
+      "license": "Factual observations from publicly reachable pages after robots.txt checks. Page copyright remains with the site owner.",
+      "http_status": 403,
+      "reachable": false,
+      "robots": {
+        "robots_url": "http://www.heartbeatcafe.com/robots.txt",
+        "fetched": true,
+        "status": 200,
+        "allowed": true,
+        "reason": "allowed by robots.txt"
+      },
+      "online_booking": {
+        "status": "unavailable",
+        "links": []
+      },
+      "opening_hours": {
+        "status": "unavailable",
+        "values": []
+      },
+      "service_keywords": {
+        "status": "unavailable",
+        "industry_keywords": [],
+        "service_hints": []
+      },
+      "title": "unavailable",
+      "limitation": "Missing homepage fields are marked unavailable. Capabilities are never inferred.",
+      "content_type": "text/html; charset=UTF-8",
+      "skip_reason": "http_403",
+      "id": "web-d284c1d3-cb20-44dd-b387-108fb1d31bf9",
+      "overture_id": "d284c1d3-cb20-44dd-b387-108fb1d31bf9",
+      "business_name": "Heartbeat Cafe",
+      "city": "San Jose",
+      "lat": 37.260658,
+      "lng": -121.930267,
+      "source": "public_website_audit",
+      "source_url": "http://www.heartbeatcafe.com"
+    },
+    {
+      "url": "https://www.qualitypetspot.com",
+      "industry": "pet_grooming",
+      "evidence_class": "public_service_availability",
+      "data_origin": "real_public",
+      "commercial_rights": true,
+      "is_customer_review": false,
+      "is_verified_transaction": false,
+      "license": "Factual observations from publicly reachable pages after robots.txt checks. Page copyright remains with the site owner.",
+      "http_status": 200,
+      "reachable": true,
+      "robots": {
+        "robots_url": "https://www.qualitypetspot.com/robots.txt",
+        "fetched": true,
+        "status": 200,
+        "allowed": true,
+        "reason": "allowed by robots.txt"
+      },
+      "online_booking": {
+        "status": "published",
+        "links": [
+          "https://groomer.io/booking/quality-pet-spot-willow",
+          "https://groomer.io/booking/quality-pet-spot-hillsdale",
+          "https://groomer.io/booking/quality-pet-spot-silver",
+          "https://groomer.io/booking/quality-pet-spot-willow",
+          "https://groomer.io/booking/quality-pet-spot-hillsdale",
+          "https://groomer.io/booking/quality-pet-spot-silver",
+          "https://www.qualitypetspot.com/booknow",
+          "https://groomer.io/booking/quality-pet-spot-willow"
+        ],
+        "text_mention": true
+      },
+      "opening_hours": {
+        "status": "unavailable",
+        "values": [],
+        "weekend_mentioned": "unavailable",
+        "evening_mentioned": "unavailable"
+      },
+      "service_keywords": {
+        "status": "unavailable",
+        "industry_keywords": [],
+        "service_hints": []
+      },
+      "title": "Quality Pet Spot",
+      "limitation": "Missing homepage fields are marked unavailable. Capabilities are never inferred.",
+      "content_type": "text/html;charset=utf-8",
+      "json_ld_blocks": 1,
+      "id": "web-55815bf9-523c-42f3-bdae-2663c7f1b93b",
+      "overture_id": "55815bf9-523c-42f3-bdae-2663c7f1b93b",
+      "business_name": "Quality Pet Spot Hillsdale",
+      "city": "San Jose",
+      "lat": 37.265041,
+      "lng": -121.915962,
+      "source": "public_website_audit",
+      "source_url": "https://www.qualitypetspot.com"
+    },
+    {
+      "url": "https://northerncaliforniagroomingacademy.com/",
+      "industry": "pet_grooming",
+      "evidence_class": "public_service_availability",
+      "data_origin": "real_public",
+      "commercial_rights": true,
+      "is_customer_review": false,
+      "is_verified_transaction": false,
+      "license": "Factual observations from publicly reachable pages after robots.txt checks. Page copyright remains with the site owner.",
+      "http_status": 200,
+      "reachable": true,
+      "robots": {
+        "robots_url": "https://northerncaliforniagroomingacademy.com/robots.txt",
+        "fetched": true,
+        "status": 200,
+        "allowed": true,
+        "reason": "allowed by robots.txt"
+      },
+      "online_booking": {
+        "status": "published",
+        "links": [],
+        "text_mention": true
+      },
+      "opening_hours": {
+        "status": "unavailable",
+        "values": [],
+        "weekend_mentioned": "unavailable",
+        "evening_mentioned": "unavailable"
+      },
+      "service_keywords": {
+        "status": "published",
+        "industry_keywords": [
+          "pet grooming",
+          "dog groomer",
+          "groomer"
+        ],
+        "service_hints": []
+      },
+      "title": "Northern California Grooming Academy",
+      "limitation": "Missing homepage fields are marked unavailable. Capabilities are never inferred.",
+      "content_type": "text/html;charset=utf-8",
+      "json_ld_blocks": 1,
+      "id": "web-97871bd8-e805-443a-8c1b-d72ea72a217e",
+      "overture_id": "97871bd8-e805-443a-8c1b-d72ea72a217e",
+      "business_name": "Northern California Grooming Academy",
+      "city": "San Jose",
+      "lat": 37.264675,
+      "lng": -121.916306,
+      "source": "public_website_audit",
+      "source_url": "https://northerncaliforniagroomingacademy.com/"
+    },
+    {
+      "url": "https://norbaymobile.com/",
+      "industry": "mobile_detailing",
+      "evidence_class": "public_service_availability",
+      "data_origin": "real_public",
+      "commercial_rights": true,
+      "is_customer_review": false,
+      "is_verified_transaction": false,
+      "license": "Factual observations from publicly reachable pages after robots.txt checks. Page copyright remains with the site owner.",
+      "http_status": 200,
+      "reachable": true,
+      "robots": {
+        "robots_url": "https://norbaymobile.com/robots.txt",
+        "fetched": true,
+        "status": 200,
+        "allowed": true,
+        "reason": "allowed by robots.txt"
+      },
+      "online_booking": {
+        "status": "published",
+        "links": [
+          "https://www.facebook.com/norbaymobiledetailin/"
+        ],
+        "text_mention": true
+      },
+      "opening_hours": {
+        "status": "published",
+        "values": [
+          "{\"@type\": \"OpeningHoursSpecification\", \"closes\": \"18:00\", \"dayOfWeek\": [\"Monday\", \"Tuesday\", \"Wednesday\", \"Thursday\", \"Friday\", \"Saturday\"], \"opens\": \"07:30\"}"
+        ],
+        "weekend_mentioned": true,
+        "evening_mentioned": true
+      },
+      "service_keywords": {
+        "status": "published",
+        "industry_keywords": [
+          "detailing",
+          "car wash",
+          "mobile detail",
+          "auto detailing"
+        ],
+        "service_hints": [
+          "delivery",
+          "mobile service"
+        ]
+      },
+      "title": "Car Detailing San Jose | Ceramic Coating & PPF | Mobile ServiceExpandExpandExpandExpandExpandToggle MenuExpandExpandExpand",
+      "limitation": "Missing homepage fields are marked unavailable. Capabilities are never inferred.",
+      "content_type": "text/html; charset=UTF-8",
+      "json_ld_blocks": 2,
+      "id": "web-3ed89fab-2cea-4458-9bad-bc348f88ef05",
+      "overture_id": "3ed89fab-2cea-4458-9bad-bc348f88ef05",
+      "business_name": "Nor Bay Mobile Detailing",
+      "city": "San Jose",
+      "lat": 37.257328,
+      "lng": -121.913605,
+      "source": "public_website_audit",
+      "source_url": "https://norbaymobile.com/"
+    },
+    {
+      "url": "https://locations.valero.com/en-us/LocationDetails/Index/1185-S-DE-ANZA-BLVD-SAN-JOSE-CA-95129-3631/0000013036",
+      "industry": "mobile_detailing",
+      "evidence_class": "public_service_availability",
+      "data_origin": "real_public",
+      "commercial_rights": true,
+      "is_customer_review": false,
+      "is_verified_transaction": false,
+      "license": "Factual observations from publicly reachable pages after robots.txt checks. Page copyright remains with the site owner.",
+      "http_status": null,
+      "reachable": false,
+      "robots": {
+        "robots_url": "https://locations.valero.com/robots.txt",
+        "fetched": true,
+        "status": 200,
+        "allowed": false,
+        "reason": "disallowed by robots.txt"
+      },
+      "online_booking": {
+        "status": "unavailable",
+        "links": []
+      },
+      "opening_hours": {
+        "status": "unavailable",
+        "values": []
+      },
+      "service_keywords": {
+        "status": "unavailable",
+        "industry_keywords": [],
+        "service_hints": []
+      },
+      "title": "unavailable",
+      "limitation": "Missing homepage fields are marked unavailable. Capabilities are never inferred.",
+      "skip_reason": "robots_disallowed",
+      "id": "web-56cf4642-423e-4e10-ac2c-750b1a2f85a7",
+      "overture_id": "56cf4642-423e-4e10-ac2c-750b1a2f85a7",
+      "business_name": "Valero Car Wash",
+      "city": "San Jose",
+      "lat": 37.303211,
+      "lng": -122.032906,
+      "source": "public_website_audit",
+      "source_url": "https://locations.valero.com/en-us/LocationDetails/Index/1185-S-DE-ANZA-BLVD-SAN-JOSE-CA-95129-3631/0000013036"
+    },
+    {
+      "url": "https://renewsmiles.com/dental-implants/ca/san-jose/?utm_source=local-magic",
+      "industry": "mobile_detailing",
+      "evidence_class": "public_service_availability",
+      "data_origin": "real_public",
+      "commercial_rights": true,
+      "is_customer_review": false,
+      "is_verified_transaction": false,
+      "license": "Factual observations from publicly reachable pages after robots.txt checks. Page copyright remains with the site owner.",
+      "http_status": null,
+      "reachable": false,
+      "robots": {
+        "robots_url": "https://renewsmiles.com/robots.txt",
+        "fetched": false,
+        "status": null,
+        "allowed": false,
+        "reason": "robots.txt fetch failed: HTTP fetch failed for https://renewsmiles.com/robots.txt: <urlopen error [SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] sslv3 alert handshake failure (_ssl.c:1001)>"
+      },
+      "online_booking": {
+        "status": "unavailable",
+        "links": []
+      },
+      "opening_hours": {
+        "status": "unavailable",
+        "values": []
+      },
+      "service_keywords": {
+        "status": "unavailable",
+        "industry_keywords": [],
+        "service_hints": []
+      },
+      "title": "unavailable",
+      "limitation": "Missing homepage fields are marked unavailable. Capabilities are never inferred.",
+      "skip_reason": "robots_fetch_failed",
+      "id": "web-8363157d-caa4-4c8d-8a6a-33b150e7c099",
+      "overture_id": "8363157d-caa4-4c8d-8a6a-33b150e7c099",
+      "business_name": "Renew",
+      "city": "San Jose",
+      "lat": 37.310806,
+      "lng": -121.976952,
+      "source": "public_website_audit",
+      "source_url": "https://renewsmiles.com/dental-implants/ca/san-jose/?utm_source=local-magic"
+    },
+    {
+      "url": "http://Www.thedogpawlorsj.com/",
+      "industry": "pet_grooming",
+      "evidence_class": "public_service_availability",
+      "data_origin": "real_public",
+      "commercial_rights": true,
+      "is_customer_review": false,
+      "is_verified_transaction": false,
+      "license": "Factual observations from publicly reachable pages after robots.txt checks. Page copyright remains with the site owner.",
+      "http_status": 200,
+      "reachable": true,
+      "robots": {
+        "robots_url": "http://Www.thedogpawlorsj.com/robots.txt",
+        "fetched": true,
+        "status": 200,
+        "allowed": true,
+        "reason": "allowed by robots.txt"
+      },
+      "online_booking": {
+        "status": "published",
+        "links": [],
+        "text_mention": true
+      },
+      "opening_hours": {
+        "status": "unavailable",
+        "values": [],
+        "weekend_mentioned": "unavailable",
+        "evening_mentioned": "unavailable"
+      },
+      "service_keywords": {
+        "status": "published",
+        "industry_keywords": [],
+        "service_hints": [
+          "24 hour"
+        ]
+      },
+      "title": "The Dog Pawlor",
+      "limitation": "Missing homepage fields are marked unavailable. Capabilities are never inferred.",
+      "content_type": "text/html;charset=utf-8",
+      "json_ld_blocks": 1,
+      "id": "web-a72275b3-5fc2-4f29-a964-b2ddc9061a23",
+      "overture_id": "a72275b3-5fc2-4f29-a964-b2ddc9061a23",
+      "business_name": "The Dog Pawlor",
+      "city": "San Jose",
+      "lat": 37.300213,
+      "lng": -121.951317,
+      "source": "public_website_audit",
+      "source_url": "http://Www.thedogpawlorsj.com/"
+    }
+  ],
+  "website_audit_summary": {
+    "audited": 50,
+    "reachable": 40,
+    "robots_disallowed": 3,
+    "booking_published": 30,
+    "hours_published": 7,
+    "limitation": "Homepage observations only. Missing attributes are unavailable. No bot-wall bypass."
+  },
+  "excluded_sources": [
+    {
+      "source": "Santa Clara County DEH food facility inspections",
+      "url": "https://data.sccgov.org/resource/2u2d-8jej.json",
+      "reason": "Live API returned records, but the dataset license is unspecified. Not ingested into the commercial snapshot."
+    }
+  ],
+  "intake_templates": {
+    "survey": "backend/data/templates/first_party_survey_template.json",
+    "authorized_reviews": "backend/data/templates/authorized_review_export_template.json",
+    "note": "Templates are not mixed into this snapshot or San Jose demand counts."
+  }
+}

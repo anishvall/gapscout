@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
+from app.demand.snapshot import real_demand_snapshot_path, snapshot_available
 from app.engine.dataset import default_dataset_path
 from app.engine.reports import render_research_report
 from app.orchestration.orchestrator import ResearchOrchestrator
@@ -26,7 +27,14 @@ def _write(path: Path, data: Any) -> None:
 
 
 def cmd_research(args: argparse.Namespace) -> int:
-    dataset = args.dataset if args.dataset is not None else str(default_dataset_path())
+    if args.dataset is not None:
+        dataset = args.dataset
+    elif args.allow_synthetic:
+        dataset = str(default_dataset_path())
+    elif snapshot_available():
+        dataset = str(real_demand_snapshot_path())
+    else:
+        dataset = str(default_dataset_path())
     request = {
         "location": args.location,
         "radius_miles": args.radius,
@@ -68,6 +76,9 @@ def cmd_research(args: argparse.Namespace) -> int:
         "provider": request["provider"],
         "data_origin": (result.get("market") or {}).get("data_origin"),
         "sample_size": (result.get("market") or {}).get("sample_size"),
+        "review_sample_size": (result.get("market") or {}).get("review_sample_size", (result.get("market") or {}).get("sample_size")),
+        "synthetic_records": (result.get("market") or {}).get("synthetic_records", (result.get("market") or {}).get("origin_counts", {}).get("synthetic_demo", 0)),
+        "real_public_evidence_count": (result.get("market") or {}).get("real_public_evidence_count"),
         "allow_synthetic": bool(request.get("allow_synthetic")),
         "allow_unknown": bool(request.get("allow_unknown")),
         "excluded_synthetic": (result.get("market") or {}).get("excluded_synthetic"),

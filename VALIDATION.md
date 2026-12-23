@@ -123,6 +123,30 @@ These tests verify internal consistency. They do not prove that a high opportuni
 
 Until those steps happen, treat classifier metrics as development measurements on synthetic text.
 
+## Phase 2B real-demand verification (2026-12-23)
+
+Commands:
+
+```bash
+cd backend
+PYTHONPATH=. python scripts/fetch_real_demand_sj.py
+pytest -q
+python -m app.cli research --location "San Jose, CA" --radius 15 --industry any --budget 100000 --opportunities 5 --output pdf
+```
+
+Measured live extracts:
+
+| Source | Count |
+|--------|-------|
+| San Jose 2026 311 rows | 327,895 |
+| San Jose active building permits | 17,168 |
+| ACS San Jose households | 328,550 |
+| Overture San Jose places with websites | 8,042 of 12,109 |
+| Public homepages audited | 50 |
+| robots.txt disallows honored | 3 |
+
+Commercial CLI result: `data_origin=real_public`, `synthetic_records=0`, `cost_usd=0.0`, 12 report sections. Review sample size is 0 because no authorized customer reviews were supplied. Scoring v2 therefore leaves review-derived demand, willingness-to-pay, dissatisfaction, and growth unavailable. Opportunity ranking in this slice uses remaining measured components, principally ease of market entry from catalog capital intensity and Overture provider counts. That ranking is not a measured consumer-demand result.
+
 ## Live geographic verification (2026-12-22)
 
 Command:

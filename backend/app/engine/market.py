@@ -362,6 +362,19 @@ def prepare_market(payload: dict[str, Any]) -> dict[str, Any]:
     records = payload.get("reviews") if payload.get("reviews") is not None else payload.get("records")
     dataset_path = payload.get("dataset_path") if payload.get("dataset_path") is not None else payload.get("dataset")
     provider_name = payload.get("provider") if payload.get("provider") is not None else "deterministic"
+    allow_synthetic = bool(payload.get("allow_synthetic"))
+    if not records:
+        from app.demand.snapshot import is_real_demand_dataset, real_demand_snapshot_path, snapshot_available
+
+        if dataset_path and is_real_demand_dataset(dataset_path):
+            from app.demand.commercial import prepare_real_public_market
+
+            return prepare_real_public_market(payload)
+        if dataset_path is None and not allow_synthetic and snapshot_available():
+            from app.demand.commercial import prepare_real_public_market
+
+            payload = {**payload, "dataset_path": str(real_demand_snapshot_path())}
+            return prepare_real_public_market(payload)
     if records:
         dataset = load_classified_dataset(records=records, provider_name=provider_name)
     elif dataset_path:
