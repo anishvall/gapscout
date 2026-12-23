@@ -146,7 +146,9 @@ Measured live extracts:
 | robots.txt disallows honored | 3 |
 | Booking/ordering signal published after stricter matching | 24 |
 
-Commercial CLI result: `data_origin=real_public`, `synthetic_records=0`, `cost_usd=0.0`, 12 report sections. Review sample size is 0 because no authorized customer reviews were supplied. Scoring v2 therefore leaves review-derived demand, willingness-to-pay, dissatisfaction, and growth unavailable. Opportunity ranking in this slice uses remaining measured components, principally ease of market entry from catalog capital intensity and Overture provider counts. That ranking is not a measured consumer-demand result.
+Commercial CLI result: `data_origin=real_public`, `synthetic_records=0`, `cost_usd=0.0`, 12 report sections. Review sample size is 0 because no authorized customer reviews were supplied. Scoring v2 therefore leaves review-derived demand, willingness-to-pay, dissatisfaction, and growth unavailable. Commercial opportunity ranking is withheld (`ranking_eligibility=ineligible_missing_consumer_demand`). Supply and ease-of-entry observations are published only as preliminary hypotheses.
+
+Radius population uses the Phase 2A ZCTA-centroid methodology and is not the citywide San Jose ACS count. Website audits emit observation states and do not treat undetected booking or hours as confirmed missing capabilities.
 
 ## Live geographic verification (2026-12-22)
 

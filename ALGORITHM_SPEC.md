@@ -300,6 +300,8 @@ Unavailable tiers are `null` / `unavailable`, never `0` pretending to be a measu
 
 Phase 2B commercial San Jose research currently has no authorized customer reviews. In that slice, Scoring v2 leaves review-derived tiers unavailable. Civic 311 requests, ACS household indicators, permits, business-formation statistics, and public website service-availability observations are reported as separate evidence classes. They are never mapped onto customer-review tiers or verified-transaction tiers.
 
+Commercial opportunity ranking is eligible only when consumer-demand evidence is measured. Ease-of-entry or supply-only components cannot produce a commercially actionable opportunity score. When ranking is withheld, outputs set `ranking_eligibility` to `ineligible_missing_consumer_demand`, leave `commercial_opportunity_score` null, and publish preliminary hypotheses separately from the evidence-backed ranking block.
+
 A qualifying transaction record must contain:
 - `verified is True` (the actual boolean, not a string or integer)
 - a non-empty `provenance_source` that is not a rejected token such as `"false"`, `"0"`, `"no"`, `"null"`, or whitespace

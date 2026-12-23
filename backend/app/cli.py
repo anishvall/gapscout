@@ -85,6 +85,8 @@ def cmd_research(args: argparse.Namespace) -> int:
         "review_sample_size": (result.get("market") or {}).get("review_sample_size", (result.get("market") or {}).get("sample_size")),
         "synthetic_records": (result.get("market") or {}).get("synthetic_records", (result.get("market") or {}).get("origin_counts", {}).get("synthetic_demo", 0)),
         "real_public_evidence_count": (result.get("market") or {}).get("real_public_evidence_count"),
+        "ranking_eligibility": (result.get("market") or {}).get("ranking_eligibility"),
+        "data_coverage": (result.get("market") or {}).get("data_coverage"),
         "allow_synthetic": bool(request.get("allow_synthetic")),
         "allow_unknown": bool(request.get("allow_unknown")),
         "excluded_synthetic": (result.get("market") or {}).get("excluded_synthetic"),

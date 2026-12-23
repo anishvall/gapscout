@@ -12,6 +12,7 @@ from typing import Any
 
 from app.demand.intake import classify_public_signal
 from app.demand.snapshot import load_real_demand_snapshot
+from app.demand.website_audit import classify_website_observation
 from app.engine.errors import DatasetError
 from app.engine.guardrails import parse_number
 from app.engine.licensing import REAL_PUBLIC, licensing_for_origin
@@ -21,6 +22,7 @@ from app.geo import INDUSTRIES, haversine_miles
 from app.geo_live.snapshot import SnapshotMissing, load_snapshot
 from app.intelligence.engine import score_slice_with_versions
 from app.intelligence.scoring import data_confidence
+from app.services.geo_intel import geographic_intelligence
 
 
 def _in_radius(lat: Any, lng: Any, origin: dict[str, float], radius: float) -> bool:
@@ -86,11 +88,33 @@ def _score_public_industries(
             duplicate_rate=0.0,
             budget=budget,
             population=population,
-            population_source="acs_2020_2024_san_jose_place" if population else None,
+            population_source="radius_scoped_zcta_aggregation" if population else None,
         )
         scored["data_origin"] = data_origin
         scored["record_origins"] = {}
         scored["review_sample_size"] = 0
+        consumer_demand_measured = (scored.get("components") or {}).get("consumer_demand") is not None
+        scored["ranking_eligibility"] = "eligible" if consumer_demand_measured else "ineligible_missing_consumer_demand"
+        scored["ranking_eligible"] = consumer_demand_measured
+        scored["evidence_coverage"] = {
+            "authorized_customer_reviews": "unavailable",
+            "stated_willingness_to_pay": "unavailable",
+            "verified_transactions": "unavailable",
+            "civic_service_requests": "present_not_consumer_demand",
+            "public_service_availability": "present_not_consumer_demand",
+            "acs_household_context": "present_not_consumer_demand",
+        }
+        scored["insufficient_data_explanation"] = (
+            None
+            if consumer_demand_measured
+            else (
+                "Commercial opportunity ranking is withheld because authorized customer-review demand "
+                "evidence is unavailable. Ease-of-entry and supply counts alone are not a commercially "
+                "actionable opportunity score."
+            )
+        )
+        scored["commercial_opportunity_score"] = scored.get("opportunity_score") if consumer_demand_measured else None
+        scored["preliminary_hypothesis"] = True if not consumer_demand_measured else False
         scored["confidence_intervals"] = {
             "request_rate": {"status": "unavailable", "reason": "No authorized customer reviews in this commercial slice."},
             "travel_gap_rate": {"status": "unavailable", "reason": "No authorized customer reviews in this commercial slice."},
@@ -98,25 +122,27 @@ def _score_public_industries(
             "wtp_rate": {"status": "unavailable", "reason": "No authorized customer reviews in this commercial slice."},
         }
         opportunities.append(scored)
-    opportunities.sort(key=lambda o: (o.get("opportunity_score") is not None, o.get("opportunity_score") or 0), reverse=True)
+    opportunities.sort(
+        key=lambda o: (
+            bool(o.get("ranking_eligible")),
+            o.get("commercial_opportunity_score") is not None,
+            o.get("commercial_opportunity_score") or 0,
+            o.get("competitor_count") or 0,
+        ),
+        reverse=True,
+    )
     return opportunities
 
 
 def _website_competitors(audits: list[dict[str, Any]]) -> list[dict[str, Any]]:
     rows = []
     for audit in audits:
-        gaps = []
-        observed = bool(audit.get("reachable")) and not audit.get("skip_reason")
-        if observed:
-            if (audit.get("online_booking") or {}).get("status") == "unavailable":
-                gaps.append("online_booking_unavailable")
-            hours = audit.get("opening_hours") or {}
-            if hours.get("status") == "unavailable":
-                gaps.append("published_opening_hours_unavailable")
-            elif hours.get("weekend_mentioned") is False:
-                gaps.append("weekend_hours_not_published")
-        elif not audit.get("reachable"):
-            gaps.append("homepage_unreachable_or_skipped")
+        observation = classify_website_observation(audit)
+        states = [
+            observation["booking_observation"],
+            observation["hours_observation"],
+            observation["weekend_hours_observation"],
+        ]
         rows.append(
             {
                 "id": audit.get("id"),
@@ -127,23 +153,27 @@ def _website_competitors(audits: list[dict[str, Any]]) -> list[dict[str, Any]]:
                 "avg_rating": None,
                 "negative_share": None,
                 "complaint_mentions": 0,
-                "top_weaknesses": [(gap, 1) for gap in gaps[:3]],
+                "top_weaknesses": [],
+                "observation_states": states,
+                "observation_state": observation["observation_state"],
+                "confirmed_weakness": False,
                 "evidence_review_ids": [],
                 "evidence_ids": [audit.get("id")],
                 "record_origins": {"real_public": 1},
                 "data_origin": "real_public",
                 "observation": (
                     f"Public homepage audit for {audit.get('business_name')}: "
-                    f"reachable={audit.get('reachable')}, "
-                    f"booking={(audit.get('online_booking') or {}).get('status')}, "
-                    f"hours={(audit.get('opening_hours') or {}).get('status')}. "
-                    "These are service-availability observations, not review complaints."
+                    f"state={observation['observation_state']}, "
+                    f"booking={observation['booking_observation']}, "
+                    f"hours={observation['hours_observation']}. "
+                    "These are service-availability observations, not review complaints or confirmed missing capabilities."
                 ),
                 "website_audit": {
                     "url": audit.get("url"),
                     "robots": audit.get("robots"),
                     "http_status": audit.get("http_status"),
                     "skip_reason": audit.get("skip_reason"),
+                    **observation,
                 },
             }
         )
@@ -192,17 +222,32 @@ def prepare_real_public_market(payload: dict[str, Any]) -> dict[str, Any]:
     ]
     businesses = _overture_businesses(origin, float(radius), industry)
     acs = snapshot.get("acs_household_context") or {}
-    # Use committed live-geo ACS population for San Jose when the query city is San Jose.
-    sj_population = None
     try:
-        geo = load_snapshot()
-        for market in geo.get("markets") or []:
-            if market.get("city") == "San Jose":
-                sj_population = market.get("population")
-                break
-    except (SnapshotMissing, FileNotFoundError):
-        sj_population = None
-    population_for_score = sj_population if parsed.get("city") == "San Jose" else None
+        scoped_geo = geographic_intelligence(
+            city=parsed.get("city"),
+            zip_code=parsed.get("zip_code"),
+            industry=industry,
+            radius_miles=float(radius),
+            lat=origin.get("lat"),
+            lng=origin.get("lng"),
+        )
+    except (SnapshotMissing, FileNotFoundError, ValueError):
+        scoped_geo = {
+            "available": False,
+            "market": {"population": None},
+            "population_methodology": {
+                "methodology": None,
+                "exact": False,
+                "uncertainty_note": "Geographic snapshot unavailable; population is unavailable.",
+            },
+        }
+    scoped_market = scoped_geo.get("market") or {}
+    methodology = scoped_geo.get("population_methodology") or {}
+    # Radius queries must use the Phase 2A radius denominator or stay unavailable.
+    # Citywide San Jose ACS population is never substituted into a radius search.
+    population_for_score = scoped_market.get("population")
+    if (scoped_geo.get("geographic_scope") or {}).get("scope_type") == "city":
+        population_for_score = scoped_market.get("population")
     opportunities = _score_public_industries(
         businesses=businesses,
         industry=industry,
@@ -233,6 +278,19 @@ def prepare_real_public_market(payload: dict[str, Any]) -> dict[str, Any]:
             }
         )
     geo_intel = public_supply(origin, float(radius), industry)
+    geo_intel = {
+        **geo_intel,
+        "population": scoped_market.get("population"),
+        "providers_per_10000": scoped_market.get("businesses_per_10k_residents"),
+        "population_methodology": methodology,
+        "geographic_scope": scoped_geo.get("geographic_scope"),
+        "citywide_population_reference": ((scoped_geo.get("citywide_reference") or {}) or {}).get("population"),
+        "limitation": (
+            methodology.get("uncertainty_note")
+            or geo_intel.get("limitation")
+            or "Radius population uses the Phase 2A ZCTA-centroid methodology or is unavailable."
+        ),
+    }
     licensing = licensing_for_origin(REAL_PUBLIC)
     licensing = {
         **licensing,
@@ -252,10 +310,50 @@ def prepare_real_public_market(payload: dict[str, Any]) -> dict[str, Any]:
         "Zero synthetic consumer records were used.",
         "Customer-review evidence tiers remain unavailable until an authorized review export or first-party survey is supplied.",
         "Quote, commitment, and transaction tiers remain unavailable.",
-        "Opportunity ranking in this commercial slice uses measured Scoring v2 components that do not require reviews, plus public supply counts. Review-derived demand is not imputed.",
+        "Commercial opportunity ranking is withheld because authorized customer-review demand evidence is unavailable. Supply and ease-of-entry observations are preliminary hypotheses only.",
         "California and Santa Clara County business-formation statistics are activity context, not San Jose consumer demand.",
     ]
     evidence_count = len(evidence)
+    civic_total = int((snapshot.get("civic_311") or {}).get("row_count") or 0)
+    permit_total = int((snapshot.get("building_permits") or {}).get("row_count") or 0)
+    audit_total = len(snapshot.get("website_audits") or [])
+    civic_samples_all = (snapshot.get("civic_311") or {}).get("sample_records") or []
+    aggregate_statistics_count = (
+        len((snapshot.get("civic_311") or {}).get("by_service_type") or [])
+        + len((snapshot.get("civic_311") or {}).get("by_department") or [])
+        + len((snapshot.get("building_permits") or {}).get("by_permit_type") or [])
+        + sum(1 for key in ("households", "workers_16_plus", "renter_occupied", "housing_units", "work_from_home") if acs.get(key) is not None)
+        + int((snapshot.get("bfs_california") or {}).get("row_count") or 0)
+        + int((snapshot.get("bfs_santa_clara_county") or {}).get("row_count") or 0)
+    )
+    retained_evidence_records = len(civic_samples_all) + audit_total
+    geographically_matched_evidence = len(civic_samples) + len(audits)
+    commercially_eligible_evidence = sum(
+        1
+        for row in [*civic_samples, *audits]
+        if row.get("data_origin") == "real_public" and row.get("commercial_rights") is True
+    )
+    coverage = {
+        "total_source_records_scanned": civic_total + permit_total + audit_total,
+        "aggregate_statistics_count": aggregate_statistics_count,
+        "retained_evidence_records": retained_evidence_records,
+        "geographically_matched_evidence": geographically_matched_evidence,
+        "commercially_eligible_evidence": commercially_eligible_evidence,
+    }
+    ranking_eligibility = "ineligible_missing_consumer_demand"
+    insufficient_data_explanation = (
+        "Commercial opportunity ranking is withheld because authorized customer-review demand "
+        "evidence is unavailable. Ease-of-entry and supply counts alone are not a commercially "
+        "actionable opportunity score."
+    )
+    evidence_coverage = {
+        "authorized_customer_reviews": "unavailable",
+        "first_party_surveys": "unavailable",
+        "civic_service_requests": "present",
+        "public_service_availability": "present",
+        "acs_household_context": "present",
+        "verified_transactions": "unavailable",
+    }
     confidence = data_confidence(
         sample_size=0,
         business_count=len(businesses),
@@ -283,6 +381,7 @@ def prepare_real_public_market(payload: dict[str, Any]) -> dict[str, Any]:
             "dataset_kind": "real_demand_snapshot",
             "retrieved_at": dataset_meta.get("retrieved_at"),
             "commercial_rights": True,
+            **coverage,
         },
         "query": {
             "location": location,
@@ -335,6 +434,45 @@ def prepare_real_public_market(payload: dict[str, Any]) -> dict[str, Any]:
         "review_sample_size": 0,
         "real_public_evidence_count": evidence_count,
         "synthetic_records": 0,
+        "ranking_eligibility": ranking_eligibility,
+        "ranking_eligible": False,
+        "evidence_coverage": evidence_coverage,
+        "insufficient_data_explanation": insufficient_data_explanation,
+        "data_coverage": coverage,
+        "geographic_market_overview": {
+            "location": parsed,
+            "radius_miles": float(radius),
+            "population": scoped_market.get("population"),
+            "population_methodology": methodology,
+            "geographic_scope": scoped_geo.get("geographic_scope"),
+            "business_count": len(businesses),
+            "acs_household_context": acs,
+        },
+        "preliminary_opportunity_hypotheses": [
+            {
+                "industry": o.get("industry"),
+                "industry_label": o.get("industry_label"),
+                "competitor_count": o.get("competitor_count"),
+                "ease_of_market_entry": (o.get("components") or {}).get("ease_of_market_entry"),
+                "label": "preliminary_hypothesis",
+                "ranked": False,
+                "note": "Supply and structural observation only. Not a commercial opportunity score.",
+            }
+            for o in opportunities
+        ],
+        "consumer_demand_analysis": {
+            "status": "unavailable",
+            "authorized_customer_reviews": 0,
+            "review_derived_tiers": "unavailable",
+            "civic_and_website_signals_are_not_consumer_demand": True,
+            "note": insufficient_data_explanation,
+        },
+        "evidence_backed_opportunity_ranking": {
+            "status": "ineligible",
+            "ranking_eligibility": ranking_eligibility,
+            "items": [],
+            "insufficient_data_explanation": insufficient_data_explanation,
+        },
         "business_count": len(businesses),
         "is_synthetic": False,
         "data_origin": REAL_PUBLIC,
@@ -364,6 +502,8 @@ def prepare_real_public_market(payload: dict[str, Any]) -> dict[str, Any]:
             "evidence": evidence,
             "sources": snapshot.get("sources") or [],
             "limitations": limitations,
+            "data_coverage": coverage,
+            "scoped_geography": scoped_geo,
         },
         "cost_usd": 0.0,
     }

@@ -84,7 +84,8 @@ Public deployment is not authorized. Paid APIs are not used. The Scoring v2 pull
 - robots.txt-respecting public homepage audit for 50 San Jose businesses
 - First-party survey and authorized-review intake templates, stored separately from live counts
 - Default commercial San Jose research with zero synthetic records
-- Backend pytest: 139 passed
+- Backend pytest after independent-review corrections: 144 passed
+- Independent review corrections: radius population scoping, withheld commercial ranking without consumer demand, six website observation states, and five data-coverage counts
 
 ## Not started (planned)
 

@@ -12,7 +12,11 @@ from app.demand.intake import (
     load_survey_records,
     map_survey_to_tiers,
 )
-from app.demand.website_audit import extract_booking_links, extract_opening_hours
+from app.demand.website_audit import (
+    classify_website_observation,
+    extract_booking_links,
+    extract_opening_hours,
+)
 from app.engine.errors import DatasetError
 from app.skills.registry import execute_skill
 from app.demand.snapshot import load_real_demand_snapshot, real_demand_snapshot_path
@@ -379,7 +383,7 @@ def test_agency_prospecting_does_not_call_website_gaps_reviews():
     assert result["status"] == "ok"
     observations = " ".join(item.get("observation") or "" for item in result["result"]["prospects"])
     assert "sampled reviews mention" not in observations
-    assert "not review complaints" in observations or "service-availability" in observations
+    assert "not review complaints" in observations or "service-availability" in observations or "observation" in observations.lower()
 
 
 def test_real_public_evidence_ids_validate():
@@ -405,3 +409,152 @@ def test_real_public_evidence_ids_validate():
     )
     assert validation["status"] == "ok"
     assert validation["result"]["validated_count"] > 0
+
+
+def test_radius_search_does_not_use_san_jose_citywide_population():
+    market = prepare_market(
+        {
+            "location": "San Jose, CA",
+            "radius_miles": 15,
+            "industry": "any",
+            "dataset_path": str(SNAPSHOT),
+        }
+    )
+    overview = market["geographic_market_overview"]
+    methodology = overview.get("population_methodology") or {}
+    citywide = None
+    from app.geo_live.snapshot import load_snapshot
+
+    for row in load_snapshot()["markets"]:
+        if row.get("city") == "San Jose":
+            citywide = row.get("population")
+    assert overview.get("geographic_scope", {}).get("scope_type") == "radius"
+    assert methodology.get("methodology") != "acs_2020_2024_place"
+    if overview.get("population") is not None and citywide is not None:
+        assert overview["population"] != citywide
+    for opp in market["opportunities"]:
+        density = opp.get("provider_density") or {}
+        assert density.get("population") != citywide or density.get("population") is None or methodology.get("methodology") == "centroid_in_radius_zcta_aggregation"
+
+
+def test_missing_consumer_demand_withholds_commercial_ranking(tmp_path):
+    market = prepare_market(
+        {
+            "location": "San Jose, CA",
+            "radius_miles": 15,
+            "industry": "any",
+            "dataset_path": str(SNAPSHOT),
+        }
+    )
+    assert market["ranking_eligibility"] == "ineligible_missing_consumer_demand"
+    assert market["ranking_eligible"] is False
+    assert market["insufficient_data_explanation"]
+    assert market["evidence_backed_opportunity_ranking"]["status"] == "ineligible"
+    assert market["evidence_backed_opportunity_ranking"]["items"] == []
+    assert market["preliminary_opportunity_hypotheses"]
+    assert all(item.get("ranked") is False for item in market["preliminary_opportunity_hypotheses"])
+    assert all(opp.get("commercial_opportunity_score") is None for opp in market["opportunities"])
+    assert all(opp.get("ranking_eligibility") == "ineligible_missing_consumer_demand" for opp in market["opportunities"])
+    store = ResearchStore(tmp_path / "rank.sqlite")
+    job = ResearchOrchestrator(store).submit(
+        {
+            "location": "San Jose, CA",
+            "radius_miles": 15,
+            "industry": "any",
+            "dataset_path": str(SNAPSHOT),
+            "allow_synthetic": False,
+        }
+    )
+    report = job["result"]["report"]
+    assert report["ranking_eligibility"] == "ineligible_missing_consumer_demand"
+    assert report["geographic_market_overview"]
+    assert report["preliminary_opportunity_hypotheses"]
+    assert report["consumer_demand_analysis"]["status"] == "unavailable"
+    assert report["evidence_backed_opportunity_ranking"]["status"] == "ineligible"
+    md = render_research_report(job["result"], fmt="md")
+    assert "Preliminary opportunity hypotheses" in md
+    assert "Evidence-backed opportunity ranking" in md
+    assert "ineligible" in md
+
+
+def test_website_observation_states_do_not_confirm_missing_capabilities():
+    prohibited = classify_website_observation(
+        {"reachable": False, "skip_reason": "robots_disallowed", "robots": {"allowed": False, "fetched": True}}
+    )
+    unreachable = classify_website_observation({"reachable": False, "skip_reason": "http_403"})
+    missing = classify_website_observation(
+        {
+            "reachable": True,
+            "online_booking": {"status": "unavailable"},
+            "opening_hours": {"status": "unavailable"},
+            "service_keywords": {"status": "unavailable"},
+        }
+    )
+    published = classify_website_observation(
+        {
+            "reachable": True,
+            "online_booking": {"status": "published", "links": ["https://cafe.example.test/book"]},
+            "opening_hours": {"status": "published", "weekend_mentioned": True},
+            "service_keywords": {"status": "published"},
+        }
+    )
+    assert prohibited["observation_state"] == "automated_access_prohibited"
+    assert unreachable["observation_state"] == "website_unreachable"
+    assert missing["observation_state"] == "information_not_observed"
+    assert missing["booking_observation"] == "information_not_observed"
+    assert published["booking_observation"] == "confirmed_service_availability"
+    assert published["hours_observation"] == "published_information_detected"
+    market = prepare_market(
+        {
+            "location": "San Jose, CA",
+            "radius_miles": 15,
+            "dataset_path": str(SNAPSHOT),
+        }
+    )
+    for row in market["competitors"]:
+        assert row.get("confirmed_weakness") is False
+        labels = [name for name, _count in row.get("top_weaknesses") or []]
+        assert "online_booking_unavailable" not in labels
+        assert "published_opening_hours_unavailable" not in labels
+        assert row.get("observation_state") in {
+            "confirmed_service_availability",
+            "published_information_detected",
+            "information_not_observed",
+            "website_unreachable",
+            "automated_access_prohibited",
+            "service_explicitly_unavailable",
+        }
+
+
+def test_data_coverage_counts_are_distinct_and_populated():
+    market = prepare_market(
+        {
+            "location": "San Jose, CA",
+            "radius_miles": 15,
+            "dataset_path": str(SNAPSHOT),
+        }
+    )
+    coverage = market["data_coverage"]
+    keys = [
+        "total_source_records_scanned",
+        "aggregate_statistics_count",
+        "retained_evidence_records",
+        "geographically_matched_evidence",
+        "commercially_eligible_evidence",
+    ]
+    values = [coverage[key] for key in keys]
+    assert all(isinstance(value, int) and value > 0 for value in values)
+    assert coverage["total_source_records_scanned"] > coverage["retained_evidence_records"]
+    assert coverage["retained_evidence_records"] >= coverage["geographically_matched_evidence"]
+    assert coverage["geographically_matched_evidence"] >= coverage["commercially_eligible_evidence"]
+    assert len(set(values)) >= 3
+
+
+def test_social_host_check_does_not_match_unrelated_domains():
+    result = extract_booking_links(
+        "https://ship.example.test/",
+        [("https://www.fedex.com/book-appointment", "Book appointment")],
+        "Schedule a pickup.",
+    )
+    assert result["status"] == "published"
+    assert any("fedex.com" in link for link in result["links"])

@@ -153,6 +153,10 @@ The MVP operates on:
 
 Default commercial `gapscout research` for San Jose loads `backend/data/real_demand/san_jose_real_demand.json` and does not load the synthetic seed. Refresh with `PYTHONPATH=. python scripts/fetch_real_demand_sj.py`.
 
+Radius searches reuse the Phase 2A geographic methodology: population is the catalog ZCTA-centroid aggregation for the requested radius, or unavailable. Citywide San Jose ACS population is not substituted into a radius query.
+
+Research metadata reports five coverage counts: `total_source_records_scanned`, `aggregate_statistics_count`, `retained_evidence_records`, `geographically_matched_evidence`, and `commercially_eligible_evidence`.
+
 Review findings and real geographic metrics are stored, labeled, and exported separately. Commercial use of third-party review platforms requires a separate license review. Possessing an API key is not sufficient.
 
 Required notices rendered with geographic outputs:

@@ -29,6 +29,17 @@ def san_jose_real_demand(user: User = Depends(get_current_user)):
         "permit_row_count": (snapshot.get("building_permits") or {}).get("row_count"),
         "website_audit_summary": snapshot.get("website_audit_summary"),
         "cost_usd": 0.0,
+        "total_source_records_scanned": int((snapshot.get("civic_311") or {}).get("row_count") or 0)
+        + int((snapshot.get("building_permits") or {}).get("row_count") or 0)
+        + len(snapshot.get("website_audits") or []),
+        "aggregate_statistics_count": len((snapshot.get("civic_311") or {}).get("by_service_type") or [])
+        + len((snapshot.get("building_permits") or {}).get("by_permit_type") or [])
+        + int((snapshot.get("bfs_california") or {}).get("row_count") or 0),
+        "retained_evidence_records": len((snapshot.get("civic_311") or {}).get("sample_records") or [])
+        + len(snapshot.get("website_audits") or []),
+        "geographically_matched_evidence": None,
+        "commercially_eligible_evidence": None,
+        "coverage_note": "Geographic matching and commercial eligibility are computed for a specific research query.",
     }
 
 

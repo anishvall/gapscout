@@ -156,10 +156,10 @@ If later authorized, a small VM + managed Postgres is estimated at about **$10â€
 
 ```
 cd backend && pytest -q
-139 passed
+144 passed
 ```
 
-Phase 2B verification on `feature/phase-2b-real-demand`: 139 passed. Earlier counts below are historical.
+Phase 2B verification on `feature/phase-2b-real-demand`: 144 passed. Earlier counts below are historical.
 
 ```
 cd backend && source .venv/bin/activate && pytest -q
@@ -243,6 +243,7 @@ Agent-orchestration verification on this branch:
 gapscout research --location "San Jose, CA" --radius 15 --industry any --budget 100000 --opportunities 5 --output json
 # status complete, data_origin real_public, synthetic_records 0, cost_usd 0.0
 # Review-derived Scoring v2 tiers remain unavailable until authorized reviews or first-party surveys are supplied.
+# Commercial opportunity ranking is withheld while consumer demand evidence is unavailable.
 
 # Explicit synthetic dataset in commercial mode still fails:
 python -m app.cli research --location "San Jose, CA" --dataset data/synthetic_bay_area_reviews.json --output json

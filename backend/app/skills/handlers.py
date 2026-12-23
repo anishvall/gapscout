@@ -38,7 +38,11 @@ def handle_market_discovery(payload: dict[str, Any], market: dict[str, Any]) -> 
             f"matched {query.get('location')} within {query.get('radius_miles')} miles "
             f"(industry={query.get('industry')}). "
         )
-    if top:
+    if market.get("ranking_eligible") is False:
+        summary += market.get("insufficient_data_explanation") or (
+            "Commercial opportunity ranking is withheld because consumer demand evidence is unavailable."
+        )
+    elif top:
         summary += (
             f"Highest current opportunity score is {top['industry_label']} at {top['opportunity_score']} "
             f"(confidence {top['confidence_score']})."
@@ -65,12 +69,15 @@ def handle_market_discovery(payload: dict[str, Any], market: dict[str, Any]) -> 
                 {
                     "industry": o["industry"],
                     "industry_label": o["industry_label"],
-                    "opportunity_score": o["opportunity_score"],
+                    "opportunity_score": o.get("commercial_opportunity_score"),
                     "sample_size": o["sample_size"],
+                    "ranking_eligibility": o.get("ranking_eligibility"),
                     "evidence_review_ids": o.get("evidence_review_ids") or [],
                 }
                 for o in ranked
             ],
+            "ranking_eligibility": market.get("ranking_eligibility"),
+            "insufficient_data_explanation": market.get("insufficient_data_explanation"),
             "cities": market["geography"].get("cities"),
             "geo_exclusions": market.get("geo_exclusions"),
             "excluded_synthetic": market.get("excluded_synthetic"),
@@ -227,11 +234,18 @@ def handle_opportunity_scoring(payload: dict[str, Any], market: dict[str, Any]) 
         skill="opportunity-scoring",
         market=market,
         result={
-            "ranked": selected,
-            "all_ranked": ranked,
+            "ranked": selected if market.get("ranking_eligible") is not False else [],
+            "all_ranked": ranked if market.get("ranking_eligible") is not False else [],
+            "preliminary_hypotheses": market.get("preliminary_opportunity_hypotheses") or [],
+            "ranking_eligibility": market.get("ranking_eligibility") or "eligible",
+            "insufficient_data_explanation": market.get("insufficient_data_explanation"),
             "weights_source": "ranked[].active_weights",
             "scoring_module": "app.intelligence.engine.score_slice_with_versions",
-            "note": "Scoring v2 with preserved v1 comparison.",
+            "note": (
+                "Commercial ranking withheld because consumer demand evidence is unavailable."
+                if market.get("ranking_eligible") is False
+                else "Scoring v2 with preserved v1 comparison."
+            ),
         },
         evidence=evidence,
         warnings=["SYNTHETIC DEMONSTRATION DATA is in use."] if market.get("is_synthetic") else [],
@@ -322,6 +336,24 @@ def handle_agency_prospecting(payload: dict[str, Any], market: dict[str, Any]) -
         "Product or service quality problems": "quality assurance review",
     }
     for row in market["competitors"]:
+        if row.get("data_origin") == "real_public":
+            prospects.append(
+                {
+                    "business_id": row["id"],
+                    "name": row["name"],
+                    "city": row["city"],
+                    "industry": row["industry"],
+                    "observed_theme": row.get("observation_state") or "information_not_observed",
+                    "theme_mentions": 0,
+                    "review_count": 0,
+                    "suggested_service": "verify published service availability before any outreach",
+                    "evidence_review_ids": row.get("evidence_review_ids") or [],
+                    "observation": row.get("observation"),
+                    "observation_state": row.get("observation_state"),
+                    "confirmed_weakness": False,
+                }
+            )
+            continue
         if not row.get("top_weaknesses"):
             continue
         theme, count = row["top_weaknesses"][0]

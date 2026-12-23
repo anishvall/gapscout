@@ -76,6 +76,10 @@ def _public_job(job: dict[str, Any]) -> dict[str, Any]:
         "warnings": market.get("warnings"),
         "capability_transparency": result.get("capability_transparency"),
         "report_available": bool(result.get("report")),
+        "ranking_eligibility": market.get("ranking_eligibility"),
+        "evidence_coverage": market.get("evidence_coverage"),
+        "insufficient_data_explanation": market.get("insufficient_data_explanation"),
+        "data_coverage": market.get("data_coverage"),
     }
 
 

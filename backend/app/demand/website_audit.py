@@ -142,7 +142,77 @@ def extract_opening_hours(json_ld_blocks: list[str]) -> dict[str, Any]:
 
 def _is_social_href(href: str) -> bool:
     host = urlparse(href).netloc.lower()
-    return any(marker in host for marker in SOCIAL_HOST_MARKERS)
+    if host.startswith("www."):
+        host = host[4:]
+    return any(host == marker or host.endswith("." + marker) for marker in SOCIAL_HOST_MARKERS)
+
+
+OBSERVATION_STATES = (
+    "confirmed_service_availability",
+    "published_information_detected",
+    "information_not_observed",
+    "website_unreachable",
+    "automated_access_prohibited",
+    "service_explicitly_unavailable",
+)
+
+
+def classify_website_observation(audit: dict[str, Any]) -> dict[str, Any]:
+    """Map a homepage audit onto honest observation states.
+
+    Absence of a detected signal is information_not_observed, never a confirmed
+    missing capability.
+    """
+    skip = str(audit.get("skip_reason") or "")
+    robots = audit.get("robots") or {}
+    if skip == "robots_disallowed" or robots.get("allowed") is False and robots.get("fetched"):
+        access_state = "automated_access_prohibited"
+    elif skip in {"robots_fetch_failed", "invalid_url"} or skip.startswith("fetch_failed") or skip.startswith("http_"):
+        access_state = "website_unreachable"
+    elif not audit.get("reachable"):
+        access_state = "website_unreachable"
+    else:
+        access_state = None
+
+    booking = audit.get("online_booking") or {}
+    hours = audit.get("opening_hours") or {}
+    keywords = audit.get("service_keywords") or {}
+    booking_state = "information_not_observed"
+    hours_state = "information_not_observed"
+    weekend_state = "information_not_observed"
+    if access_state:
+        booking_state = access_state
+        hours_state = access_state
+        weekend_state = access_state
+    else:
+        if booking.get("status") == "published":
+            booking_state = "confirmed_service_availability" if booking.get("links") else "published_information_detected"
+        if hours.get("status") == "published":
+            hours_state = "published_information_detected"
+            if hours.get("weekend_mentioned") is True:
+                weekend_state = "published_information_detected"
+        if keywords.get("status") == "published" and booking_state == "information_not_observed":
+            booking_state = booking_state
+
+    overall = access_state or (
+        "confirmed_service_availability"
+        if booking_state == "confirmed_service_availability"
+        else "published_information_detected"
+        if "published_information_detected" in {booking_state, hours_state, weekend_state}
+        or keywords.get("status") == "published"
+        else "information_not_observed"
+    )
+    return {
+        "observation_state": overall,
+        "booking_observation": booking_state,
+        "hours_observation": hours_state,
+        "weekend_hours_observation": weekend_state,
+        "confirmed_weakness": False,
+        "note": (
+            "Missing homepage detections are information_not_observed, website_unreachable, "
+            "or automated_access_prohibited. They are not confirmed absent capabilities."
+        ),
+    }
 
 
 def extract_booking_links(base_url: str, links: list[tuple[str, str]], page_text: str) -> dict[str, Any]:
@@ -199,17 +269,20 @@ def audit_homepage(
     }
     if parsed.scheme not in {"http", "https"} or not parsed.netloc:
         result["skip_reason"] = "invalid_url"
+        result.update(classify_website_observation(result))
         return result
     try:
         robots = (robots_loader or load_robots)(url)
     except Exception as exc:  # noqa: BLE001
         result["robots"] = {"allowed": False, "reason": f"robots.txt fetch failed: {exc}"}
         result["skip_reason"] = "robots_fetch_failed"
+        result.update(classify_website_observation(result))
         return result
     result["robots"] = {k: robots.get(k) for k in ("robots_url", "fetched", "status", "allowed", "reason")}
     if not robots.get("allowed"):
         result["skip_reason"] = "robots_disallowed" if robots.get("fetched") else "robots_fetch_failed"
         result["reachable"] = False
+        result.update(classify_website_observation(result))
         return result
     fetch = fetcher or http_get
     try:
@@ -219,15 +292,18 @@ def audit_homepage(
             status, content_type, body = fetch(url, timeout=timeout)
         except Exception as exc:  # noqa: BLE001
             result["skip_reason"] = f"fetch_failed:{exc}"
+            result.update(classify_website_observation(result))
             return result
     except Exception as exc:  # noqa: BLE001
         result["skip_reason"] = f"fetch_failed:{exc}"
+        result.update(classify_website_observation(result))
         return result
     result["http_status"] = status
     result["content_type"] = content_type
     result["reachable"] = 200 <= int(status) < 400
     if not result["reachable"]:
         result["skip_reason"] = f"http_{status}"
+        result.update(classify_website_observation(result))
         return result
     html = body.decode("utf-8", errors="replace") if isinstance(body, (bytes, bytearray)) else str(body)
     parser = _HomepageParser()
@@ -241,6 +317,7 @@ def audit_homepage(
     result["online_booking"] = extract_booking_links(url, parser.links, page_text)
     result["service_keywords"] = extract_service_keywords(page_text + " " + parser.title, industry)
     result["json_ld_blocks"] = len(parser.json_ld)
+    result.update(classify_website_observation(result))
     return result
 
 
