@@ -1,6 +1,8 @@
 import json
 from pathlib import Path
 
+import pytest
+
 from fastapi.testclient import TestClient
 
 from app.cli import main
@@ -10,6 +12,9 @@ from app.demand.intake import (
     load_survey_records,
     map_survey_to_tiers,
 )
+from app.demand.website_audit import extract_booking_links, extract_opening_hours
+from app.engine.errors import DatasetError
+from app.skills.registry import execute_skill
 from app.demand.snapshot import load_real_demand_snapshot, real_demand_snapshot_path
 from app.demand.website_audit import audit_homepage
 from app.engine.market import prepare_market
@@ -178,6 +183,18 @@ def test_survey_intake_keeps_transaction_tiers_unavailable_without_provenance():
         ]
     )
     assert reviews[0]["evidence_class"] == "authorized_customer_review"
+    unverified = map_survey_to_tiers(
+        {
+            "financial_commitment": {"amount": 20},
+            "verified_transaction": {"verified": True},
+            "repeat_transaction": {"verified": True, "repeat_count": 2},
+        }
+    )
+    by_key = {row["key"]: row for row in unverified}
+    assert by_key["financial_commitments"]["status"] == "unavailable"
+    assert by_key["verified_transactions"]["status"] == "unavailable"
+    assert by_key["repeat_transactions"]["status"] == "unavailable"
+    assert by_key["verified_transactions"]["transaction_validated"] is False
 
 
 def test_commercial_san_jose_research_uses_zero_synthetic_records(tmp_path):
@@ -291,3 +308,100 @@ def test_real_demand_api_returns_snapshot_provenance(client: TestClient):
     assert job.json()["status"] == "complete"
     assert job.json()["data_origin"] == "real_public"
     assert job.json()["cost_usd"] == 0.0
+
+
+def test_facebook_mention_is_not_online_booking():
+    result = extract_booking_links(
+        "https://cafe.example.test/",
+        [("https://facebook.com/cafe", "Facebook")],
+        "Find us on Facebook.",
+    )
+    assert result["status"] == "unavailable"
+
+
+def test_weekend_hours_require_day_tokens():
+    weekday = extract_opening_hours(['{"openingHours":"Mo-Fr 07:00-19:00"}'])
+    assert weekday["status"] == "published"
+    assert weekday["weekend_mentioned"] is False
+    weekend = extract_opening_hours(['{"openingHours":["Mo-Fr 07:00-19:00","Sa 08:00-18:00"]}'])
+    assert weekend["weekend_mentioned"] is True
+
+
+def test_campbell_commercial_research_does_not_load_san_jose_snapshot():
+    with pytest.raises(DatasetError) as exc:
+        prepare_market({"location": "Campbell, CA", "radius_miles": 15, "industry": "any"})
+    assert exc.value.code == "no_commercial_records"
+
+
+def test_explicit_san_jose_snapshot_rejects_other_cities():
+    with pytest.raises(DatasetError) as exc:
+        prepare_market(
+            {
+                "location": "Campbell, CA",
+                "radius_miles": 15,
+                "dataset_path": str(SNAPSHOT),
+            }
+        )
+    assert exc.value.code == "real_demand_location_mismatch"
+
+
+def test_industry_query_filters_website_audits():
+    market = prepare_market(
+        {
+            "location": "San Jose, CA",
+            "radius_miles": 15,
+            "industry": "coffee_shops",
+            "dataset_path": str(SNAPSHOT),
+        }
+    )
+    assert market["competitors"]
+    assert all(row["industry"] == "coffee_shops" for row in market["competitors"])
+    skipped = [row for row in market["competitors"] if (row.get("website_audit") or {}).get("skip_reason")]
+    for row in skipped:
+        labels = [name for name, _count in row.get("top_weaknesses") or []]
+        assert "online_booking_unavailable" not in labels
+        assert "published_opening_hours_unavailable" not in labels
+
+
+def test_agency_prospecting_does_not_call_website_gaps_reviews():
+    market = prepare_market(
+        {
+            "location": "San Jose, CA",
+            "radius_miles": 15,
+            "industry": "any",
+            "dataset_path": str(SNAPSHOT),
+        }
+    )
+    result = execute_skill(
+        "agency-prospecting",
+        {"location": "San Jose, CA", "prepared_market": market, "dataset_path": str(SNAPSHOT)},
+    )
+    assert result["status"] == "ok"
+    observations = " ".join(item.get("observation") or "" for item in result["result"]["prospects"])
+    assert "sampled reviews mention" not in observations
+    assert "not review complaints" in observations or "service-availability" in observations
+
+
+def test_real_public_evidence_ids_validate():
+    market = prepare_market(
+        {
+            "location": "San Jose, CA",
+            "radius_miles": 15,
+            "dataset_path": str(SNAPSHOT),
+        }
+    )
+    demand = execute_skill(
+        "consumer-demand-analysis",
+        {"location": "San Jose, CA", "prepared_market": market, "dataset_path": str(SNAPSHOT)},
+    )
+    validation = execute_skill(
+        "evidence-validation",
+        {
+            "location": "San Jose, CA",
+            "prepared_market": market,
+            "dataset_path": str(SNAPSHOT),
+            "prior_outputs": {"consumer-demand-analysis": demand},
+        },
+    )
+    assert validation["status"] == "ok"
+    assert validation["result"]["validated_count"] > 0

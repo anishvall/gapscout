@@ -8,20 +8,28 @@ from html.parser import HTMLParser
 from typing import Any, Callable
 from urllib.parse import urljoin, urlparse
 
-from app.demand.http import MAX_BYTES, RateLimiter, http_get, load_robots
+from app.demand.http import MAX_BYTES, RateLimiter, http_get, load_robots, robots_decision_for_url
 from app.demand.licenses import license_block
 from app.geo import INDUSTRIES
 
 BOOKING_HINTS = (
-    "book",
     "booking",
+    "book now",
+    "book online",
+    "book appointment",
     "appointment",
     "reserve",
     "reservation",
     "order online",
     "order-online",
-    "schedule",
+    "schedule appointment",
+    "schedule online",
 )
+BOOKING_PATTERN = re.compile(
+    r"\b(?:booking|book(?:\s+(?:now|online|appointment))?|appointments?|reserv(?:e|ation)|order[\s-]?online|schedule(?:\s+(?:appointment|online))?)\b",
+    re.IGNORECASE,
+)
+SOCIAL_HOST_MARKERS = ("facebook.com", "fb.com", "instagram.com", "twitter.com", "x.com", "linkedin.com")
 SERVICE_HINTS = (
     "delivery",
     "takeout",
@@ -119,7 +127,10 @@ def extract_opening_hours(json_ld_blocks: list[str]) -> dict[str, Any]:
     if not hours:
         return {"status": UNAVAILABLE, "values": [], "weekend_mentioned": UNAVAILABLE, "evening_mentioned": UNAVAILABLE}
     joined = " ".join(hours).lower()
-    weekend = any(token in joined for token in ("sa", "su", "saturday", "sunday", "weekend"))
+    weekend = bool(
+        re.search(r"\b(?:sa|su|sat|sun|saturday|sunday|weekend)\b", joined)
+        or re.search(r'"dayofweek"\s*:\s*"[^"]*(?:saturday|sunday)', joined)
+    )
     evening = bool(re.search(r"(1[7-9]|2[0-3]):[0-5][0-9]", joined) or "evening" in joined or "late" in joined)
     return {
         "status": "published",
@@ -129,13 +140,20 @@ def extract_opening_hours(json_ld_blocks: list[str]) -> dict[str, Any]:
     }
 
 
+def _is_social_href(href: str) -> bool:
+    host = urlparse(href).netloc.lower()
+    return any(marker in host for marker in SOCIAL_HOST_MARKERS)
+
+
 def extract_booking_links(base_url: str, links: list[tuple[str, str]], page_text: str) -> dict[str, Any]:
     hits = []
     for href, label in links:
-        blob = f"{href} {label}".lower()
-        if any(hint in blob for hint in BOOKING_HINTS):
+        if _is_social_href(urljoin(base_url, href)):
+            continue
+        blob = f"{href} {label}"
+        if BOOKING_PATTERN.search(blob):
             hits.append(urljoin(base_url, href))
-    text_hit = any(hint in page_text.lower() for hint in BOOKING_HINTS)
+    text_hit = bool(BOOKING_PATTERN.search(page_text or ""))
     if not hits and not text_hit:
         return {"status": UNAVAILABLE, "links": []}
     return {"status": "published" if hits or text_hit else UNAVAILABLE, "links": hits[:8], "text_mention": text_hit}
@@ -254,11 +272,12 @@ def audit_sample(
     robots_cache: dict[str, dict[str, Any]] = {}
 
     def cached_robots(url: str) -> dict[str, Any]:
-        origin = urlparse(url).netloc
+        parsed = urlparse(url)
+        origin = f"{parsed.scheme}://{parsed.netloc}"
         if origin not in robots_cache:
             wait.wait()
             robots_cache[origin] = load_robots(url)
-        return robots_cache[origin]
+        return robots_decision_for_url(url, robots_cache[origin])
 
     out = []
     for place in places:

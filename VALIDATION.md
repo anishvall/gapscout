@@ -144,6 +144,7 @@ Measured live extracts:
 | Overture San Jose places with websites | 8,042 of 12,109 |
 | Public homepages audited | 50 |
 | robots.txt disallows honored | 3 |
+| Booking/ordering signal published after stricter matching | 24 |
 
 Commercial CLI result: `data_origin=real_public`, `synthetic_records=0`, `cost_usd=0.0`, 12 report sections. Review sample size is 0 because no authorized customer reviews were supplied. Scoring v2 therefore leaves review-derived demand, willingness-to-pay, dissatisfaction, and growth unavailable. Opportunity ranking in this slice uses remaining measured components, principally ease of market entry from catalog capital intensity and Overture provider counts. That ranking is not a measured consumer-demand result.
 

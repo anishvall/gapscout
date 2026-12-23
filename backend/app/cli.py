@@ -32,7 +32,13 @@ def cmd_research(args: argparse.Namespace) -> int:
     elif args.allow_synthetic:
         dataset = str(default_dataset_path())
     elif snapshot_available():
-        dataset = str(real_demand_snapshot_path())
+        from app.engine.market import parse_location
+
+        try:
+            resolved = parse_location(args.location)
+        except Exception:
+            resolved = {}
+        dataset = str(real_demand_snapshot_path()) if resolved.get("city") == "San Jose" else str(default_dataset_path())
     else:
         dataset = str(default_dataset_path())
     request = {

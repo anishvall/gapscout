@@ -133,7 +133,7 @@ No spend was authorized.
 | Public homepages audited | 50 |
 | Homepages reachable | 40 |
 | robots.txt disallows | 3 |
-| Booking/ordering signal published | 30 |
+| Booking/ordering signal published | 24 |
 | JSON-LD / schema.org hours published | 7 |
 
 Owner, applicant, and contractor names from the permits file were not stored.

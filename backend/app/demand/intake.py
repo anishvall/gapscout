@@ -9,7 +9,11 @@ from __future__ import annotations
 from typing import Any
 
 from app.engine.licensing import AUTHORIZED_IMPORT
-from app.intelligence.scoring_v2 import EVIDENCE_TIER_DEFS
+from app.intelligence.scoring_v2 import (
+    EVIDENCE_TIER_DEFS,
+    _valid_quote_or_commitment,
+    _valid_transaction_record,
+)
 
 SURVEY_REQUIRED = (
     "survey_id",
@@ -54,10 +58,10 @@ def map_survey_to_tiers(record: dict[str, Any]) -> list[dict[str, Any]]:
     request = bool(str(record.get("explicit_customer_request") or "").strip())
     search = _truthy(record.get("active_purchasing_search"))
     wtp = bool(str(record.get("stated_willingness_to_pay") or "").strip()) or record.get("wtp_amount_usd") not in (None, "")
-    quote = isinstance(record.get("quote_request"), dict) or _truthy(record.get("quote_requested"))
-    commitment = isinstance(record.get("financial_commitment"), dict)
-    verified = isinstance(record.get("verified_transaction"), dict)
-    repeat = isinstance(record.get("repeat_transaction"), dict)
+    quote = _valid_quote_or_commitment(record.get("quote_request")) or _truthy(record.get("quote_requested"))
+    commitment = _valid_quote_or_commitment(record.get("financial_commitment"))
+    verified = _valid_transaction_record(record.get("verified_transaction"))
+    repeat = _valid_transaction_record(record.get("repeat_transaction"), repeat=True)
     measured = {
         "general_consumer_interest": interest,
         "explicit_customer_requests": request,

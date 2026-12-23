@@ -12,6 +12,7 @@ from typing import Any
 
 from app.demand.intake import classify_public_signal
 from app.demand.snapshot import load_real_demand_snapshot
+from app.engine.errors import DatasetError
 from app.engine.guardrails import parse_number
 from app.engine.licensing import REAL_PUBLIC, licensing_for_origin
 from app.engine.market import parse_location
@@ -105,14 +106,16 @@ def _website_competitors(audits: list[dict[str, Any]]) -> list[dict[str, Any]]:
     rows = []
     for audit in audits:
         gaps = []
-        if (audit.get("online_booking") or {}).get("status") == "unavailable":
-            gaps.append("online_booking_unavailable")
-        hours = audit.get("opening_hours") or {}
-        if hours.get("status") == "unavailable":
-            gaps.append("published_opening_hours_unavailable")
-        elif hours.get("weekend_mentioned") is False:
-            gaps.append("weekend_hours_not_published")
-        if not audit.get("reachable"):
+        observed = bool(audit.get("reachable")) and not audit.get("skip_reason")
+        if observed:
+            if (audit.get("online_booking") or {}).get("status") == "unavailable":
+                gaps.append("online_booking_unavailable")
+            hours = audit.get("opening_hours") or {}
+            if hours.get("status") == "unavailable":
+                gaps.append("published_opening_hours_unavailable")
+            elif hours.get("weekend_mentioned") is False:
+                gaps.append("weekend_hours_not_published")
+        elif not audit.get("reachable"):
             gaps.append("homepage_unreachable_or_skipped")
         rows.append(
             {
@@ -154,6 +157,12 @@ def prepare_real_public_market(payload: dict[str, Any]) -> dict[str, Any]:
     if location is None:
         location = "San Jose, CA"
     parsed = parse_location(location, payload.get("zip_code"))
+    if parsed.get("city") != "San Jose":
+        raise DatasetError(
+            "real_demand_location_mismatch",
+            "The committed real-public demand snapshot covers San Jose, CA only.",
+            details={"location": location, "resolved_city": parsed.get("city"), "snapshot_city": "San Jose"},
+        )
     radius = parse_number(
         payload.get("radius_miles") if payload.get("radius_miles") is not None else payload.get("radius"),
         name="radius_miles",
@@ -178,7 +187,8 @@ def prepare_real_public_market(payload: dict[str, Any]) -> dict[str, Any]:
     audits = [
         row
         for row in snapshot.get("website_audits") or []
-        if row.get("lat") is None or _in_radius(row.get("lat"), row.get("lng"), origin, float(radius))
+        if (industry in ("any", None) or row.get("industry") == industry)
+        and (row.get("lat") is None or _in_radius(row.get("lat"), row.get("lng"), origin, float(radius)))
     ]
     businesses = _overture_businesses(origin, float(radius), industry)
     acs = snapshot.get("acs_household_context") or {}

@@ -373,8 +373,14 @@ def prepare_market(payload: dict[str, Any]) -> dict[str, Any]:
         if dataset_path is None and not allow_synthetic and snapshot_available():
             from app.demand.commercial import prepare_real_public_market
 
-            payload = {**payload, "dataset_path": str(real_demand_snapshot_path())}
-            return prepare_real_public_market(payload)
+            location = payload.get("location") if payload.get("location") is not None else payload.get("city")
+            try:
+                resolved = parse_location(location or "San Jose, CA", payload.get("zip_code"))
+            except Exception:
+                resolved = {}
+            if resolved.get("city") == "San Jose":
+                payload = {**payload, "dataset_path": str(real_demand_snapshot_path())}
+                return prepare_real_public_market(payload)
     if records:
         dataset = load_classified_dataset(records=records, provider_name=provider_name)
     elif dataset_path:

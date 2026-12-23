@@ -156,10 +156,10 @@ If later authorized, a small VM + managed Postgres is estimated at about **$10â€
 
 ```
 cd backend && pytest -q
-132 passed
+139 passed
 ```
 
-Phase 2B verification on `feature/phase-2b-real-demand`: 132 passed. Earlier counts below are historical.
+Phase 2B verification on `feature/phase-2b-real-demand`: 139 passed. Earlier counts below are historical.
 
 ```
 cd backend && source .venv/bin/activate && pytest -q

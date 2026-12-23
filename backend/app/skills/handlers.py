@@ -126,7 +126,7 @@ def handle_consumer_demand(payload: dict[str, Any], market: dict[str, Any]) -> d
         evidence = evidence + [
             {
                 "claim": item.get("text") or item.get("note"),
-                "review_ids": [],
+                "review_ids": [item.get("id")] if item.get("id") else [],
                 "evidence_id": item.get("id"),
                 "evidence_class": item.get("evidence_class"),
                 "source": item.get("source"),
@@ -337,8 +337,12 @@ def handle_agency_prospecting(payload: dict[str, Any], market: dict[str, Any]) -
                 "suggested_service": service_map.get(theme, "customer-experience diagnostic"),
                 "evidence_review_ids": row["evidence_review_ids"],
                 "observation": (
-                    f"{count} sampled reviews mention '{theme}' at this location "
-                    f"(n={row['review_count']})."
+                    row.get("observation")
+                    if row.get("data_origin") == "real_public" or not row.get("review_count")
+                    else (
+                        f"{count} sampled reviews mention '{theme}' at this location "
+                        f"(n={row['review_count']})."
+                    )
                 ),
             }
         )
@@ -373,7 +377,9 @@ def handle_evidence_validation(payload: dict[str, Any], market: dict[str, Any]) 
                     {
                         "skill": skill_name,
                         "claim": item.get("claim"),
-                        "review_ids": item.get("review_ids") or ([item["review_id"]] if item.get("review_id") else []),
+                        "review_ids": item.get("review_ids")
+                        or ([item["review_id"]] if item.get("review_id") else [])
+                        or ([item["evidence_id"]] if item.get("evidence_id") else []),
                     }
                 )
     validated = []

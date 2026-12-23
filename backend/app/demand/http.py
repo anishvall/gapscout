@@ -103,6 +103,33 @@ def load_robots(url: str, *, timeout: int = 10, fetcher=None) -> dict[str, Any]:
     }
 
 
+def robots_decision_for_url(url: str, cached: dict[str, Any]) -> dict[str, Any]:
+    """Recompute allow/deny for one URL from a cached robots.txt fetch."""
+    decision = {k: cached.get(k) for k in ("robots_url", "fetched", "status", "reason", "body")}
+    if not cached.get("fetched"):
+        decision["allowed"] = False
+        decision["reason"] = cached.get("reason") or "robots.txt fetch failed"
+        return decision
+    status = cached.get("status")
+    if status == 404:
+        decision["allowed"] = True
+        decision["reason"] = "robots.txt returned 404; treated as no published disallow rules."
+        return decision
+    if isinstance(status, int) and status >= 400:
+        decision["allowed"] = False
+        decision["reason"] = cached.get("reason") or f"robots.txt returned HTTP {status}; homepage fetch skipped."
+        return decision
+    parser = cached.get("parser")
+    if parser is None:
+        parser = RobotFileParser()
+        parser.parse(str(cached.get("body") or "").splitlines())
+    allowed = bool(parser.can_fetch(USER_AGENT, url))
+    decision["allowed"] = allowed
+    decision["reason"] = "allowed by robots.txt" if allowed else "disallowed by robots.txt"
+    decision["parser"] = parser
+    return decision
+
+
 def can_fetch(url: str, robots: dict[str, Any] | None = None) -> bool:
     info = robots if robots is not None else load_robots(url)
     return bool(info.get("allowed"))

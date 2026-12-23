@@ -116,7 +116,7 @@
       "commercial_rights": true,
       "data_origin": "real_public",
       "evidence_class": "public_service_availability",
-      "retrieved_at": "2026-12-23T00:23:07+00:00",
+      "retrieved_at": "2026-12-23T00:36:11+00:00",
       "audited": 50
     }
   ],
@@ -1447,11 +1447,7 @@
       },
       "online_booking": {
         "status": "published",
-        "links": [
-          "https://www.facebook.com/Gs-design-and-build-105637531467731",
-          "https://www.facebook.com/Gs-design-and-build-105637531467731",
-          "https://www.facebook.com/Gs-design-and-build-105637531467731"
-        ],
+        "links": [],
         "text_mention": true
       },
       "opening_hours": {
@@ -1502,11 +1498,8 @@
         "reason": "allowed by robots.txt"
       },
       "online_booking": {
-        "status": "published",
-        "links": [
-          "https://www.fb.com/twisttaste.us"
-        ],
-        "text_mention": true
+        "status": "unavailable",
+        "links": []
       },
       "opening_hours": {
         "status": "published",
@@ -1597,14 +1590,7 @@
       },
       "online_booking": {
         "status": "published",
-        "links": [
-          "https://www.facebook.com/LeReveWellness/",
-          "https://www.facebook.com/LeReveWellness/",
-          "https://www.facebook.com/",
-          "https://www.facebook.com/",
-          "https://www.facebook.com/",
-          "https://www.facebook.com/LeReveWellness/"
-        ],
+        "links": [],
         "text_mention": true
       },
       "opening_hours": {
@@ -1702,14 +1688,7 @@
       },
       "online_booking": {
         "status": "published",
-        "links": [
-          "https://www.facebook.com/ZoomCaffe2",
-          "https://www.facebook.com/ZoomCaffe2",
-          "https://www.facebook.com/ZoomCaffe2",
-          "https://www.facebook.com/ZoomCaffe2",
-          "https://www.facebook.com/ZoomCaffe2",
-          "https://www.facebook.com/ZoomCaffe2"
-        ],
+        "links": [],
         "text_mention": true
       },
       "opening_hours": {
@@ -1751,7 +1730,7 @@
       "http_status": 200,
       "reachable": true,
       "robots": {
-        "robots_url": "https://www.lerevewellness.com/robots.txt",
+        "robots_url": "http://www.lerevewellness.com/robots.txt",
         "fetched": true,
         "status": 200,
         "allowed": true,
@@ -1759,14 +1738,7 @@
       },
       "online_booking": {
         "status": "published",
-        "links": [
-          "https://www.facebook.com/LeReveWellness/",
-          "https://www.facebook.com/LeReveWellness/",
-          "https://www.facebook.com/",
-          "https://www.facebook.com/",
-          "https://www.facebook.com/",
-          "https://www.facebook.com/LeReveWellness/"
-        ],
+        "links": [],
         "text_mention": true
       },
       "opening_hours": {
@@ -2049,9 +2021,8 @@
         "reason": "robots.txt returned 404; treated as no published disallow rules."
       },
       "online_booking": {
-        "status": "published",
-        "links": [],
-        "text_mention": true
+        "status": "unavailable",
+        "links": []
       },
       "opening_hours": {
         "status": "unavailable",
@@ -2096,9 +2067,8 @@
         "reason": "allowed by robots.txt"
       },
       "online_booking": {
-        "status": "published",
-        "links": [],
-        "text_mention": true
+        "status": "unavailable",
+        "links": []
       },
       "opening_hours": {
         "status": "published",
@@ -2196,11 +2166,8 @@
         "reason": "allowed by robots.txt"
       },
       "online_booking": {
-        "status": "published",
-        "links": [
-          "https://www.facebook.com/Oilstop"
-        ],
-        "text_mention": false
+        "status": "unavailable",
+        "links": []
       },
       "opening_hours": {
         "status": "unavailable",
@@ -2293,11 +2260,8 @@
         "reason": "allowed by robots.txt"
       },
       "online_booking": {
-        "status": "published",
-        "links": [
-          "https://www.facebook.com/Phillips66Co"
-        ],
-        "text_mention": true
+        "status": "unavailable",
+        "links": []
       },
       "opening_hours": {
         "status": "unavailable",
@@ -2475,10 +2439,7 @@
       },
       "online_booking": {
         "status": "published",
-        "links": [
-          "https://www.facebook.com/parisbaguetteus/",
-          "https://www.facebook.com/parisbaguetteus/"
-        ],
+        "links": [],
         "text_mention": true
       },
       "opening_hours": {
@@ -2580,9 +2541,7 @@
         "status": "published",
         "links": [
           "https://www.catamountfitness.com/schedule",
-          "https://catamountfitness.wodify.com/OnlineSalesPortal/ViewSchedule.aspx?LocationId=7882&IsMobile=False&OnlineMembershipId=137209",
-          "https://www.catamountfitness.com/schedule",
-          "https://facebook.com/crossfitcampbellca"
+          "https://www.catamountfitness.com/schedule"
         ],
         "text_mention": true
       },
@@ -2634,9 +2593,7 @@
       },
       "online_booking": {
         "status": "published",
-        "links": [
-          "https://www.facebook.com/method3fitness"
-        ],
+        "links": [],
         "text_mention": true
       },
       "opening_hours": {
@@ -2687,12 +2644,7 @@
       },
       "online_booking": {
         "status": "published",
-        "links": [
-          "https://www.facebook.com/ibokrescue.org",
-          "https://bookeo.com/itty-bitty-kitty-cafe",
-          "https://bookeo.com/itty-bitty-kitty-cafe",
-          "https://www.facebook.com/ibokrescue.org"
-        ],
+        "links": [],
         "text_mention": true
       },
       "opening_hours": {
@@ -2741,10 +2693,7 @@
       },
       "online_booking": {
         "status": "published",
-        "links": [
-          "http://www.qtucarcare.com/factory-scheduled-maintenance",
-          "https://www.facebook.com/qtusb/"
-        ],
+        "links": [],
         "text_mention": true
       },
       "opening_hours": {
@@ -2813,7 +2762,6 @@
         "status": "published",
         "links": [
           "https://cakeworks.com/class-schedule/",
-          "https://www.facebook.com/The-Cake-Works-119772691376875",
           "https://cakeworks.com/class-schedule/"
         ],
         "text_mention": true
@@ -2957,10 +2905,7 @@
       },
       "online_booking": {
         "status": "published",
-        "links": [
-          "https://www.facebook.com/pages/category/Pilates-Studio/Fusion-Pilates-517630368743817/",
-          "https://www.facebook.com/pages/category/Pilates-Studio/Fusion-Pilates-517630368743817/"
-        ],
+        "links": [],
         "text_mention": true
       },
       "opening_hours": {
@@ -3010,9 +2955,7 @@
       },
       "online_booking": {
         "status": "published",
-        "links": [
-          "https://www.facebook.com/coldstonecreamery"
-        ],
+        "links": [],
         "text_mention": true
       },
       "opening_hours": {
@@ -3061,9 +3004,7 @@
       },
       "online_booking": {
         "status": "published",
-        "links": [
-          "https://www.facebook.com/yogurtland"
-        ],
+        "links": [],
         "text_mention": true
       },
       "opening_hours": {
@@ -3112,11 +3053,8 @@
         "reason": "allowed by robots.txt"
       },
       "online_booking": {
-        "status": "published",
-        "links": [
-          "http://www.facebook.com/peets"
-        ],
-        "text_mention": true
+        "status": "unavailable",
+        "links": []
       },
       "opening_hours": {
         "status": "unavailable",
@@ -3256,14 +3194,12 @@
       "online_booking": {
         "status": "published",
         "links": [
-          "https://www.facebook.com/share/189ARaAjAH/?mibextid=wwXIfr",
           "https://www.lushspaw.com/book",
           "https://www.lushspaw.com/book",
           "https://squareup.com/appointments/book/u02m38wjzu9qyr/N4DP5MV6SGGTA/services",
           "https://squareup.com/appointments/book/u02m38wjzu9qyr/YC1XAQHA7X3XG/services",
           "https://book.squareup.com/appointments/u02m38wjzu9qyr/location/LM4ZT2V4VN5PE/services",
-          "https://www.lushspaw.com/book",
-          "https://www.facebook.com/share/189ARaAjAH/?mibextid=wwXIfr"
+          "https://www.lushspaw.com/book"
         ],
         "text_mention": true
       },
@@ -3313,11 +3249,7 @@
       },
       "online_booking": {
         "status": "published",
-        "links": [
-          "http://lfbastudios.com/lagreeschedule",
-          "http://lfbastudios.com/lagreeschedule",
-          "http://lfbastudios.com/lagreeschedule"
-        ],
+        "links": [],
         "text_mention": true
       },
       "opening_hours": {
@@ -3370,7 +3302,6 @@
           "https://www.futurewash.com/book",
           "https://www.futurewash.com/book/home",
           "https://www.futurewash.com/book",
-          "https://www.facebook.com/thefuturewash/",
           "https://www.futurewash.com/book"
         ],
         "text_mention": true
@@ -3532,8 +3463,8 @@
           "https://groomer.io/booking/quality-pet-spot-willow",
           "https://groomer.io/booking/quality-pet-spot-hillsdale",
           "https://groomer.io/booking/quality-pet-spot-silver",
-          "https://www.qualitypetspot.com/booknow",
-          "https://groomer.io/booking/quality-pet-spot-willow"
+          "https://groomer.io/booking/quality-pet-spot-willow",
+          "https://groomer.io/booking/quality-pet-spot-hillsdale"
         ],
         "text_mention": true
       },
@@ -3632,9 +3563,7 @@
       },
       "online_booking": {
         "status": "published",
-        "links": [
-          "https://www.facebook.com/norbaymobiledetailin/"
-        ],
+        "links": [],
         "text_mention": true
       },
       "opening_hours": {
@@ -3811,9 +3740,10 @@
     "audited": 50,
     "reachable": 40,
     "robots_disallowed": 3,
-    "booking_published": 30,
+    "booking_published": 24,
     "hours_published": 7,
-    "limitation": "Homepage observations only. Missing attributes are unavailable. No bot-wall bypass."
+    "limitation": "Homepage observations only. Missing attributes are unavailable. No bot-wall bypass.",
+    "reaudited_at": "2026-12-23T00:36:11+00:00"
   },
   "excluded_sources": [
     {
