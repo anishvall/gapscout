@@ -48,6 +48,8 @@ def build_report_payload(research: dict[str, Any]) -> dict[str, Any]:
         opportunities = []
     else:
         opportunities = scoring.get("ranked") or market.get("opportunities") or []
+        if market.get("data_origin") == "real_public":
+            opportunities = [row for row in opportunities if row.get("ranking_eligible") is True]
     top_n = query.get("opportunities")
     if top_n is None:
         top_n = 5

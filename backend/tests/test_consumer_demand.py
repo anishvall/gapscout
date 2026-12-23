@@ -901,3 +901,118 @@ def test_legacy_date_hashes_still_dedupe_reuploads():
     assert second["accepted_count"] == 0
     assert second["duplicate_count"] == 1
 
+
+def test_upload_ids_are_not_global_primary_keys(client: TestClient):
+    csv_raw = _csv_bytes(
+        [{"id": "1", "text": "Need weekend hours", "city": "San Jose", "lat": 37.3382, "lng": -121.8863}]
+    )
+    for email, org in (("tenant-a@example.com", "Tenant A"), ("tenant-b@example.com", "Tenant B")):
+        user = register(client, email, org)
+        headers = auth_header(user["access_token"])
+        upload = client.post(
+            "/api/consumer/uploads",
+            headers=headers,
+            files={"file": ("feedback.csv", csv_raw, "text/csv")},
+            data={"rights_declaration": json.dumps(_declaration())},
+        )
+        assert upload.status_code == 200, upload.text
+        assert upload.json()["accepted_count"] == 1
+        stored = upload.json()["records"][0]
+        assert stored["id"] != "1"
+        assert stored.get("external_id") == "1"
+
+
+def test_generic_reviews_json_keeps_mapped_fields():
+    raw = json.dumps(
+        {
+            "reviews": [
+                {
+                    "text": "I could not find weekend appointments",
+                    "city": "San Jose",
+                    "category": "automotive_repair",
+                    "postal_code": "95112",
+                    "latitude": 37.3382,
+                    "longitude": -121.8863,
+                }
+            ]
+        }
+    ).encode("utf-8")
+    result = ingest_authorized_export(raw, "merchant-reviews.json", rights_declaration=_declaration())
+    record = result["accepted_records"][0]
+    assert record["city"] == "San Jose"
+    assert record["category"] == "automotive_repair"
+    assert record["postal_code"] == "95112"
+    assert float(record["latitude"]) == 37.3382
+
+
+def test_bare_price_mentions_are_not_willingness_to_pay():
+    result = classify_consumer_record(
+        {
+            "text": "The repair cost $80 and the wait was terrible",
+            "evidence_class": "authorized_customer_review",
+            "data_origin": "authorized_import",
+        }
+    )
+    assert "stated_willingness_to_pay" not in result["labels"]
+    explicit = classify_consumer_record(
+        {
+            "text": "I would pay $80 for same-day repair",
+            "evidence_class": "authorized_customer_review",
+            "data_origin": "authorized_import",
+        }
+    )
+    assert "stated_willingness_to_pay" in explicit["labels"]
+
+
+def test_survey_requires_recognized_industry(client: TestClient):
+    user = register(client, "industry-survey@example.com", "Industry Survey Org")
+    headers = auth_header(user["access_token"])
+    rejected = client.post(
+        "/api/consumer/surveys",
+        headers=headers,
+        json={"title": "No industry", "industry": "any", "city": "San Jose"},
+    )
+    assert rejected.status_code == 400
+    created = client.post(
+        "/api/consumer/surveys",
+        headers=headers,
+        json={"title": "Auto survey", "industry": "auto_repair", "city": "San Jose"},
+    )
+    assert created.status_code == 200, created.text
+    assert created.json()["industry"] == "automotive_repair"
+
+
+def test_zip_filter_excludes_missing_postal_codes():
+    rows = [
+        {"id": "match", "postal_code": "95112", "text": "ok"},
+        {"id": "missing", "text": "no zip"},
+        {"id": "other", "postal_code": "95113", "text": "other"},
+    ]
+    result = filter_consumer_records(rows, postal_code="95112")
+    assert [row["id"] for row in result["records"]] == ["match"]
+    assert result["excluded"]["postal_code"] == 2
+
+
+def test_industry_query_sample_size_ignores_other_industries():
+    feedback = _eligible_feedback()
+    for row in feedback:
+        row["industry"] = "coffee_shops"
+    market = prepare_market(
+        {
+            "location": "San Jose, CA",
+            "radius_miles": 15,
+            "industry": "automotive_repair",
+            "dataset_path": str(SNAPSHOT),
+            "consumer_feedback": feedback,
+        }
+    )
+    assert market["sample_size"] == 0
+    assert market["review_sample_size"] == 0
+    assert market["ranking_eligible"] is False
+
+
+def test_product_handle_is_not_auto_mapped_to_industry():
+    mapping = suggest_mapping(["product_handle", "item", "review_text"])
+    assert mapping["category"] is None
+    assert mapping["text"] == "review_text"
+

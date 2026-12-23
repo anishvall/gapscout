@@ -457,6 +457,8 @@ def prepare_real_public_market(payload: dict[str, Any]) -> dict[str, Any]:
     for row in consumer_records:
         industry_records.setdefault(str(row.get("resolved_industry")), []).append(row)
     consumer_reviews = _feedback_to_reviews(consumer_records)
+    if industry != "any":
+        consumer_reviews = [row for row in consumer_reviews if row.get("industry") == industry]
     industry_quality = {slug: sufficiency_block(rows) for slug, rows in industry_records.items()}
     pooled_quality = sufficiency_block(consumer_records)
     best_level = "insufficient_evidence"

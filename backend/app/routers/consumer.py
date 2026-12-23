@@ -22,6 +22,7 @@ from app.demand.store import (
     survey_to_dict,
 )
 from app.deps import get_current_user
+from app.geo import INDUSTRIES, normalize_industry
 from app.models import ConsumerSurvey, User
 
 router = APIRouter(tags=["consumer-demand"])
@@ -39,7 +40,7 @@ class RightsDeclaration(BaseModel):
 
 class SurveyCreate(BaseModel):
     title: str
-    industry: str = "any"
+    industry: str
     city: str | None = "San Jose"
     postal_code: str | None = None
     lat: float | None = None
@@ -198,7 +199,12 @@ def get_feedback(
 
 @router.post("/api/consumer/surveys")
 def api_create_survey(body: SurveyCreate, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
-    survey = create_survey(db, user.org_id, body.model_dump())
+    resolved = normalize_industry(body.industry)
+    if resolved not in INDUSTRIES:
+        raise HTTPException(status_code=400, detail="Survey industry must be a recognized catalog industry")
+    payload = body.model_dump()
+    payload["industry"] = resolved
+    survey = create_survey(db, user.org_id, payload)
     return survey_to_dict(survey)
 
 
