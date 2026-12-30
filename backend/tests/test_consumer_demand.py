@@ -907,6 +907,35 @@ def test_legacy_date_hashes_still_dedupe_reuploads():
     assert second["duplicate_count"] == 1
 
 
+def test_pre_2001_reuploads_match_previously_discarded_stamps():
+    from app.demand.connectors import dedupe_key
+
+    declaration = _declaration()
+    for raw_date in ("946684800", "946684800000"):
+        discarded = dedupe_key(
+            {"external_id": "r-epoch", "text": "Need weekend hours"},
+            stamp="",
+        )
+        replay = ingest_authorized_export(
+            _csv_bytes(
+                [{"text": "Need weekend hours", "date": raw_date, "external_id": "r-epoch", "city": "San Jose"}]
+            ),
+            "generic.csv",
+            rights_declaration=declaration,
+            existing_hashes={discarded},
+        )
+        assert replay["accepted_count"] == 0, raw_date
+        assert replay["duplicate_count"] == 1, raw_date
+        fresh = ingest_authorized_export(
+            _csv_bytes(
+                [{"text": "Need weekend hours", "date": raw_date, "external_id": "r-epoch", "city": "San Jose"}]
+            ),
+            "generic.csv",
+            rights_declaration=declaration,
+        )
+        assert fresh["accepted_records"][0]["reviewed_at"] == "2000-01-01T00:00:00+00:00"
+
+
 def test_upload_ids_are_not_global_primary_keys(client: TestClient):
     csv_raw = _csv_bytes(
         [{"id": "1", "text": "Need weekend hours", "city": "San Jose", "lat": 37.3382, "lng": -121.8863}]

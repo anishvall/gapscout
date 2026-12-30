@@ -7,6 +7,34 @@ from datetime import date, datetime, timedelta, timezone
 from typing import Any
 
 
+def legacy_timestamp_was_discarded(value: Any) -> bool:
+    """True when the current parser accepts a value the previous epoch rules dropped."""
+    if normalize_timestamp(value) is None:
+        return False
+    if isinstance(value, bool) or value in (None, ""):
+        return False
+    number: float | None = None
+    if isinstance(value, (int, float)):
+        number = float(value)
+    elif isinstance(value, str) and _looks_numeric(value.strip()):
+        try:
+            number = float(value.strip())
+        except ValueError:
+            return False
+    if number is None or not math.isfinite(number):
+        return False
+    if 20000 <= number <= 80000:
+        return False
+    if abs(number) < 1_000_000_000:
+        return True
+    if abs(number) < 1_000_000_000_000:
+        try:
+            datetime.fromtimestamp(number, tz=timezone.utc)
+        except (OverflowError, OSError, ValueError):
+            return True
+    return False
+
+
 def normalize_timestamp(value: Any) -> str | None:
     """Return a stable ISO-8601 timestamp, or None when the value is unusable.
 

@@ -11,7 +11,7 @@ from app.demand.classify import classify_consumer_record
 from app.demand.mapping import suggest_mapping
 from app.demand.parsers import map_rows, parse_bytes
 from app.demand.privacy import keyed_digest, legacy_redact_contact_identifiers, redact_record
-from app.demand.timestamps import normalize_timestamp
+from app.demand.timestamps import legacy_timestamp_was_discarded, normalize_timestamp
 from app.demand.transactions import strip_untrusted_transaction_claims
 from app.engine.licensing import AUTHORIZED_IMPORT, commercial_eligibility
 
@@ -59,6 +59,11 @@ def dedupe_match_keys(record: dict[str, Any], *, raw_stamp: Any = None) -> set[s
     redacted, _counts = redact_record(dict(record), enabled=True)
     keys.add(dedupe_key(redacted))
     keys.add(dedupe_key(redacted, stamp=str(raw_stamp or "")))
+    if legacy_timestamp_was_discarded(raw_stamp):
+        # Earlier ingest stored these dates as missing and hashed an empty stamp.
+        keys.add(stored_content_hash(record, stamp=""))
+        keys.add(dedupe_key(record, stamp=""))
+        keys.add(dedupe_key(redacted, stamp=""))
     return {key for key in keys if key}
 
 
@@ -70,6 +75,8 @@ def legacy_dedupe_match_keys(record: dict[str, Any], *, raw_stamp: Any = None) -
         dedupe_key(legacy),
         dedupe_key(legacy, stamp=str(raw_stamp or "")),
     }
+    if legacy_timestamp_was_discarded(raw_stamp):
+        keys.add(dedupe_key(legacy, stamp=""))
     return {key for key in keys if key}
 
 
