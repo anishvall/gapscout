@@ -104,3 +104,59 @@ Commercial ranking stayed withheld because no authorized consumer-demand evidenc
 - PR #4 (`feature/phase-2b-real-demand`) remains open and unmerged
 - PR #5 (`feature/phase-2c-consumer-demand`) remains open and unmerged
 - Spend `$0`. No public deployment. No survey sends or outreach. Phase 2D was not started.
+
+## Phase 2C Integration Report update — 2026-12-30
+
+Private review only. PR #5 was updated after six previously unreplied Bugbot findings on `8e157481`. The updated PR #5 head was merged into `integration/phase-2c-combined` with `git merge --no-ff`. `main` and `develop` were not modified. PR #4, PR #5, and PR #6 remain open and unmerged.
+
+### Branch topology
+
+| Ref | SHA |
+|-----|-----|
+| `integration/gapscout-independent-review` | `7059f7dd2d5aca00415720f0c124a91269cd0cbe` |
+| PR #4 `feature/phase-2b-real-demand` | `5bd562bcac167bcf45924c76418a85c7f9956c66` |
+| PR #5 `feature/phase-2c-consumer-demand` | `5ffabb281cd90ad1f2d4469392a6c4812c4fefd1` |
+| Merge of updated PR #5 into `integration/phase-2c-combined` | `98bf08ab23219a8e975fd5d866ea2bd6dcf78d13` |
+| `main` / `develop` | `3345b8ed83e915c639afbe1c902bfebfae0fe34a` (untouched) |
+
+### Review fixes verified on PR #5 head `5ffabb28`
+
+1. Survey creation accepts catalog labels that contain `&`, including `Ice cream & dessert shops`, `Gyms & fitness centers`, and `Beauty & wellness services`.
+2. Identifier digests and stored `content_hash` values are HMAC-keyed with the server secret. Unsalted SHA-256 prefixes of phone numbers or emails are not stored or returned.
+3. Reuploads still match previously stored hashes, including legacy post-redaction hashes and hashes computed from `[redacted-email]` / `[redacted-phone]` contact IDs. Distinct contact IDs in one upload remain distinct.
+4. Mixed evidence batches keep coordinate-only places in `geographic_coverage` even when other records have a ZIP or resolved city.
+
+### Verification on `integration/phase-2c-combined` at merge head `98bf08ab`
+
+- `cd backend && pytest -q` → **187 passed**
+- `cd frontend && npm run lint && npm run typecheck && npm run build` → lint clean, typecheck clean, production build succeeded (19 routes)
+- End-to-end commercial research, zero synthetic evidence:
+
+```
+python -m app.cli research --location "San Jose, CA" --radius 15 --industry any --budget 100000 --opportunities 5 --output json --no-cache
+```
+
+Result:
+
+- `status`: `complete`
+- `cost_usd`: `0.0`
+- `data_origin`: `real_public`
+- `allow_synthetic`: `false`
+- `synthetic_records`: `0`
+- `real_public_evidence_count`: `76`
+- `ranking_eligibility`: `ineligible_missing_consumer_demand`
+- `evidence_sufficiency.level`: `insufficient_evidence`
+- `evidence_backed_opportunity_ranking.status`: `ineligible`
+- `consumer_demand_analysis.authorized_customer_reviews`: `0`
+- `consumer_demand_analysis.first_party_surveys`: `0`
+- twelve report sections generated
+
+Commercial ranking stayed withheld because no authorized consumer-demand evidence was supplied. Civic, website, and ACS records were not treated as consumer demand.
+
+### Merge and spend confirmation
+
+- `main` and `develop` remain at `3345b8ed83e915c639afbe1c902bfebfae0fe34a`
+- PR #4 (`feature/phase-2b-real-demand`) remains open and unmerged
+- PR #5 (`feature/phase-2c-consumer-demand`) remains open and unmerged
+- PR #6 (`integration/phase-2c-combined`) remains open and unmerged
+- Spend `$0`. No public deployment. No survey sends or outreach. Phase 2D was not started.
