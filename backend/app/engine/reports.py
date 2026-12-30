@@ -48,6 +48,8 @@ def build_report_payload(research: dict[str, Any]) -> dict[str, Any]:
         opportunities = []
     else:
         opportunities = scoring.get("ranked") or market.get("opportunities") or []
+        if market.get("data_origin") == "real_public":
+            opportunities = [row for row in opportunities if row.get("ranking_eligible") is True]
     top_n = query.get("opportunities")
     if top_n is None:
         top_n = 5
@@ -255,6 +257,8 @@ def build_report_payload(research: dict[str, Any]) -> dict[str, Any]:
             "evidence_backed_opportunity_ranking": market.get("evidence_backed_opportunity_ranking"),
             "ranking_eligibility": market.get("ranking_eligibility"),
             "evidence_coverage": market.get("evidence_coverage"),
+            "evidence_quality": market.get("evidence_quality"),
+            "evidence_sufficiency": market.get("evidence_sufficiency"),
             "insufficient_data_explanation": market.get("insufficient_data_explanation"),
             "data_coverage": market.get("data_coverage") or (dataset.get("data_coverage") if isinstance(dataset, dict) else None) or {
                 key: (market.get("dataset") or {}).get(key) for key in (
@@ -293,6 +297,12 @@ def report_markdown(payload: dict[str, Any]) -> str:
         f"- Unknown-origin records excluded: {(payload.get('provenance') or {}).get('excluded_unknown_commercial')}",
         f"- Missing commercial rights excluded: {(payload.get('provenance') or {}).get('excluded_missing_commercial_rights')}",
         f"- Ranking eligibility: {payload.get('ranking_eligibility')}",
+        f"- Evidence sufficiency: {(payload.get('evidence_sufficiency') or {}).get('label') or (payload.get('evidence_sufficiency') or {}).get('level')}",
+        f"- Evidence sufficiency calibration: {(payload.get('evidence_sufficiency') or {}).get('calibration_status')}",
+        f"- Evidence sample size: {(payload.get('evidence_quality') or {}).get('sample_size')}",
+        f"- Unique evidence count: {(payload.get('evidence_quality') or {}).get('unique_evidence_count')}",
+        f"- Source diversity: {((payload.get('evidence_quality') or {}).get('source_diversity') or {}).get('distinct_source_count')}",
+        f"- Geographic coverage units: {((payload.get('evidence_quality') or {}).get('geographic_coverage') or {}).get('distinct_geo_units')}",
         f"- Total source records scanned: {(payload.get('data_coverage') or {}).get('total_source_records_scanned')}",
         f"- Aggregate statistics count: {(payload.get('data_coverage') or {}).get('aggregate_statistics_count')}",
         f"- Retained evidence records: {(payload.get('data_coverage') or {}).get('retained_evidence_records')}",

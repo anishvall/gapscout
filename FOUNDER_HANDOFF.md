@@ -2,7 +2,7 @@
 
 Date: 2026-12-22  
 Public deployment: **not authorized and not performed**.  
-Current feature branch: `feature/phase-2b-real-demand` (targets `integration/gapscout-independent-review`). Do not merge until independent review.
+Current feature branch: `feature/phase-2c-consumer-demand` (targets `feature/phase-2b-real-demand`). Do not merge until independent review. Consumer-source research is in `docs/PHASE_2C_CONSUMER_DEMAND_SOURCES.md` and `docs/CONSUMER_DATA_PROCUREMENT.md`.
 
 ## Shared GitHub workspace
 

@@ -67,6 +67,6 @@ cd ../frontend && npx tsc --noEmit && npm run build
 
 ## Documentation
 
-See `PRODUCT_REQUIREMENTS.md`, `ARCHITECTURE.md`, `ALGORITHM_SPEC.md`, `DATA_PIPELINE.md`, `VALIDATION.md`, `FOUNDER_HANDOFF.md`, `REAL_DEMAND_SOURCES.md`, and the other root markdown files.
+See `PRODUCT_REQUIREMENTS.md`, `ARCHITECTURE.md`, `ALGORITHM_SPEC.md`, `DATA_PIPELINE.md`, `VALIDATION.md`, `FOUNDER_HANDOFF.md`, `REAL_DEMAND_SOURCES.md`, `docs/PHASE_2C_CONSUMER_DEMAND_SOURCES.md`, `docs/CONSUMER_DATA_PROCUREMENT.md`, and the other root markdown files.
 
 Phase 1 research documents in the repository root: `COMPETITORS.md`, `BRAND_AND_CRITIC.md`, `DATA_SOURCES.md`, `DATA_LICENSING.md`, `BUSINESS_MODEL.md`, `FINANCIAL_PROJECTIONS.md`, and `GO_TO_MARKET.md`.
