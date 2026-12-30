@@ -1103,3 +1103,104 @@ def test_equivalent_coordinates_and_same_city_zip_are_one_geo_unit():
     )
     assert same_place["geographic_coverage"]["distinct_geo_units"] == 1
 
+
+def test_survey_accepts_ampersand_catalog_labels(client: TestClient):
+    user = register(client, "ampersand-survey@example.com", "Ampersand Survey Org")
+    headers = auth_header(user["access_token"])
+    for label, slug in (
+        ("Ice cream & dessert shops", "ice_cream_dessert"),
+        ("Gyms & fitness centers", "gyms_fitness"),
+        ("Beauty & wellness services", "beauty_wellness"),
+    ):
+        created = client.post(
+            "/api/consumer/surveys",
+            headers=headers,
+            json={"title": f"{label} survey", "industry": label, "city": "San Jose"},
+        )
+        assert created.status_code == 200, created.text
+        assert created.json()["industry"] == slug
+
+
+def test_identifier_digests_are_keyed_and_not_plain_sha256():
+    import hashlib
+
+    phone = "408-555-0199"
+    record, _counts = redact_record({"text": "Service completed", "external_id": phone, "transaction_id": phone})
+    plain = hashlib.sha256(phone.encode("utf-8")).hexdigest()[:16]
+    assert record["external_id"].startswith("[redacted-identifier:")
+    assert plain not in record["external_id"]
+    assert phone not in record["external_id"]
+    recovered = None
+    for candidate in ("408-555-0199", "4085550199", "14085550199"):
+        digest = hashlib.sha256(candidate.encode("utf-8")).hexdigest()[:16]
+        if record["external_id"] == f"[redacted-identifier:{digest}]":
+            recovered = candidate
+    assert recovered is None
+
+
+def test_stored_content_hash_does_not_commit_raw_contact_ids():
+    from app.demand.connectors import dedupe_key, stored_content_hash
+
+    result = ingest_authorized_export(
+        _csv_bytes(
+            [{"text": "Need weekend hours", "date": "2026-01-02", "external_id": "408-555-0199", "city": "San Jose"}]
+        ),
+        "generic.csv",
+        rights_declaration=_declaration(),
+    )
+    record = result["accepted_records"][0]
+    raw_hash = dedupe_key(
+        {"external_id": "408-555-0199", "text": "Need weekend hours", "date": "2026-01-02T00:00:00+00:00"}
+    )
+    assert record["content_hash"] != raw_hash
+    assert record["content_hash"] == stored_content_hash(
+        {"external_id": "408-555-0199", "text": "Need weekend hours", "date": "2026-01-02T00:00:00+00:00"}
+    )
+    replay = ingest_authorized_export(
+        _csv_bytes(
+            [{"text": "Need weekend hours", "date": "2026-01-02", "external_id": "408-555-0199", "city": "San Jose"}]
+        ),
+        "generic.csv",
+        rights_declaration=_declaration(),
+        existing_hashes={record["content_hash"], raw_hash},
+    )
+    assert replay["accepted_count"] == 0
+    assert replay["duplicate_count"] == 1
+
+
+def test_reupload_matches_legacy_redacted_contact_id_hashes():
+    from app.demand.connectors import dedupe_key
+    from app.demand.privacy import legacy_redact_contact_identifiers
+
+    raw = {
+        "external_id": "owner@example.com",
+        "text": "Need weekend hours",
+        "date": "2026-01-02",
+        "reviewed_at": "2026-01-02",
+    }
+    legacy = legacy_redact_contact_identifiers(raw)
+    assert legacy["external_id"] == "[redacted-email]"
+    legacy_hash = dedupe_key(legacy, stamp="2026-01-02")
+    replay = ingest_authorized_export(
+        _csv_bytes([{"text": "Need weekend hours", "date": "2026-01-02", "external_id": "owner@example.com", "city": "San Jose"}]),
+        "generic.csv",
+        rights_declaration=_declaration(),
+        existing_hashes={legacy_hash},
+    )
+    assert replay["accepted_count"] == 0
+    assert replay["duplicate_count"] == 1
+
+
+def test_mixed_batches_keep_coordinate_only_places():
+    from app.demand.sufficiency import evidence_quality_metrics
+
+    mixed = evidence_quality_metrics(
+        [
+            {"id": "zip", "postal_code": "95112", "city": "San Jose"},
+            {"id": "coord", "lat": 37.7749, "lng": -122.4194},
+        ]
+    )
+    assert mixed["geographic_coverage"]["distinct_geo_units"] == 2
+    assert "zip:95112" in mixed["geographic_coverage"]["geo_units"]
+    assert any(unit.startswith("coord:") for unit in mixed["geographic_coverage"]["geo_units"])
+

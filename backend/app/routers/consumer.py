@@ -99,13 +99,17 @@ class SurveySubmit(BaseModel):
             raise ValueError("longitude must be a finite number between -180 and 180") from exc
 
 
-def _strict_survey_industry(value: str | None) -> str | None:
+def _normalize_industry_token(value: Any) -> str:
     raw = str(value or "").strip().lower().replace("&", "and").replace("-", " ").replace("_", " ")
-    raw = " ".join(raw.split())
+    return " ".join(raw.split())
+
+
+def _strict_survey_industry(value: str | None) -> str | None:
+    raw = _normalize_industry_token(value)
     if not raw or raw in {"any", "all", "*"}:
         return None
     for slug, meta in INDUSTRIES.items():
-        aliases = {slug.replace("_", " "), str(meta.get("label") or "").strip().lower()}
+        aliases = {_normalize_industry_token(slug), _normalize_industry_token(meta.get("label"))}
         if slug == "automotive_repair":
             aliases.add("auto repair")
         if raw in aliases:
