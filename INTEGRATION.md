@@ -115,11 +115,11 @@ Private review only. PR #5 was updated after previously unreplied Bugbot finding
 |-----|-----|
 | `integration/gapscout-independent-review` | `7059f7dd2d5aca00415720f0c124a91269cd0cbe` |
 | PR #4 `feature/phase-2b-real-demand` | `5bd562bcac167bcf45924c76418a85c7f9956c66` |
-| PR #5 `feature/phase-2c-consumer-demand` | `f486eda7569cfeee2f87b861866e77f3533e4116` |
-| Merge of updated PR #5 into `integration/phase-2c-combined` | `d32c50ac7bbe2f9a133e4468fd662a5d3aed2526` |
+| PR #5 `feature/phase-2c-consumer-demand` | `555ad0ed20b243248032b5a4ede589740e64cec1` |
+| Merge of updated PR #5 into `integration/phase-2c-combined` | `bfef4e2379a0af41c627aefa10d6559b466ef4ac` |
 | `main` / `develop` | `3345b8ed83e915c639afbe1c902bfebfae0fe34a` (untouched) |
 
-### Review fixes verified on PR #5 head `f486eda7`
+### Review fixes verified on PR #5 head `555ad0ed`
 
 1. Survey creation accepts catalog labels that contain `&`, including `Ice cream & dessert shops`, `Gyms & fitness centers`, and `Beauty & wellness services`.
 2. Identifier digests and stored `content_hash` values are HMAC-keyed with the server secret. Unsalted SHA-256 prefixes of phone numbers or emails are not stored or returned.
@@ -128,10 +128,11 @@ Private review only. PR #5 was updated after previously unreplied Bugbot finding
 5. Unix timestamps from before 2001, including `946684800`, normalize instead of being discarded.
 6. A city-only label collapses with a same-city ZIP even when that ZIP is missing from the partial catalog, such as San Jose `95123`.
 7. Industry-specific commercial queries already scope `consumer_records`, sufficiency, and ranking unlock to the requested industry.
+8. Reuploads of pre-2001 epoch dates that were previously discarded still match rows stored with an empty stamp.
 
-### Verification on `integration/phase-2c-combined` at merge head `d32c50ac`
+### Verification on `integration/phase-2c-combined` at merge head `bfef4e23`
 
-- `cd backend && pytest -q` → **187 passed**
+- `cd backend && pytest -q` → **188 passed**
 - `cd frontend && npm run lint && npm run typecheck && npm run build` → lint clean, typecheck clean, production build succeeded (19 routes)
 - End-to-end commercial research, zero synthetic evidence:
 
