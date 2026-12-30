@@ -107,7 +107,7 @@ Commercial ranking stayed withheld because no authorized consumer-demand evidenc
 
 ## Phase 2C Integration Report update — 2026-12-30
 
-Private review only. PR #5 was updated after six previously unreplied Bugbot findings on `8e157481`. The updated PR #5 head was merged into `integration/phase-2c-combined` with `git merge --no-ff`. `main` and `develop` were not modified. PR #4, PR #5, and PR #6 remain open and unmerged.
+Private review only. PR #5 was updated after previously unreplied Bugbot findings on `8e157481` and the integration branch. The updated PR #5 head was merged into `integration/phase-2c-combined` with `git merge --no-ff`. `main` and `develop` were not modified. PR #4, PR #5, and PR #6 remain open and unmerged.
 
 ### Branch topology
 
@@ -115,18 +115,21 @@ Private review only. PR #5 was updated after six previously unreplied Bugbot fin
 |-----|-----|
 | `integration/gapscout-independent-review` | `7059f7dd2d5aca00415720f0c124a91269cd0cbe` |
 | PR #4 `feature/phase-2b-real-demand` | `5bd562bcac167bcf45924c76418a85c7f9956c66` |
-| PR #5 `feature/phase-2c-consumer-demand` | `5ffabb281cd90ad1f2d4469392a6c4812c4fefd1` |
-| Merge of updated PR #5 into `integration/phase-2c-combined` | `98bf08ab23219a8e975fd5d866ea2bd6dcf78d13` |
+| PR #5 `feature/phase-2c-consumer-demand` | `f486eda7569cfeee2f87b861866e77f3533e4116` |
+| Merge of updated PR #5 into `integration/phase-2c-combined` | `d32c50ac7bbe2f9a133e4468fd662a5d3aed2526` |
 | `main` / `develop` | `3345b8ed83e915c639afbe1c902bfebfae0fe34a` (untouched) |
 
-### Review fixes verified on PR #5 head `5ffabb28`
+### Review fixes verified on PR #5 head `f486eda7`
 
 1. Survey creation accepts catalog labels that contain `&`, including `Ice cream & dessert shops`, `Gyms & fitness centers`, and `Beauty & wellness services`.
 2. Identifier digests and stored `content_hash` values are HMAC-keyed with the server secret. Unsalted SHA-256 prefixes of phone numbers or emails are not stored or returned.
 3. Reuploads still match previously stored hashes, including legacy post-redaction hashes and hashes computed from `[redacted-email]` / `[redacted-phone]` contact IDs. Distinct contact IDs in one upload remain distinct.
 4. Mixed evidence batches keep coordinate-only places in `geographic_coverage` even when other records have a ZIP or resolved city.
+5. Unix timestamps from before 2001, including `946684800`, normalize instead of being discarded.
+6. A city-only label collapses with a same-city ZIP even when that ZIP is missing from the partial catalog, such as San Jose `95123`.
+7. Industry-specific commercial queries already scope `consumer_records`, sufficiency, and ranking unlock to the requested industry.
 
-### Verification on `integration/phase-2c-combined` at merge head `98bf08ab`
+### Verification on `integration/phase-2c-combined` at merge head `d32c50ac`
 
 - `cd backend && pytest -q` → **187 passed**
 - `cd frontend && npm run lint && npm run typecheck && npm run build` → lint clean, typecheck clean, production build succeeded (19 routes)
