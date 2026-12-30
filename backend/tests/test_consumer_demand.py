@@ -934,6 +934,29 @@ def test_pre_2001_reuploads_match_previously_discarded_stamps():
             rights_declaration=declaration,
         )
         assert fresh["accepted_records"][0]["reviewed_at"] == "2000-01-01T00:00:00+00:00"
+    distinct = ingest_authorized_export(
+        _csv_bytes(
+            [
+                {"text": "Need weekend hours", "date": "946684800", "external_id": "r-epoch", "city": "San Jose"},
+                {"text": "Need weekend hours", "date": "946771200", "external_id": "r-epoch", "city": "San Jose"},
+            ]
+        ),
+        "generic.csv",
+        rights_declaration=declaration,
+    )
+    assert distinct["accepted_count"] == 2
+    dated_existing = ingest_authorized_export(
+        _csv_bytes([{"text": "Need weekend hours", "date": "2026-01-02", "external_id": "r-epoch", "city": "San Jose"}]),
+        "generic.csv",
+        rights_declaration=declaration,
+    )
+    later = ingest_authorized_export(
+        _csv_bytes([{"text": "Need weekend hours", "date": "946684800", "external_id": "r-epoch", "city": "San Jose"}]),
+        "generic.csv",
+        rights_declaration=declaration,
+        existing_hashes={dated_existing["accepted_records"][0]["content_hash"]},
+    )
+    assert later["accepted_count"] == 1
 
 
 def test_upload_ids_are_not_global_primary_keys(client: TestClient):

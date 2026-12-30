@@ -53,17 +53,27 @@ def dedupe_match_keys(record: dict[str, Any], *, raw_stamp: Any = None) -> set[s
     keys = {
         stored_content_hash(record),
         dedupe_key(record),
-        stored_content_hash(record, stamp=str(raw_stamp or "")),
-        dedupe_key(record, stamp=str(raw_stamp or "")),
     }
     redacted, _counts = redact_record(dict(record), enabled=True)
     keys.add(dedupe_key(redacted))
-    keys.add(dedupe_key(redacted, stamp=str(raw_stamp or "")))
-    if legacy_timestamp_was_discarded(raw_stamp):
-        # Earlier ingest stored these dates as missing and hashed an empty stamp.
-        keys.add(stored_content_hash(record, stamp=""))
-        keys.add(dedupe_key(record, stamp=""))
-        keys.add(dedupe_key(redacted, stamp=""))
+    if raw_stamp not in (None, ""):
+        keys.add(stored_content_hash(record, stamp=str(raw_stamp)))
+        keys.add(dedupe_key(record, stamp=str(raw_stamp)))
+        keys.add(dedupe_key(redacted, stamp=str(raw_stamp)))
+    return {key for key in keys if key}
+
+
+def discarded_timestamp_match_keys(record: dict[str, Any], *, raw_stamp: Any = None) -> set[str]:
+    # Earlier ingest stored pre-2001 epochs as missing dates and hashed an empty stamp.
+    # Use these only against previously stored rows, never for intra-batch dedupe.
+    if not legacy_timestamp_was_discarded(raw_stamp):
+        return set()
+    redacted, _counts = redact_record(dict(record), enabled=True)
+    keys = {
+        stored_content_hash(record, stamp=""),
+        dedupe_key(record, stamp=""),
+        dedupe_key(redacted, stamp=""),
+    }
     return {key for key in keys if key}
 
 
@@ -71,10 +81,9 @@ def legacy_dedupe_match_keys(record: dict[str, Any], *, raw_stamp: Any = None) -
     # Older stored hashes collapsed contact IDs to tokens such as [redacted-email].
     # Use these only against previously stored rows, never for intra-batch dedupe.
     legacy = legacy_redact_contact_identifiers(record)
-    keys = {
-        dedupe_key(legacy),
-        dedupe_key(legacy, stamp=str(raw_stamp or "")),
-    }
+    keys = {dedupe_key(legacy)}
+    if raw_stamp not in (None, ""):
+        keys.add(dedupe_key(legacy, stamp=str(raw_stamp)))
     if legacy_timestamp_was_discarded(raw_stamp):
         keys.add(dedupe_key(legacy, stamp=""))
     return {key for key in keys if key}
@@ -173,12 +182,14 @@ def ingest_authorized_export(
         record = strip_untrusted_transaction_claims(record)
         pre_redaction = dict(record)
         match_keys = dedupe_match_keys(pre_redaction, raw_stamp=raw_stamp)
+        discarded_keys = discarded_timestamp_match_keys(pre_redaction, raw_stamp=raw_stamp)
         legacy_keys = legacy_dedupe_match_keys(pre_redaction, raw_stamp=raw_stamp)
         record, counts = redact_record(record, enabled=redact_pii)
         for key_name, value in counts.items():
             redaction_totals[key_name] = redaction_totals.get(key_name, 0) + value
         record["content_hash"] = stored_content_hash(pre_redaction)
-        if match_keys.intersection(seen) or legacy_keys.intersection(existing_hashes or set()):
+        stored = existing_hashes or set()
+        if match_keys.intersection(seen) or discarded_keys.intersection(stored) or legacy_keys.intersection(stored):
             duplicates += 1
             continue
         seen.update(match_keys)
