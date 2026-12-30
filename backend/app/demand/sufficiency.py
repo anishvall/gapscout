@@ -94,6 +94,8 @@ def evidence_quality_metrics(records: list[dict[str, Any]]) -> dict[str, Any]:
             zip_units.add(f"zip:{zip_code}")
             if zip_code in ZIP_TO_CITY:
                 zip_cities.add(ZIP_TO_CITY[zip_code].lower())
+            elif city:
+                zip_cities.add(city.lower())
         elif city:
             city_units.add(city.lower())
         elif row.get("lat") is not None and row.get("lng") is not None:
