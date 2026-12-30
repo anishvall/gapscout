@@ -19,9 +19,11 @@ def existing_hashes(db: Session, org_id: str) -> set[str]:
         if row.content_hash:
             hashes.add(row.content_hash)
         payload = dict(row.payload or {})
-        hashes.update(dedupe_match_keys(payload))
         raw_stamp = payload.get("date") or payload.get("reviewed_at") or payload.get("collected_at") or ""
+        hashes.update(dedupe_match_keys(payload, raw_stamp=raw_stamp))
         hashes.add(dedupe_key(payload, stamp=str(raw_stamp)))
+        if raw_stamp in (None, ""):
+            hashes.add(dedupe_key(payload, stamp=""))
     return hashes
 
 
