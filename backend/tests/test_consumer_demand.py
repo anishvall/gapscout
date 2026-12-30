@@ -651,6 +651,8 @@ def test_mixed_timestamps_normalize_deterministically():
     assert normalize_timestamp(date(2026, 1, 2)) == "2026-01-02T00:00:00+00:00"
     assert normalize_timestamp(1767312000) == datetime.fromtimestamp(1767312000, tz=timezone.utc).isoformat()
     assert normalize_timestamp(1767312000000) == datetime.fromtimestamp(1767312000, tz=timezone.utc).isoformat()
+    assert normalize_timestamp(946684800) == "2000-01-01T00:00:00+00:00"
+    assert normalize_timestamp(946684800000) == "2000-01-01T00:00:00+00:00"
     assert normalize_timestamp("01/02/2026") == "2026-01-02T00:00:00+00:00"
     excel = normalize_timestamp(46024)
     assert excel is not None and excel.startswith("2026-")
@@ -1203,4 +1205,12 @@ def test_mixed_batches_keep_coordinate_only_places():
     assert mixed["geographic_coverage"]["distinct_geo_units"] == 2
     assert "zip:95112" in mixed["geographic_coverage"]["geo_units"]
     assert any(unit.startswith("coord:") for unit in mixed["geographic_coverage"]["geo_units"])
+    catalog_gap = evidence_quality_metrics(
+        [
+            {"id": "zip-gap", "postal_code": "95123", "city": "San Jose"},
+            {"id": "city-only", "city": "San Jose"},
+        ]
+    )
+    assert catalog_gap["geographic_coverage"]["distinct_geo_units"] == 1
+    assert catalog_gap["geographic_coverage"]["geo_units"] == ["zip:95123"]
 

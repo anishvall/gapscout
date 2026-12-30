@@ -59,7 +59,8 @@ def _from_number(value: int | float) -> str | None:
     # Years such as 2026 and other small integers are not dates.
     if 20000 <= number <= 80000:
         return _from_excel_serial(number)
-    if abs(number) < 1_000_000_000:
+    # Unix seconds from 1973 onward, including pre-2001 review dates.
+    if abs(number) < 100_000_000:
         return None
     return _from_epoch(number)
 
@@ -81,8 +82,8 @@ def _from_epoch(value: int | float) -> str | None:
         return None
     if not math.isfinite(number):
         return None
-    # Milliseconds since epoch are 13 digits for current dates.
-    if abs(number) >= 1_000_000_000_000:
+    # Milliseconds since epoch are 12 digits from 1973 and 13 digits for current dates.
+    if abs(number) >= 100_000_000_000:
         number = number / 1000.0
     try:
         parsed = datetime.fromtimestamp(number, tz=timezone.utc)
