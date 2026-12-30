@@ -2,8 +2,7 @@
 
 Date: 2026-12-22  
 Public deployment: **not authorized and not performed**.  
-Current feature branch: `feature/scoring-v2` (Phase 2A Branch 2). Do not merge until independent review.
-Current feature branch: `feature/agent-orchestration` (targets `develop`).
+Current feature branch: `feature/phase-2c-consumer-demand` (targets `feature/phase-2b-real-demand`). Do not merge until independent review. Consumer-source research is in `docs/PHASE_2C_CONSUMER_DEMAND_SOURCES.md` and `docs/CONSUMER_DATA_PROCUREMENT.md`.
 
 ## Shared GitHub workspace
 
@@ -156,6 +155,13 @@ If later authorized, a small VM + managed Postgres is estimated at about **$10â€
 ### Backend pytest
 
 ```
+cd backend && pytest -q
+148 passed
+```
+
+Phase 2B verification on `feature/phase-2b-real-demand`: 148 passed. Earlier counts below are historical.
+
+```
 cd backend && source .venv/bin/activate && pytest -q
 ...........................                                              [100%]
 27 passed in 24.57s
@@ -233,9 +239,15 @@ A later commit records the GitHub sync, Phase 1 research documents, and this han
 Agent-orchestration verification on this branch:
 
 ```
-# Commercial/default mode against the synthetic seed:
+# Commercial/default mode for San Jose now loads the real-public demand snapshot:
 gapscout research --location "San Jose, CA" --radius 15 --industry any --budget 100000 --opportunities 5 --output json
-# exit 1; error: No non-synthetic records remain after excluding synthetic demonstration data.
+# status complete, data_origin real_public, synthetic_records 0, cost_usd 0.0
+# Review-derived Scoring v2 tiers remain unavailable until authorized reviews or first-party surveys are supplied.
+# Commercial opportunity ranking is withheld while consumer demand evidence is unavailable.
+
+# Explicit synthetic dataset in commercial mode still fails:
+python -m app.cli research --location "San Jose, CA" --dataset data/synthetic_bay_area_reviews.json --output json
+# exit 1; error: No commercially eligible records remain after applying provenance and licensing filters.
 
 # Demo/test mode:
 gapscout research --location "San Jose, CA" --radius 15 --industry any --budget 100000 --opportunities 5 --output pdf --allow-synthetic

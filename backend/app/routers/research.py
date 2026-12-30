@@ -8,9 +8,12 @@ from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import HTMLResponse, PlainTextResponse, Response
 from pydantic import BaseModel, Field
 
+from app.database import get_db
+from app.demand.store import list_feedback_records
 from app.deps import get_current_user
 from app.engine.reports import render_research_report
 from app.models import User
+from sqlalchemy.orm import Session
 from app.orchestration.orchestrator import ResearchOrchestrator
 from app.orchestration.roles import RESEARCH_ROLES, TASK_GRAPH
 from app.orchestration.scheduler import scheduler_status
@@ -49,13 +52,44 @@ def _store() -> ResearchStore:
     return ResearchStore()
 
 
+PUBLIC_REQUEST_FIELDS = (
+    "location",
+    "radius_miles",
+    "radius",
+    "industry",
+    "budget",
+    "opportunities",
+    "allow_synthetic",
+    "allow_unknown",
+    "allow_unverified_public",
+    "provider",
+    "output",
+)
+
+
+def _public_request(request: dict[str, Any] | None) -> dict[str, Any]:
+    raw = request or {}
+    return {key: raw.get(key) for key in PUBLIC_REQUEST_FIELDS if key in raw}
+
+
+def _public_logs(logs: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    cleaned = []
+    for item in logs:
+        payload = dict(item.get("payload") or item.get("detail") or {})
+        if "request" in payload:
+            payload["request"] = _public_request(payload.get("request") if isinstance(payload.get("request"), dict) else {})
+        payload.pop("consumer_feedback", None)
+        cleaned.append({**item, "payload": payload, "detail": payload})
+    return cleaned
+
+
 def _public_job(job: dict[str, Any]) -> dict[str, Any]:
     result = job.get("result") or {}
     market = result.get("market") or {}
     return {
         "id": job["id"],
         "status": job["status"],
-        "request": job["request"],
+        "request": _public_request(job.get("request") if isinstance(job.get("request"), dict) else {}),
         "cost_usd": job["cost_usd"],
         "error": job.get("error"),
         "created_at": job["created_at"],
@@ -76,6 +110,12 @@ def _public_job(job: dict[str, Any]) -> dict[str, Any]:
         "warnings": market.get("warnings"),
         "capability_transparency": result.get("capability_transparency"),
         "report_available": bool(result.get("report")),
+        "ranking_eligibility": market.get("ranking_eligibility"),
+        "evidence_coverage": market.get("evidence_coverage"),
+        "insufficient_data_explanation": market.get("insufficient_data_explanation"),
+        "data_coverage": market.get("data_coverage"),
+        "evidence_quality": market.get("evidence_quality"),
+        "evidence_sufficiency": market.get("evidence_sufficiency"),
     }
 
 
@@ -97,10 +137,16 @@ def api_roles(user: User = Depends(get_current_user)):
 
 
 @router.post("/api/research/jobs")
-def api_create_job(body: ResearchJobCreate, user: User = Depends(get_current_user)):
+def api_create_job(body: ResearchJobCreate, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     request = body.model_dump()
     request["org_id"] = user.org_id
     request["user_id"] = user.id
+    request["consumer_feedback"] = list_feedback_records(db, user.org_id)
+    if not request.get("dataset_path") and not request.get("allow_synthetic"):
+        from app.demand.snapshot import real_demand_snapshot_path, snapshot_available
+
+        if snapshot_available() and str(request.get("location") or "").lower().startswith("san jose"):
+            request["dataset_path"] = str(real_demand_snapshot_path())
     job = ResearchOrchestrator(_store()).submit(request, run=True)
     return _public_job(job) | {"result_status": job["status"]}
 
@@ -120,7 +166,7 @@ def api_get_job(job_id: str, user: User = Depends(get_current_user)):
     if job is None or (job.get("request") or {}).get("org_id") not in {None, user.org_id}:
         raise HTTPException(status_code=404, detail="Job not found")
     public = _public_job(job)
-    public["logs"] = _store().logs(job_id)
+    public["logs"] = _public_logs(_store().logs(job_id))
     public["report"] = (job.get("result") or {}).get("report")
     return public
 

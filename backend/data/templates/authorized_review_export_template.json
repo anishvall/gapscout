@@ -1,0 +1,27 @@
+{
+  "dataset": {
+    "name": "TEMPLATE — owner-authorized customer review export",
+    "record_role": "template",
+    "template": true,
+    "not_real_san_jose_demand": true,
+    "disclaimer": "TEMPLATE ONLY. An owner or licensee must declare rights before any real export is ingested. These rows are not San Jose demand evidence."
+  },
+  "records": [
+    {
+      "external_id": "TEMPLATE-REVIEW-001",
+      "record_role": "template",
+      "template": true,
+      "business_name": "TEMPLATE BUSINESS NAME",
+      "industry": "coffee_shops",
+      "city": "San Jose",
+      "zip": "95112",
+      "review_text": "TEMPLATE review text. Not a real customer review.",
+      "reviewed_at": "YYYY-MM-DD",
+      "rating": 3,
+      "source": "authorized_import",
+      "rights_declaration": "TEMPLATE: the business owner authorized GapScout to analyze this export.",
+      "commercial_rights": true,
+      "data_origin": "authorized_import"
+    }
+  ]
+}
