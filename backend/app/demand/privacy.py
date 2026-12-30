@@ -3,8 +3,11 @@
 from __future__ import annotations
 
 import hashlib
+import hmac
 import re
 from typing import Any
+
+from app.config import get_settings
 
 EMAIL_RE = re.compile(r"\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b", re.I)
 PHONE_RE = re.compile(r"\b(?:\+?1[-.\s]?)?(?:\(?\d{3}\)?[-.\s]?)\d{3}[-.\s]?\d{4}\b")
@@ -110,13 +113,46 @@ def _redact_value(value: Any, counts: dict[str, int], *, key: str | None = None)
                     counts["phones"] = counts.get("phones", 0) + 1
                 else:
                     counts["street_addresses"] = counts.get("street_addresses", 0) + 1
-                digest = hashlib.sha256(value.encode("utf-8")).hexdigest()[:16]
+                digest = keyed_digest(value)
                 return f"[redacted-identifier:{digest}]"
             return value
         redacted, text_counts = redact_text(value)
         _add_counts(counts, text_counts)
         return redacted
     return value
+
+
+def keyed_digest(value: str, *, length: int | None = 16) -> str:
+    secret = get_settings().secret_key.encode("utf-8")
+    digest = hmac.new(secret, str(value).encode("utf-8"), hashlib.sha256).hexdigest()
+    return digest if length is None else digest[:length]
+
+
+def legacy_redact_contact_identifiers(record: dict[str, Any]) -> dict[str, Any]:
+    """Reproduce the pre-digest identifier redaction used by earlier stored hashes."""
+    cleaned = dict(record)
+    for key, value in list(cleaned.items()):
+        key_l = str(key).strip().lower()
+        if key_l in PRESERVE_KEYS and isinstance(value, str):
+            if EMAIL_RE.search(value) or PHONE_RE.fullmatch(value.strip()) or STREET_RE.search(value):
+                redacted, _counts = redact_text(value)
+                cleaned[key] = redacted
+        elif isinstance(value, str) and key_l not in PRESERVE_KEYS:
+            redacted, _counts = redact_text(value)
+            cleaned[key] = redacted
+        elif isinstance(value, dict):
+            cleaned[key] = legacy_redact_contact_identifiers(value)
+        elif isinstance(value, list):
+            cleaned[key] = [
+                legacy_redact_contact_identifiers(item) if isinstance(item, dict) else item for item in value
+            ]
+    if cleaned.get("text") and not cleaned.get("review_text"):
+        cleaned["review_text"] = cleaned["text"]
+    elif cleaned.get("review_text") and not cleaned.get("text"):
+        cleaned["text"] = cleaned["review_text"]
+    elif cleaned.get("text") and cleaned.get("review_text") and cleaned.get("text") != cleaned.get("review_text"):
+        cleaned["review_text"] = cleaned["text"]
+    return cleaned
 
 
 def redact_record(record: dict[str, Any], *, enabled: bool = True) -> tuple[dict[str, Any], dict[str, int]]:

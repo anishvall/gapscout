@@ -11,7 +11,7 @@ from app.models import ConsumerFeedbackRecord, ConsumerSurvey, ConsumerSurveyRes
 
 
 def existing_hashes(db: Session, org_id: str) -> set[str]:
-    from app.demand.connectors import dedupe_key
+    from app.demand.connectors import dedupe_key, dedupe_match_keys
 
     rows = db.query(ConsumerFeedbackRecord).filter(ConsumerFeedbackRecord.org_id == org_id).all()
     hashes: set[str] = set()
@@ -19,7 +19,7 @@ def existing_hashes(db: Session, org_id: str) -> set[str]:
         if row.content_hash:
             hashes.add(row.content_hash)
         payload = dict(row.payload or {})
-        hashes.add(dedupe_key(payload))
+        hashes.update(dedupe_match_keys(payload))
         raw_stamp = payload.get("date") or payload.get("reviewed_at") or payload.get("collected_at") or ""
         hashes.add(dedupe_key(payload, stamp=str(raw_stamp)))
     return hashes

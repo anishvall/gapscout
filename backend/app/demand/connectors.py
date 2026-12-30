@@ -10,7 +10,7 @@ from typing import Any
 from app.demand.classify import classify_consumer_record
 from app.demand.mapping import suggest_mapping
 from app.demand.parsers import map_rows, parse_bytes
-from app.demand.privacy import redact_record
+from app.demand.privacy import keyed_digest, legacy_redact_contact_identifiers, redact_record
 from app.demand.timestamps import normalize_timestamp
 from app.demand.transactions import strip_untrusted_transaction_claims
 from app.engine.licensing import AUTHORIZED_IMPORT, commercial_eligibility
@@ -33,13 +33,44 @@ def normalize_text(value: Any) -> str:
     return re.sub(r"\s+", " ", str(value or "").strip().lower())
 
 
-def dedupe_key(record: dict[str, Any], *, stamp: str | None = None) -> str:
+def dedupe_material(record: dict[str, Any], *, stamp: str | None = None) -> str:
     external = str(record.get("external_id") or "").strip()
     text = normalize_text(record.get("text") or record.get("review_text"))
     if stamp is None:
         stamp = normalize_timestamp(record.get("date") or record.get("reviewed_at") or record.get("collected_at")) or ""
-    raw = f"{external}|{text}|{stamp}"
-    return hashlib.sha256(raw.encode("utf-8")).hexdigest()
+    return f"{external}|{text}|{stamp}"
+
+
+def dedupe_key(record: dict[str, Any], *, stamp: str | None = None) -> str:
+    return hashlib.sha256(dedupe_material(record, stamp=stamp).encode("utf-8")).hexdigest()
+
+
+def stored_content_hash(record: dict[str, Any], *, stamp: str | None = None) -> str:
+    return keyed_digest(dedupe_material(record, stamp=stamp), length=None)
+
+
+def dedupe_match_keys(record: dict[str, Any], *, raw_stamp: Any = None) -> set[str]:
+    keys = {
+        stored_content_hash(record),
+        dedupe_key(record),
+        stored_content_hash(record, stamp=str(raw_stamp or "")),
+        dedupe_key(record, stamp=str(raw_stamp or "")),
+    }
+    redacted, _counts = redact_record(dict(record), enabled=True)
+    keys.add(dedupe_key(redacted))
+    keys.add(dedupe_key(redacted, stamp=str(raw_stamp or "")))
+    return {key for key in keys if key}
+
+
+def legacy_dedupe_match_keys(record: dict[str, Any], *, raw_stamp: Any = None) -> set[str]:
+    # Older stored hashes collapsed contact IDs to tokens such as [redacted-email].
+    # Use these only against previously stored rows, never for intra-batch dedupe.
+    legacy = legacy_redact_contact_identifiers(record)
+    keys = {
+        dedupe_key(legacy),
+        dedupe_key(legacy, stamp=str(raw_stamp or "")),
+    }
+    return {key for key in keys if key}
 
 
 def rights_declaration_valid(declaration: dict[str, Any] | None) -> bool:
@@ -134,19 +165,16 @@ def ingest_authorized_export(
         }
         record = strip_untrusted_transaction_claims(record)
         pre_redaction = dict(record)
-        key = dedupe_key(pre_redaction)
-        legacy_key = dedupe_key(pre_redaction, stamp=str(raw_stamp or ""))
+        match_keys = dedupe_match_keys(pre_redaction, raw_stamp=raw_stamp)
+        legacy_keys = legacy_dedupe_match_keys(pre_redaction, raw_stamp=raw_stamp)
         record, counts = redact_record(record, enabled=redact_pii)
         for key_name, value in counts.items():
             redaction_totals[key_name] = redaction_totals.get(key_name, 0) + value
-        redacted_key = dedupe_key(record)
-        record["content_hash"] = key
-        if key in seen or legacy_key in seen or redacted_key in seen:
+        record["content_hash"] = stored_content_hash(pre_redaction)
+        if match_keys.intersection(seen) or legacy_keys.intersection(existing_hashes or set()):
             duplicates += 1
             continue
-        seen.add(key)
-        seen.add(legacy_key)
-        seen.add(redacted_key)
+        seen.update(match_keys)
         eligible, reason = commercial_eligibility(record)
         record["commercially_eligible"] = eligible
         record["commercial_eligibility_reason"] = reason

@@ -94,7 +94,7 @@ def parse_xls_bytes(raw: bytes) -> list[dict[str, Any]]:
 
 def _looks_like_gbp_reviews(reviews: list[dict[str, Any]]) -> bool:
     for row in reviews[:5]:
-        if row.get("starRating") or row.get("reviewId") or isinstance(row.get("reviewer"), dict):
+        if row.get("starRating") or row.get("reviewId"):
             return True
     return False
 
@@ -105,7 +105,8 @@ def _flatten_gbp_reviews(reviews: list[Any]) -> list[dict[str, Any]]:
         if not isinstance(row, dict):
             continue
         reviewer = row.get("reviewer") if isinstance(row.get("reviewer"), dict) else {}
-        out.append(
+        flattened = dict(row)
+        flattened.update(
             {
                 "external_id": row.get("reviewId") or row.get("review_id") or row.get("external_id"),
                 "text": row.get("comment") or row.get("text") or row.get("review_text"),
@@ -118,6 +119,7 @@ def _flatten_gbp_reviews(reviews: list[Any]) -> list[dict[str, Any]]:
                 "raw": row,
             }
         )
+        out.append(flattened)
     return out
 
 

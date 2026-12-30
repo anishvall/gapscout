@@ -107,8 +107,8 @@ def evidence_quality_metrics(records: list[dict[str, Any]]) -> dict[str, Any]:
     # when that city is already represented by one of its ZIPs.
     geo_units = set(zip_units)
     geo_units.update(f"city:{city}" for city in city_units if city not in zip_cities)
-    if not zip_units and not city_units:
-        geo_units.update(coord_units)
+    # Coordinate-only records remain distinct places even when other rows have a ZIP or city.
+    geo_units.update(coord_units)
     return {
         "sample_size": len(records),
         "unique_evidence_count": len(unique_ids),
